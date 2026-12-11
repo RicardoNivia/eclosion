@@ -1,19 +1,23 @@
 ## Huevos (gacha): un huevo grande en un portal de nácar, dos ofertas (1 o 10 huevos),
-## el progreso hacia la Legendaria segura y las probabilidades. Al abrir, el huevo tiembla,
-## se agrieta, estalla en luz y las cartas se voltean una por una.
+## el progreso hacia la Legendaria segura y las probabilidades.
+## Al abrir: el huevo tiembla y se agrieta con el color de la mejor rareza del sobre (con rayos si hay
+## Épica o Legendaria), estalla en pedazos, las cartas vuelan a su lugar boca abajo y se voltean de la
+## menos rara a la más rara, cada rareza con su efecto. La mejor carta (Épica o Legendaria) tiene su propia
+## presentación al centro: haz de luz, anuncio de la facción y volteo con estallido. Tocar revela todo.
 class_name EggsScreen
 extends Control
 
-const SCALE := 0.38
+const SCALE := 0.27                    ## escala de las cartas al abrir 10 huevos (50 cartas caben sin desplazar)
 const EGGS := ["res://assets/eggs/huevo_dorado.png", "res://assets/eggs/huevo_runico.png", "res://assets/eggs/huevo_piedra.png"]
 const MASK_SHADER := """
 shader_type canvas_item;
 uniform float glow = 0.0;
+uniform vec3 glow_col = vec3(1.0, 0.85, 0.55);
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	float d = distance(UV, vec2(0.5));
 	float a = smoothstep(0.5, 0.36, d);
-	c.rgb += vec3(1.0, 0.85, 0.55) * glow * smoothstep(0.45, 0.0, d);
+	c.rgb += glow_col * glow * smoothstep(0.45, 0.0, d);
 	COLOR = vec4(c.rgb, c.a * a);
 }
 """
@@ -29,6 +33,9 @@ var pity_l: Label
 var msg_l: Label
 var egg_i := 0
 var opening := false
+var skip := false                      ## el jugador tocó para revelar todo
+var fx: Control                        ## capa de efectos sobre la revelación
+var _cur_banner: Control
 
 
 func _ready() -> void:
@@ -218,6 +225,11 @@ func _process(_d: float) -> void:
 
 
 # ------------------------------------------------------------------ apertura
+## Rango de rareza: 0 Común, 1 Rara, 2 Épica, 3 Legendaria.
+static func _rank(rar: String) -> int:
+	return 3 - int(Data.RARITY_ORDER[rar])
+
+
 func _open(n: int) -> void:
 	if opening:
 		return
@@ -229,32 +241,69 @@ func _open(n: int) -> void:
 	msg_l.text = ""
 	opening = true
 	var main = get_meta("main")
-	# el huevo tiembla y se agrieta
-	Sfx.play("grieta", 0.0, 0.9)
-	var tw := egg_img.create_tween()
-	for i in 10:
-		var a := 0.04 + i * 0.012
-		tw.tween_property(egg_img, "rotation", a if i % 2 == 0 else -a, 0.06)
-	tw.parallel().tween_method(func(v): egg_mat.set_shader_parameter("glow", v), 0.0, 1.6, 0.6)
-	tw.parallel().tween_property(egg_img, "scale", Vector2(1.12, 1.12), 0.6)
-	tw.tween_callback(func(): Sfx.play("grieta", 2.0, 1.2))
-	await tw.finished
-	if not is_inside_tree():
-		return
 	var res := Store.open_eggs(n, rng)
 	main.refresh_currency()
 	_update_info()
-	_flash()
+	var best := _rank(res[0].c.rar)
+	var col: Color = Data.RARITY_COLORS[res[0].c.rar].lightened(0.25) if best > 0 else DS.AMBER_100
+	egg_mat.set_shader_parameter("glow_col", Vector3(col.r, col.g, col.b))
+
+	# 1) se carga: tiembla cada vez más, brilla y se agrieta con el color de lo mejor que trae
+	var crack := Crack.new()
+	crack.col = col
+	portal.add_child(crack)
+	var rays: Rays = null
+	if best >= 2:
+		rays = Rays.new()
+		rays.col = col
+		rays.modulate.a = 0.0
+		portal.add_child(rays)
+		portal.move_child(rays, 0)
+		rays.create_tween().tween_property(rays, "modulate:a", 1.0, 0.6)
+	Sfx.play("grieta", 0.0, 0.9)
+	var steps := 14 + best * 4
+	var tw := egg_img.create_tween()
+	for i in steps:
+		var k := float(i) / steps
+		var a := 0.02 + k * 0.09
+		tw.tween_property(egg_img, "rotation", a if i % 2 == 0 else -a, 0.05)
+		tw.parallel().tween_property(egg_img, "position:x", -egg_img.size.x / 2.0 + (6.0 if i % 2 == 0 else -6.0) * k, 0.05)
+	tw.parallel().tween_method(func(v): egg_mat.set_shader_parameter("glow", v), 0.0, 1.4 + best * 0.3, steps * 0.05)
+	tw.parallel().tween_property(egg_img, "scale", Vector2(1.1, 1.1), steps * 0.05)
+	tw.parallel().tween_property(crack, "progress", 1.0, steps * 0.05)
+	tw.parallel().tween_callback(func(): Sfx.play("grieta", 2.0, 1.15)).set_delay(steps * 0.025)
+	await tw.finished
+	if not is_inside_tree():
+		return
+
+	# 2) estalla: el huevo se rompe en pedazos que salen volando, destello y onda del color
+	var center := portal.global_position
+	_shatter()
+	crack.queue_free()
+	egg_img.visible = false
+	_flash(col, 0.55 + best * 0.12)
+	_ring(self, center, col, 300.0, 0.7)
+	_burst(self, center, col, 60 + best * 30, 420.0 + best * 80.0, 1.1)
+	Sfx.play("eclosion_alfa" if best >= 3 else "eclosion", 0.0, 1.0, 0.0)
+	if rays:
+		var tr := rays.create_tween()
+		tr.tween_property(rays, "modulate:a", 0.0, 0.5)
+		tr.tween_callback(rays.queue_free)
+	await get_tree().create_timer(0.45).timeout
+	if not is_inside_tree():
+		return
+	await _show_results(res, n)
+	# el huevo vuelve a su lugar
+	egg_img.visible = true
 	egg_img.scale = Vector2.ONE
 	egg_img.rotation = 0
 	egg_mat.set_shader_parameter("glow", 0.0)
 	opening = false
-	_show_results(res, n)
 
 
-func _flash() -> void:
+func _flash(col := Color(1, 0.95, 0.85), alpha := 0.9) -> void:
 	var r := ColorRect.new()
-	r.color = Color(1, 0.95, 0.85, 0.9)
+	r.color = Color(col.lightened(0.5), alpha)
 	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_parent().get_parent().add_child(r)
@@ -263,98 +312,550 @@ func _flash() -> void:
 	tw.tween_callback(r.queue_free)
 
 
+## Rompe el huevo en cuñas con su propia textura que salen volando girando y caen.
+func _shatter() -> void:
+	var tex: Texture2D = egg_img.texture
+	var k := Vector2(tex.get_size()) / egg_img.size
+	var pieces := 12
+	var R := 175.0
+	for i in pieces:
+		var a0 := TAU * i / pieces + randf_range(-0.08, 0.08)
+		var a1 := TAU * (i + 1) / pieces + randf_range(-0.08, 0.08)
+		var pts := PackedVector2Array([Vector2.ZERO])
+		for j in 5:
+			var a := lerpf(a0, a1, j / 4.0)
+			pts.append(Vector2.from_angle(a) * R * randf_range(0.85, 1.05))
+		var uv := PackedVector2Array()
+		for p in pts:
+			uv.append((p + egg_img.size / 2.0) * k)
+		var poly := Polygon2D.new()
+		poly.polygon = pts
+		poly.uv = uv
+		poly.texture = tex
+		poly.material = egg_mat.duplicate()
+		poly.material.set_shader_parameter("glow", 0.6)
+		portal.add_child(poly)
+		var mid := (a0 + a1) / 2.0
+		var dir := Vector2.from_angle(mid)
+		var dist := randf_range(260.0, 420.0)
+		var t := poly.create_tween().set_parallel()
+		t.tween_property(poly, "position", dir * dist + Vector2(0, 180), 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_property(poly, "rotation", randf_range(-3.0, 3.0), 0.9)
+		t.tween_property(poly, "scale", Vector2(0.6, 0.6), 0.9)
+		t.tween_property(poly, "modulate:a", 0.0, 0.5).set_delay(0.4)
+		t.chain().tween_callback(poly.queue_free)
+
+
+## Onda expansiva: un anillo que crece y se desvanece.
+func _ring(parent: Node, pos: Vector2, col: Color, radius := 160.0, dur := 0.6) -> void:
+	var r := Ring.new()
+	r.col = col
+	r.radius = radius
+	r.global_position = pos
+	parent.add_child(r)
+	r.global_position = pos
+	var tw := r.create_tween()
+	tw.tween_property(r, "t", 1.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(r.queue_free)
+
+
+## Chispas que estallan desde un punto.
+func _burst(parent: Node, pos: Vector2, col: Color, amount := 40, speed := 300.0, life := 0.9) -> void:
+	var p := CPUParticles2D.new()
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = amount
+	p.lifetime = life
+	p.spread = 180.0
+	p.gravity = Vector2(0, 260)
+	p.initial_velocity_min = speed * 0.35
+	p.initial_velocity_max = speed
+	p.damping_min = 60.0
+	p.damping_max = 120.0
+	p.scale_amount_min = 2.0
+	p.scale_amount_max = 5.0
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.add_point(0.25, col.lightened(0.3))
+	g.set_color(g.get_point_count() - 1, Color(col, 0.0))
+	p.color_ramp = g
+	parent.add_child(p)
+	p.global_position = pos
+	p.emitting = true
+	get_tree().create_timer(life + 0.3).timeout.connect(p.queue_free)
+
+
 func _show_results(res: Array, n: int) -> void:
 	var main = get_meta("main")
-	Sfx.play("gacha", 0.0, 1.0, 0.0)
+	skip = false
 	for ch in reveal.get_children():
 		ch.queue_free()
 	var shade := ColorRect.new()
 	shade.color = Color(DS.INK_900, 0.94)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed:
+			skip = true)
 	reveal.add_child(shade)
 	var title := DS.brand_text("¡Tus cartas!", 44, "display")
 	title.position = Vector2(0, 26)
 	title.size = Vector2(1600, 60)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	reveal.add_child(title)
-	var scroll := ScrollContainer.new()
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.offset_left = 60
-	scroll.offset_right = -60
-	scroll.offset_top = 110
-	scroll.offset_bottom = -100
-	reveal.add_child(scroll)
-	var center := CenterContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(center)
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cc.offset_top = 100
+	cc.offset_bottom = -96
+	cc.mouse_filter = Control.MOUSE_FILTER_PASS
+	reveal.add_child(cc)
 	grid = GridContainer.new()
 	grid.columns = 5 if n == 1 else 10
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 14)
-	center.add_child(grid)
+	grid.add_theme_constant_override("h_separation", 14 if n == 1 else 12)
+	grid.add_theme_constant_override("v_separation", 14 if n == 1 else 10)
+	grid.mouse_filter = Control.MOUSE_FILTER_PASS
+	cc.add_child(grid)
+	fx = Control.new()
+	fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reveal.add_child(fx)
 	var s := SCALE if n > 1 else 0.62
-	var i := 0
+	var items := []
 	for r in res:
 		var slot := Control.new()
 		slot.custom_minimum_size = Vector2(CardView.W, CardView.H) * s
-		var glow := Panel.new()
-		var col: Color = Data.RARITY_COLORS[r.c.rar]
-		var sb := DS.flat(Color(0, 0, 0, 0), Color(col, 0.0), 12)
-		sb.shadow_color = Color(col, 0.0)
-		sb.shadow_size = 18
-		glow.add_theme_stylebox_override("panel", sb)
-		glow.size = slot.custom_minimum_size
-		glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot.add_child(glow)
+		slot.mouse_filter = Control.MOUSE_FILTER_PASS
+		var aura := Aura.new()
+		aura.col = Data.RARITY_COLORS[r.c.rar]
+		aura.size = slot.custom_minimum_size
+		aura.visible = false
+		slot.add_child(aura)
 		var cv := CardView.new().setup(r.c, r.fin)
 		cv.scale = Vector2(s, s)
-		cv.pivot_offset = Vector2(CardView.W / 2, 0)
+		cv.pivot_offset = Vector2(CardView.W / 2, CardView.H / 2)
+		# escala desde el centro: se corre para que la carta encogida llene su casilla
+		cv.position = cv.pivot_offset * (s - 1.0)
 		cv.set_face_down(true)
+		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cv.modulate.a = 0.0
 		slot.add_child(cv)
-		var delay := 0.3 + i * (0.12 if n > 1 else 0.25)
-		cv.flip_up(delay)
-		get_tree().create_timer(delay).timeout.connect(Sfx.play.bind("carta", -4.0))
-		if r.c.rar != "C":
-			# brillo del color de la rareza al voltearse
-			get_tree().create_timer(delay + 0.2).timeout.connect(func():
-				var tw := glow.create_tween()
-				tw.tween_property(sb, "shadow_color", Color(col, 0.85), 0.3)
-				tw.parallel().tween_property(sb, "border_color", Color(col.lightened(0.3), 1.0), 0.3))
-			if r.c.rar == "L" or r.c.rar == "E":
-				get_tree().create_timer(delay + 0.15).timeout.connect(Sfx.play.bind("hechizo", -2.0, 1.2 if r.c.rar == "L" else 1.0))
-		if r.is_new:
-			var nl := DS.chip("NUEVA", true, 12)
-			nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			nl.position = Vector2(6, -10)
-			nl.modulate.a = 0.0
-			slot.add_child(nl)
-			nl.create_tween().tween_property(nl, "modulate:a", 1.0, 0.3).set_delay(delay + 0.3)
 		grid.add_child(slot)
-		i += 1
-	var close := DS.btn("Continuar", "primary", "check", 22)
+		items.append({"r": r, "slot": slot, "cv": cv, "aura": aura, "s": s})
+
+	var close := DS.btn("Revelar todo", "secondary", "next", 20)
 	close.custom_minimum_size = Vector2(260, 60)
 	close.position = Vector2(800 - 130, 820)
+	reveal.add_child(close)
+	var done := false
 	close.pressed.connect(func():
+		if not done:
+			skip = true
+			return
 		reveal.visible = false
 		main.nav.visible = true
 		main.top_bar.visible = true)
-	reveal.add_child(close)
-	var best: String = res[0].c.rar
-	if best == "L" or best == "E":
-		var big := DS.brand_text("¡LEGENDARIA!" if best == "L" else "¡ÉPICA!", 80)
-		big.size = Vector2(1600, 120)
-		big.position = Vector2(0, 360)
-		big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		big.pivot_offset = big.size / 2.0
-		big.scale = Vector2(0.5, 0.5)
-		reveal.add_child(big)
-		var tw := big.create_tween()
-		tw.tween_property(big, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_interval(1.0)
-		tw.tween_property(big, "modulate:a", 0.0, 0.6)
-		tw.tween_callback(big.queue_free)
+
 	main.nav.visible = false
 	main.top_bar.visible = false
 	reveal.visible = true
 	reveal.modulate.a = 0.0
-	reveal.create_tween().tween_property(reveal, "modulate:a", 1.0, 0.3)
+	reveal.create_tween().tween_property(reveal, "modulate:a", 1.0, 0.25)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Sfx.play("gacha", 0.0, 1.0, 0.0)
+
+	# las cartas salen del centro (donde estaba el huevo) y vuelan boca abajo a su lugar
+	var origin := Vector2(800, 430)
+	var i := 0
+	for it in items:
+		var cv: CardView = it.cv
+		var home := cv.position
+		var slot: Control = it.slot
+		cv.position = origin - slot.global_position - cv.pivot_offset
+		cv.rotation_degrees = randf_range(-40, 40)
+		var d := (0.0 if skip else i * (0.03 if n > 1 else 0.08))
+		var t := cv.create_tween().set_parallel()
+		t.tween_property(cv, "modulate:a", 1.0, 0.1).set_delay(d)
+		t.tween_property(cv, "position", home, 0.45).set_delay(d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.tween_property(cv, "rotation_degrees", 0.0, 0.45).set_delay(d).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		i += 1
+	await _wait(0.5 + items.size() * (0.03 if n > 1 else 0.08))
+
+	# se voltean de la menos rara a la más rara
+	var order := items.duplicate()
+	order.sort_custom(func(a, b): return _rank(a.r.c.rar) < _rank(b.r.c.rar))
+	# la mejor carta del sobre (si es Épica o mejor) tiene su propia presentación, como en los sobres de FIFA
+	var star = order.back() if _rank(order.back().r.c.rar) >= 2 else null
+	var groups := {0: [], 1: [], 2: [], 3: []}
+	for it in order:
+		if it != star:
+			groups[_rank(it.r.c.rar)].append(it)
+	if n > 1:
+		# con muchas cartas, Comunes y Raras se voltean en oleada; Épicas y Legendarias una por una
+		await _wave(groups[0], 0.02)
+		await _wave(groups[1], 0.06)
+		for it in groups[2] + groups[3]:
+			await _reveal_one(it, n)
+	else:
+		for it in groups[0] + groups[1] + groups[2] + groups[3]:
+			await _reveal_one(it, n)
+	if star != null and is_inside_tree():
+		await _reveal_one(star, n, true)
+	# por si se tocó para revelar todo a mitad de una animación: todas boca arriba y en su sitio
+	for it in items:
+		it.cv.set_face_down(false)
+		it.cv.modulate.a = 1.0
+		it.cv.rotation_degrees = 0.0
+		it.cv.scale = Vector2(it.s, it.s)
+		if _rank(it.r.c.rar) >= 2:
+			it.aura.visible = true
+	done = true
+	close.text = "Continuar"
+	close.set_variant("primary")
+	DS.pop(close)
+
+
+## Voltea un grupo de cartas en oleada (cada una un poco después de la anterior) con su efecto.
+func _wave(list: Array, step: float) -> void:
+	if list.is_empty():
+		return
+	var i := 0
+	for it in list:
+		get_tree().create_timer(0.0 if skip else i * step).timeout.connect(_quick_flip.bind(it))
+		i += 1
+	await _wait(list.size() * step + 0.45)
+
+
+func _quick_flip(it: Dictionary) -> void:
+	if not is_instance_valid(it.cv) or not it.cv.face_down:
+		return
+	var pos: Vector2 = it.slot.global_position + it.slot.size / 2.0
+	var col: Color = Data.RARITY_COLORS[it.r.c.rar]
+	if skip:
+		it.cv.set_face_down(false)
+	else:
+		it.cv.flip_up(0.0)
+	if _rank(it.r.c.rar) == 1:
+		_ring(fx, pos, col.lightened(0.35), 70.0, 0.45)
+		_burst(fx, pos, col.lightened(0.4), 10, 150.0, 0.6)
+		Sfx.play("runa", -10.0, 1.3)
+	else:
+		Sfx.play("carta", -12.0)
+	if it.r.is_new:
+		_new_chip(it.slot, 0.15)
+
+
+## Espera que se corta si el jugador tocó para revelar todo.
+func _wait(t: float) -> void:
+	var left := t
+	while left > 0.0 and not skip and is_inside_tree():
+		await get_tree().process_frame
+		left -= get_process_delta_time()
+
+
+func _reveal_one(it: Dictionary, n: int, star := false) -> void:
+	var r: Dictionary = it.r
+	var cv: CardView = it.cv
+	var slot: Control = it.slot
+	var rank := _rank(r.c.rar)
+	var col: Color = Data.RARITY_COLORS[r.c.rar]
+	var pos := slot.global_position + slot.size / 2.0
+	if skip:
+		cv.set_face_down(false)
+		cv.scale = Vector2(it.s, it.s)
+		if rank >= 2:
+			it.aura.visible = true
+		if r.is_new:
+			_new_chip(slot, 0.0)
+		return
+	if star or rank == 3:
+		await _walkout(it, pos, col, rank)
+		if r.is_new:
+			_new_chip(slot, 0.15)
+		return
+	match rank:
+		0:
+			cv.flip_up(0.0)
+			Sfx.play("carta", -6.0)
+			_burst(fx, pos, Color(0.85, 0.85, 0.9), 10, 120.0, 0.5)
+			await _wait(0.1 if n > 1 else 0.22)
+		1:
+			cv.flip_up(0.0)
+			Sfx.play("runa", -4.0, 1.2)
+			await _wait(0.2)
+			_ring(fx, pos, col.lightened(0.35), 110.0, 0.5)
+			_burst(fx, pos, col.lightened(0.4), 24, 220.0, 0.7)
+			await _wait(0.18 if n > 1 else 0.3)
+		2:
+			# se carga de energía: vibra y brilla antes de voltearse
+			it.aura.visible = true
+			it.aura.modulate.a = 0.0
+			var tw := cv.create_tween()
+			tw.tween_property(it.aura, "modulate:a", 1.0, 0.5)
+			for k in 8:
+				tw.parallel().tween_property(cv, "rotation_degrees", 3.0 if k % 2 == 0 else -3.0, 0.06).set_delay(k * 0.06)
+			Sfx.play("hechizo", -2.0, 0.9)
+			await _wait(0.55)
+			cv.rotation_degrees = 0.0
+			cv.flip_up(0.0)
+			await _wait(0.2)
+			_ring(fx, pos, col.lightened(0.3), 170.0, 0.6)
+			_burst(fx, pos, col.lightened(0.35), 50, 340.0, 0.9)
+			Sfx.play("eclosion", -2.0, 1.1)
+			_banner("¡ÉPICA!", col.lightened(0.45), r.c.name, 0.9)
+			await _wait(0.6)
+	if r.is_new:
+		_new_chip(slot, 0.15)
+
+
+## Presentación de la mejor carta (estilo sobres de FIFA): pantalla oscura, baja un haz de luz del color
+## de la rareza, se anuncia la facción, aparece la carta boca abajo, tiembla y se voltea con un estallido.
+## Al final vuelve a su lugar en la cuadrícula.
+func _walkout(it: Dictionary, pos: Vector2, col: Color, rank: int) -> void:
+	var r: Dictionary = it.r
+	var legend := rank >= 3
+	var clan_col := Data.clan_color(r.c.clan, "acc")
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.0)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.add_child(dim)
+	var stage := Control.new()
+	stage.position = Vector2(800, 430)
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.add_child(stage)
+	it.cv.modulate.a = 0.0
+
+	# 1) haz de luz que cae del cielo
+	var beam := TextureRect.new()
+	var gt := GradientTexture2D.new()
+	gt.fill_from = Vector2(0, 0.5)
+	gt.fill_to = Vector2(1, 0.5)
+	var g := Gradient.new()
+	g.set_color(0, Color(col, 0.0))
+	g.add_point(0.5, Color(col.lightened(0.5), 0.45))
+	g.set_color(g.get_point_count() - 1, Color(col, 0.0))
+	gt.gradient = g
+	beam.texture = gt
+	beam.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	beam.size = Vector2(200, 1000)
+	beam.position = Vector2(-100, -1500)
+	beam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(beam)
+	var rays := Rays.new()
+	rays.col = col.lightened(0.3)
+	rays.power = 1.3 if legend else 0.9
+	rays.modulate.a = 0.0
+	stage.add_child(rays)
+	Sfx.play("hechizo", 0.0, 0.7)
+	var t1 := create_tween().set_parallel()
+	t1.tween_property(dim, "color:a", 0.82, 0.35)
+	t1.tween_property(beam, "position:y", -560.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await _wait(0.5)
+	_ring(fx, stage.global_position, col.lightened(0.3), 260.0, 0.6)
+	rays.create_tween().tween_property(rays, "modulate:a", 1.0, 0.5)
+
+	# 2) se anuncia la facción
+	var clan_box := VBoxContainer.new()
+	clan_box.size = Vector2(800, 150)
+	clan_box.position = Vector2(-400, -75)
+	clan_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	clan_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ov := DS.overline("Facción", DS.TEXT_2, 18)
+	ov.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	clan_box.add_child(ov)
+	var cl := DS.brand_text(Data.clan_names[r.c.clan].to_upper(), 64)
+	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cl.add_theme_color_override("font_color", clan_col.lightened(0.45))
+	cl.add_theme_color_override("font_outline_color", Color(0.02, 0.01, 0.04, 0.95))
+	cl.add_theme_constant_override("outline_size", 14)
+	clan_box.add_child(cl)
+	clan_box.pivot_offset = clan_box.size / 2.0
+	clan_box.scale = Vector2(1.4, 1.4)
+	clan_box.modulate.a = 0.0
+	stage.add_child(clan_box)
+	Sfx.play("runa", 0.0, 0.8)
+	var t2 := clan_box.create_tween()
+	t2.tween_property(clan_box, "modulate:a", 1.0, 0.25)
+	t2.parallel().tween_property(clan_box, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t2.tween_interval(0.7 if legend else 0.45)
+	t2.tween_property(clan_box, "modulate:a", 0.0, 0.25)
+	await _wait(1.3 if legend else 1.05)
+	clan_box.queue_free()
+
+	# 3) la carta aparece boca abajo, tiembla y se voltea
+	var big := CardView.new().setup(r.c, r.fin)
+	big.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	big.pivot_offset = Vector2(CardView.W, CardView.H) / 2.0
+	big.position = -big.pivot_offset
+	big.set_face_down(true)
+	big.scale = Vector2(0.2, 0.2)
+	stage.add_child(big)
+	var t3 := big.create_tween()
+	t3.tween_property(big, "scale", Vector2(1.05, 1.05), 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await _wait(0.5)
+	var shakes := 14 if legend else 8
+	var sh := big.create_tween()
+	for k in shakes:
+		var a := 1.0 + k * 0.35
+		sh.tween_property(big, "rotation_degrees", a if k % 2 == 0 else -a, 0.05)
+	sh.tween_property(big, "rotation_degrees", 0.0, 0.05)
+	await _wait(shakes * 0.05 + 0.05)
+	big.flip_up(0.0)
+	await _wait(0.2)
+	_flash(col, 0.75 if legend else 0.45)
+	_ring(fx, stage.global_position, col.lightened(0.3), 420.0 if legend else 300.0, 0.8)
+	_burst(fx, stage.global_position, col.lightened(0.3), 140 if legend else 70, 600.0 if legend else 420.0, 1.4)
+	Sfx.play("eclosion_alfa" if legend else "eclosion", 0.0, 1.0, 0.0)
+	_banner("¡LEGENDARIA!" if legend else "¡ÉPICA!", col.lightened(0.4), r.c.name, 1.6 if legend else 1.1)
+	beam.create_tween().tween_property(beam, "modulate:a", 0.0, 0.8)
+	await _wait(1.9 if legend else 1.4)
+
+	# 4) vuelve a su lugar
+	var target := pos - stage.global_position - big.pivot_offset
+	var back := create_tween().set_parallel()
+	back.tween_property(big, "position", target, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	back.tween_property(big, "scale", Vector2(it.s, it.s), 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	back.tween_property(dim, "color:a", 0.0, 0.45)
+	back.tween_property(rays, "modulate:a", 0.0, 0.3)
+	await back.finished
+	it.cv.set_face_down(false)
+	it.cv.modulate.a = 1.0
+	it.aura.visible = true
+	stage.queue_free()
+	dim.queue_free()
+	_ring(fx, pos, col.lightened(0.3), 120.0, 0.5)
+
+
+## Rótulo grande (¡ÉPICA!, ¡LEGENDARIA!) con el nombre de la carta debajo.
+func _banner(t: String, col: Color, sub: String, hold: float) -> void:
+	# un rótulo nuevo reemplaza al anterior (si salen dos Épicas seguidas no se montan)
+	if is_instance_valid(_cur_banner):
+		_cur_banner.queue_free()
+	var box := VBoxContainer.new()
+	_cur_banner = box
+	box.size = Vector2(1600, 170)
+	box.position = Vector2(0, 640)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", -6)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.add_child(box)
+	var big := DS.brand_text(t, 72)
+	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	big.add_theme_color_override("font_color", col)
+	box.add_child(big)
+	var sl := DS.text(sub, 28, DS.TEXT, "display", 6)
+	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(sl)
+	box.pivot_offset = box.size / 2.0
+	box.scale = Vector2(0.6, 0.6)
+	box.modulate.a = 0.0
+	var tw := box.create_tween()
+	tw.tween_property(box, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(box, "modulate:a", 1.0, 0.2)
+	tw.tween_interval(hold)
+	tw.tween_property(box, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(box.queue_free)
+
+
+func _new_chip(slot: Control, delay: float) -> void:
+	var nl := DS.chip("NUEVA", true, 12)
+	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nl.position = Vector2(6, -10)
+	nl.modulate.a = 0.0
+	slot.add_child(nl)
+	nl.create_tween().tween_property(nl, "modulate:a", 1.0, 0.3).set_delay(delay)
+
+
+## Grietas que crecen desde el centro del huevo (progress 0 → 1).
+class Crack extends Node2D:
+	var col := Color.WHITE
+	var progress := 0.0:
+		set(v):
+			progress = v
+			queue_redraw()
+	var lines := []
+
+	func _init() -> void:
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		for i in 7:
+			var a := TAU * i / 7.0 + rng.randf_range(-0.3, 0.3)
+			var pts := [Vector2.from_angle(a) * 12.0]
+			var p: Vector2 = pts[0]
+			for j in 7:
+				a += rng.randf_range(-0.5, 0.5)
+				p += Vector2.from_angle(a) * rng.randf_range(16.0, 26.0)
+				pts.append(p)
+			lines.append(pts)
+
+	func _draw() -> void:
+		for pts in lines:
+			var n := int(ceil(progress * (pts.size() - 1)))
+			if n < 1:
+				continue
+			var seg := PackedVector2Array(pts.slice(0, n + 1))
+			draw_polyline(seg, Color(col, 0.35), 9.0, true)
+			draw_polyline(seg, col.lightened(0.4), 3.5, true)
+			draw_polyline(seg, Color(1, 1, 1, 0.9), 1.2, true)
+
+
+## Anillo de onda expansiva.
+class Ring extends Node2D:
+	var col := Color.WHITE
+	var radius := 160.0
+	var t := 0.0:
+		set(v):
+			t = v
+			queue_redraw()
+
+	func _draw() -> void:
+		var r := 20.0 + (radius - 20.0) * t
+		var a := 1.0 - t
+		draw_arc(Vector2.ZERO, r, 0, TAU, 96, Color(col, 0.35 * a), 18.0 * (1.0 - t) + 2.0, true)
+		draw_arc(Vector2.ZERO, r, 0, TAU, 96, Color(col.lightened(0.5), 0.9 * a), 3.0, true)
+
+
+## Rayos de luz que giran.
+class Rays extends Node2D:
+	var col := Color(1, 0.85, 0.4)
+	var power := 1.0
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := Time.get_ticks_msec() / 1000.0
+		for i in 18:
+			var a := t * 0.35 + TAU * i / 18.0
+			var w := 0.035 + 0.02 * sin(t * 1.7 + i * 1.3)
+			var L := 480.0 + 60.0 * sin(t + i)
+			var pts := PackedVector2Array([Vector2.ZERO, Vector2.from_angle(a - w) * L, Vector2.from_angle(a + w) * L])
+			var c0 := Color(col, 0.16 * power)
+			var c1 := Color(col, 0.0)
+			draw_polygon(pts, PackedColorArray([c0, c1, c1]))
+		# halo central suave
+		for k in 6:
+			draw_circle(Vector2.ZERO, 40.0 + k * 26.0, Color(col, 0.035 * power))
+
+
+## Aura que late alrededor de las cartas Épicas y Legendarias ya reveladas.
+class Aura extends Control:
+	var col := Color.WHITE
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := Time.get_ticks_msec() / 1000.0
+		var pulse := 0.5 + 0.5 * sin(t * 3.0)
+		for i in 6:
+			var g := 2.0 + i * 3.0 + pulse * 2.0
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0, 0, 0, 0)
+			sb.border_color = Color(col.lightened(0.2), (0.32 - i * 0.05) * (0.6 + 0.4 * pulse))
+			sb.set_border_width_all(3)
+			sb.set_corner_radius_all(int(12 + g))
+			draw_style_box(sb, Rect2(-Vector2(g, g), size + Vector2(g, g) * 2.0))
