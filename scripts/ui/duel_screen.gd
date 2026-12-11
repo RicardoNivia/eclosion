@@ -7,13 +7,14 @@ class_name DuelScreen
 extends Control
 
 const HAND_SCALE := 0.42
-const HAND_HOVER_SCALE := 0.56
-const HAND_Y := 915.0                   ## línea inferior de la mano (un poco por debajo de la pantalla)
+const HAND_HOVER_SCALE := 0.8           ## al pasar el mouse la carta crece para leer su texto
+const HAND_Y := 905.0                   ## línea inferior de la mano (un poco por debajo de la pantalla)
 const KEY_HINTS := "Espacio: siguiente fase · Esc: cancelar"
 
 var g: Game
 var me: PlayerState
 var bot: PlayerState
+var _skip_hatch := {}                   ## huevo -> turno en que el jugador eligió seguir incubando
 var phase := "setup"                    ## setup, eclosion, principal, batalla, bot, fin
 var selected = null                     ## carta de la mano seleccionada
 var valid_targets: Array = []
@@ -85,6 +86,7 @@ func _build_layout() -> void:
 	turn_pill = PanelContainer.new()
 	turn_pill.add_theme_stylebox_override("panel", DuelHud._glass(20, UiKit.GOLD))
 	turn_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	turn_pill.visible = false   # aparece al empezar el duelo (vacía se veía como un círculo suelto)
 	add_child(turn_pill)
 	turn_l = UiKit.label("", 18, UiKit.GOLD)
 	turn_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -119,6 +121,7 @@ func _build_layout() -> void:
 	btn_attack_all.size = btn_attack_all.custom_minimum_size
 	btn_attack_all.position = Vector2(btn_next.position.x + 13, btn_next.position.y - 54 - 14)
 	btn_attack_all.pressed.connect(_attack_all)
+	btn_attack_all.visible = false
 	add_child(btn_attack_all)
 	var keys := UiKit.label(KEY_HINTS.replace(" · ", "\n"), 11, Color(1, 1, 1, 0.45))
 	keys.position = Vector2(1440, 462)
@@ -494,25 +497,71 @@ func _check_end() -> bool:
 	Sfx.play("victoria" if won else "derrota", 0.0, 1.0, 0.0)
 	Store.gems += 150 if won else 40
 	Store.save()
+	btn_next.visible = false
+	btn_attack_all.visible = false
+	_clear_choices()
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.65)
+	shade.color = Color(DS.INK_900, 0.0)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	setup_layer.add_child(shade)
+	shade.create_tween().tween_property(shade, "color:a", 0.72, 0.5)
+	# panel de resultado: título, recompensa, turnos y los dos botones lado a lado
+	var panel := DS.glass("glass", 36)
+	panel.surf.apply({"nacre": 1.0, "glow_col": Color(DS.AMBER if won else DS.DANGER, 0.6), "glow": 0.8})
+	panel.custom_minimum_size = Vector2(620, 0)
+	setup_layer.add_child(panel)
 	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.position = Vector2(-220, -90)
-	box.custom_minimum_size = Vector2(440, 0)
-	var t := UiKit.label("¡Victoria! +150 gemas" if won else "Derrota · +40 gemas", 48, UiKit.GOLD if won else Color("ff8a7a"))
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
+	var ov := DS.overline("Fin del duelo", DS.TEXT_2, 15)
+	ov.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(ov)
+	var t := DS.brand_text("¡VICTORIA!" if won else "DERROTA", 76)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if not won:
+		t.add_theme_color_override("font_color", Color("ff9d8a"))
 	box.add_child(t)
-	var again := DS.btn("Jugar otra vez", "play", "swords", 22)
-	again.pressed.connect(func(): get_meta("main").go("duel"))
-	box.add_child(again)
-	var home := UiKit.button("Volver al inicio", false, 20)
+	var sub := DS.text("Tu clan domina el nido." if won else "El nido te espera para la revancha.", 20, DS.TEXT_2, "body")
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(sub)
+	var reward := HBoxContainer.new()
+	reward.alignment = BoxContainer.ALIGNMENT_CENTER
+	reward.add_theme_constant_override("separation", 10)
+	reward.add_child(DS.icon("gem", 30, DS.GEM))
+	reward.add_child(DS.text("+%d gemas" % (150 if won else 40), 30, DS.TEXT, "display"))
+	reward.add_child(DS.text("   ·   %d rondas" % (g.turn_no / 2 + 1), 18, DS.TEXT_3, "body"))
+	box.add_child(reward)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 8)
+	box.add_child(gap)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	var home := DS.btn("Volver al inicio", "secondary", "home", 20)
+	home.custom_minimum_size = Vector2(240, 64)
 	home.pressed.connect(func(): get_meta("main").go("home"))
-	box.add_child(home)
-	setup_layer.add_child(box)
+	row.add_child(home)
+	var again := DS.btn("Jugar otra vez", "play", "swords", 22)
+	again.custom_minimum_size = Vector2(260, 64)
+	again.pressed.connect(func(): get_meta("main").go("duel"))
+	row.add_child(again)
+	panel.modulate.a = 0.0
+	_center_end_panel(panel)
 	return true
+
+
+## Centra el panel de resultado cuando ya tiene su tamaño (un cuadro después) y lo hace aparecer.
+func _center_end_panel(panel: Control) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(panel):
+		return
+	panel.reset_size()
+	panel.position = Vector2(800, 430) - panel.size / 2.0
+	panel.pivot_offset = panel.size / 2.0
+	panel.modulate.a = 1.0
+	DS.pop_in(panel, 0.1)
 
 
 # ------------------------------------------------------------------ acciones del jugador
@@ -547,7 +596,7 @@ func _offer_hatch(e: Ent) -> void:
 			_clear_choices()
 			await _resolve()
 			if is_inside_tree() and phase == "eclosion":
-				var rest := g.ready(me)
+				var rest := g.ready(me).filter(func(x): return _skip_hatch.get(x.id, -1) != g.turn_no)
 				if rest.is_empty():
 					_to_draw()
 				else:
@@ -557,7 +606,15 @@ func _offer_hatch(e: Ent) -> void:
 	var no := UiKit.button("Seguir incubando", false, 16)
 	no.tooltip_text = "Con 3 turnos nace como Alfa (%d/%d)." % [a[0], a[1]]
 	no.custom_minimum_size = Vector2(170, 50)
-	no.pressed.connect(_clear_choices)
+	no.pressed.connect(func():
+		# sigue incubando este huevo: pasa al siguiente listo o, si no queda ninguno, a la fase de robo
+		_clear_choices()
+		_skip_hatch[e.id] = g.turn_no
+		var rest := g.ready(me).filter(func(x): return _skip_hatch.get(x.id, -1) != g.turn_no)
+		if rest.is_empty():
+			_to_draw()
+		else:
+			_offer_hatch(rest[0]))
 	choice_box.add_child(no)
 	_place_prompt()
 
@@ -606,7 +663,13 @@ func _on_hand_clicked(c: Dictionary) -> void:
 	cancel.custom_minimum_size = Vector2(130, 50)
 	cancel.pressed.connect(func(): _clear_selection(); _refresh())
 	choice_box.add_child(cancel)
-	_show_prompt(c.name + (": elige un objetivo o lánzalo" if has_free else ": elige una casilla dorada"))
+	var on_board := ts.filter(func(t): return typeof(t) != TYPE_STRING).size() > 0
+	var msg := ": elige una casilla dorada"
+	if has_free and on_board:
+		msg = ": elige un objetivo en el tablero o lánzalo"
+	elif has_free:
+		msg = ": ¿lo lanzas?"
+	_show_prompt(c.name + msg)
 	_place_prompt()
 	_refresh()
 
@@ -642,10 +705,8 @@ func _place_prompt() -> void:
 	if not is_instance_valid(prompt):
 		return
 	prompt.reset_size()
-	var y := 300.0
-	if g != null:
-		y = (board3d.zone_rect(1, 1).end.y + board3d.zone_rect(0, 1).position.y) / 2.0
-	prompt.position = Vector2(800 - prompt.size.x / 2.0, y - prompt.size.y / 2.0)
+	# abajo, sobre la barra de indicaciones: así no tapa los monstruos ni los huevos que se pueden elegir
+	prompt.position = Vector2(800 - prompt.size.x / 2.0, 672.0 - prompt.size.y - 10.0)   # 672 = y de la barra de indicaciones
 
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -870,15 +931,23 @@ func _refresh(sync_board := true) -> void:
 			ch.queue_free()
 		hud_me.update(me, my_turn and phase != "fin")
 		hud_bot.update(bot, phase == "bot")
-	tracker.set_phase(phase, my_turn, g.turn_no + 1)
-	turn_l.text = "  TURNO %d  ·  %s  " % [g.turn_no + 1, "TU TURNO" if my_turn else "TURNO DEL RIVAL"]
+	tracker.set_phase(phase, my_turn, g.turn_no / 2 + 1)   # una ronda = tu turno + el del rival
+	turn_l.text = "  RONDA %d  ·  %s  " % [g.turn_no / 2 + 1, "TU TURNO" if my_turn else "TURNO DEL RIVAL"]
+	turn_pill.visible = true
 	turn_pill.reset_size()
 	turn_pill.position = Vector2(800 - turn_pill.size.x / 2.0, 12)
 	hint_l.text = _hint()
 	btn_next.text = {"eclosion": "Ir a Robo", "robo": "Robar carta", "principal": "Ir a Batalla", "batalla": "Terminar turno", "bot": "Turno del rival"}.get(phase, "…")
 	btn_next.disabled = _locked() or not ["eclosion", "robo", "principal", "batalla"].has(phase)
 	btn_attack_all.visible = phase == "batalla"
-	btn_attack_all.disabled = _locked()
+	if phase == "batalla":
+		var can_any := false
+		for col in 3:
+			if _can_act(0, col):
+				can_any = true
+		btn_attack_all.disabled = _locked() or not can_any
+	else:
+		btn_attack_all.disabled = true
 	if not sync_board:
 		_draw_hand()
 		return
@@ -903,7 +972,10 @@ func _hint() -> String:
 				return "Suelta o toca una casilla dorada para jugar %s." % selected.name
 			return "Arrastra cartas de tu mano al tablero.  Te quedan %d de maná." % me.mana
 		"batalla":
-			return "Toca tus monstruos que brillan: atacan lo que tienen enfrente en su columna."
+			for col in 3:
+				if _can_act(0, col):
+					return "Toca tus monstruos que brillan: atacan lo que tienen enfrente en su columna."
+			return "Ninguno de tus monstruos puede atacar ahora. Pulsa «Terminar turno»."
 		"bot":
 			return "El rival está jugando…"
 	return ""
@@ -951,9 +1023,39 @@ func _kw_lines(kws: Array) -> String:
 	return out
 
 
-func _terrain_line(col: int) -> String:
+## Explica el terreno de la columna y si le sirve a esta carta (clan "" = no hablar de una carta).
+func _terrain_line(col: int, clan_of := "") -> String:
 	var clan: String = g.terrain[col]
-	return "\n[color=#e9c46a]Terreno %s:[/color] [color=#cccccc]los monstruos de %s ganan +1 de ataque aquí.[/color]" % [Data.clan_names[clan], Data.clan_names[clan]]
+	var cname: String = Data.clan_names[clan]
+	if clan_of == "":
+		return "\n[color=#e9c46a]Terreno %s:[/color] [color=#cccccc]los monstruos de %s ganan +1 de ataque aquí.[/color]" % [cname, cname]
+	if clan_of == clan:
+		return "\n[color=#e9c46a]Terreno %s:[/color] [color=#9dffb0]este monstruo gana +1 de ataque aquí.[/color]" % cname
+	return "\n[color=#e9c46a]Terreno %s:[/color] [color=#aaaaaa]solo da +1 a los monstruos de %s; a este no.[/color]" % [cname, cname]
+
+
+## Desglose del ataque: de dónde sale cada punto de más o de menos.
+func _atk_parts(e) -> String:
+	var parts: Array[String] = []
+	var c: int = g.p[e.owner].cols.find(e)
+	if c >= 0 and g.terrain[c] == e.card.clan:
+		parts.append("terreno +1")
+	if e.card.clan == "volcan" and g.p[e.owner].vinc("volcan"):
+		parts.append("vínculo Volcán +1")
+	if e.bonus != 0:
+		parts.append("mejoras %+d" % e.bonus)
+	if e.tmp != 0:
+		parts.append("este turno %+d" % e.tmp)
+	if e.debuff != 0:
+		parts.append("debilitado %+d" % -e.debuff)
+	var base: int = e.card.forms[e.form - 1][0]
+	var rest: int = g.atk_of(e) - base
+	var known: int = (1 if parts.has("terreno +1") else 0) + (1 if parts.has("vínculo Volcán +1") else 0) + e.bonus + e.tmp - e.debuff
+	if rest != known and g.atk_of(e) > 0:
+		parts.append("aura %+d" % (rest - known))
+	if parts.is_empty():
+		return ""
+	return " [color=#aaaaaa](base %d · %s)[/color]" % [base, " · ".join(parts)]
 
 
 func _inspect_slot(side: int, col: int) -> void:
@@ -967,7 +1069,7 @@ func _inspect_slot(side: int, col: int) -> void:
 	if e.egg:
 		if side == 1:
 			t = "[b]HUEVO DEL RIVAL[/b] · %s\nIncubación %d/3 · Vida %d%s" % [Data.clan_names[e.card.clan], mini(e.counter, 3), e.hp, "\n[color=#9fd8ff]Protegido este turno: los ataques pasan al rival.[/color]" if e.shield else ""]
-			inspector.show_card(e.card, t + _terrain_line(col), true)
+			inspector.show_card(e.card, t + _terrain_line(col, e.card.clan), true)
 			return
 		var f: Array = e.card.forms
 		t = "[b]HUEVO[/b] · Incubación %d/3 · Vida %d" % [mini(e.counter, 3), e.hp]
@@ -975,19 +1077,14 @@ func _inspect_slot(side: int, col: int) -> void:
 		if e.shield:
 			t += "\n[color=#9fd8ff]Protegido hasta tu próximo turno.[/color]"
 	else:
-		var base: int = e.card.forms[e.form - 1][0]
-		var atk := g.atk_of(e)
-		var bonus := ""
-		if atk != base:
-			bonus = " [color=#9dffb0](%+d)[/color]" % (atk - base) if atk > base else " [color=#ff9d8a](%+d)[/color]" % (atk - base)
-		t = "[b]%s[/b] · ⚔ Ataque %d%s · ♥ Vida %d" % [Data.FORM_NAMES[e.form - 1].to_upper(), atk, bonus, e.hp]
+		t = "[b]%s[/b] · ⚔ Ataque %d%s · ♥ Vida %d" % [Data.FORM_NAMES[e.form - 1].to_upper(), g.atk_of(e), _atk_parts(e), e.hp]
 		if e.frozen:
 			t += "\n[color=#9fd8ff]Congelado: no ataca en su próximo turno.[/color]"
 		if side == 0 and e.atk_done:
 			t += "\n[color=#aaaaaa]Ya atacó este turno.[/color]"
 		if not e.relics.is_empty():
 			t += "\n[color=#e9c46a]Reliquias:[/color] " + ", ".join(e.relics.map(func(r): return r.name if r is Dictionary else str(r)))
-	t += _kw_lines(e.keywords()) + _terrain_line(col)
+	t += _kw_lines(e.keywords()) + _terrain_line(col, e.card.clan)
 	inspector.show_card(e.card, t)
 
 
@@ -1095,7 +1192,9 @@ func _hand_hover(cv: Control, c: Dictionary, on: bool) -> void:
 	var tw := cv.create_tween().set_parallel()
 	if on:
 		cv.z_index = 10
-		tw.tween_property(cv, "position", Vector2(foot.x, 905.0) - cv.pivot_offset, 0.12)
+		cv.get_parent().move_child(cv, -1)   # la ampliada recibe el mouse antes que sus vecinas
+		var fx := clampf(foot.x, 40.0 + CardView.W * HAND_HOVER_SCALE / 2.0, 1560.0 - CardView.W * HAND_HOVER_SCALE / 2.0)
+		tw.tween_property(cv, "position", Vector2(fx, 892.0) - cv.pivot_offset, 0.12)
 		tw.tween_property(cv, "scale", Vector2(HAND_HOVER_SCALE, HAND_HOVER_SCALE), 0.12)
 		tw.tween_property(cv, "rotation_degrees", 0.0, 0.12)
 		_inspect_hand(c)

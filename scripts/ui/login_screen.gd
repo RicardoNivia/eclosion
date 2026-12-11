@@ -116,6 +116,12 @@ func _build_form() -> void:
 	server_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	server_in.text_changed.connect(func(t: String): Store.settings["servidor"] = t.strip_edges())
 	srv.add_child(server_in)
+	# escondido tras "Opciones avanzadas": el jugador normal no necesita ver la dirección del servidor
+	srv.visible = false
+	var adv := DS.btn("Opciones avanzadas", "ghost", "sliders", 13)
+	adv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	adv.pressed.connect(func(): srv.visible = not srv.visible)
+	body.add_child(adv)
 	body.add_child(srv)
 	DS.stagger(body.get_children(), 0.05, 0.04)
 	(name_in if name_in else email_in).grab_focus.call_deferred()

@@ -7,15 +7,36 @@ extends RefCounted
 
 const AVATAR_SHADER := """
 shader_type canvas_item;
+// Retrato: el huevo de la facción con sus grietas recoloreadas (como en egg3d.gdshader) y un aro.
 uniform vec4 region = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec4 ring : source_color = vec4(0.91, 0.77, 0.42, 1.0);
+uniform vec4 glow_src : source_color = vec4(1.0, 0.5, 0.1, 1.0);
+uniform vec4 tint : source_color = vec4(1.0);
+uniform float tint_mix = 0.0;
+uniform float hue_w = 0.06;
+uniform float val_min = 0.45;
+vec3 rgb2hsv(vec3 c) {
+	vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+	vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+	vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+	float d = q.x - min(q.w, q.y);
+	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1.0e-10)), d / (q.x + 1.0e-10), q.x);
+}
 void fragment() {
 	vec2 d = UV - 0.5;
 	float r = length(d);
-	vec4 c = texture(TEXTURE, region.xy + UV * region.zw);
+	vec3 c = texture(TEXTURE, region.xy + UV * region.zw).rgb;
+	vec3 hsv = rgb2hsv(c);
+	vec3 gh = rgb2hsv(glow_src.rgb);
+	float dh = abs(hsv.x - gh.x);
+	dh = min(dh, 1.0 - dh);
+	float m = smoothstep(hue_w, hue_w * 0.4, dh) * smoothstep(0.3, 0.55, hsv.y) * smoothstep(val_min, val_min + 0.25, hsv.z);
+	float grey = dot(c, vec3(0.3, 0.59, 0.11));
+	vec3 shell = mix(c, grey * tint.rgb * 2.0, tint_mix * (1.0 - m));
+	c = mix(shell, ring.rgb * (0.7 + 0.8 * hsv.z), m);
 	float inside = smoothstep(0.5, 0.48, r);
 	float rg = smoothstep(0.035, 0.0, abs(r - 0.465));
-	COLOR = vec4(mix(c.rgb, ring.rgb, rg), inside);
+	COLOR = vec4(mix(c, ring.rgb, rg), inside);
 }
 """
 
@@ -179,6 +200,11 @@ class PlayerHud:
 		var cy := r.y + r.w * 0.45
 		avatar.material.set_shader_parameter("region", Vector4(cx - side / 2.0, cy - side / 2.0, side, side))
 		avatar.material.set_shader_parameter("ring", Data.clan_color(clan, "acc"))
+		avatar.material.set_shader_parameter("glow_src", st.glow)
+		avatar.material.set_shader_parameter("tint", Data.clan_color(clan, "mid"))
+		avatar.material.set_shader_parameter("tint_mix", style[1])
+		avatar.material.set_shader_parameter("hue_w", st.hue_w)
+		avatar.material.set_shader_parameter("val_min", st.val_min)
 
 	func update(q: PlayerState, active: bool) -> void:
 		crest.set_hp(maxi(q.hp, 0))   # la vida no se muestra bajo 0
@@ -223,7 +249,7 @@ class PhaseTracker:
 			add_child(s)
 			subs.append(s)
 
-	func set_phase(phase: String, my_turn: bool, turn_no: int) -> void:
+	func set_phase(phase: String, my_turn: bool, _turn_no: int) -> void:
 		mine = my_turn
 		current = -1
 		for i in PHASES.size():
@@ -231,7 +257,7 @@ class PhaseTracker:
 				current = i
 		if not my_turn:
 			current = PHASES.size() - 1
-		header.text = ("TU TURNO · %d" if my_turn else "RIVAL · %d") % turn_no
+		header.text = "TU TURNO" if my_turn else "TURNO DEL RIVAL"   # la ronda ya se ve arriba
 		header.add_theme_color_override("font_color", UiKit.GOLD if my_turn else Color("ff9d8a"))
 		for i in PHASES.size():
 			var col := Color(1, 1, 1, 0.4)

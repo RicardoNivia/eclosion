@@ -40,7 +40,7 @@ const EGG_STYLES := {
 const CLAN_EGG := {
 	"volcan": ["piedra", 0.0], "cripta": ["piedra", 0.25], "glaciar": ["piedra", 0.3],
 	"abismo": ["runico", 0.0], "pantano": ["runico", 0.6], "bosque": ["runico", 0.55],
-	"dunas": ["dorado", 0.0], "cielo": ["dorado", 0.2],
+	"dunas": ["dorado", 0.0], "cielo": ["dorado", 0.6],
 }
 
 var vp: SubViewport
@@ -400,6 +400,10 @@ func _make_egg(e: Ent, side: int, col: int) -> Dictionary:
 	world.add_child(n)
 	var body := Node3D.new()
 	body.scale = Vector3.ONE * s
+	if side == 1:
+		# los huevos del rival, más bajos y adelantados, para no tapar su fila de runas
+		body.scale *= 0.82
+		body.position.z = 0.3 * s
 	n.add_child(body)
 	var nest := MeshInstance3D.new()
 	var tm := TorusMesh.new()
