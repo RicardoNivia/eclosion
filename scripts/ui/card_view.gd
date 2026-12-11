@@ -41,88 +41,92 @@ func _build() -> void:
 	var acc := Data.clan_color(clan, "acc")
 	var rar_col: Color = Data.RARITY_COLORS[card.rar]
 
-	# Fondo con degradado de la facción
-	var bg := Panel.new()
-	bg.position = Vector2(14, 14)
-	bg.size = Vector2(W - 28, H - 28)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(card.get("_css0", Data.palette[clan].css[0]))
-	sb.border_color = mid
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(10)
-	bg.add_theme_stylebox_override("panel", sb)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
+	var fr = Marcos.for_clan(clan, Vector2(W, H))
+	if fr != null:
+		_build_framed(fr, mid, acc, rar_col)
+	else:
+		# Fondo con degradado de la facción
+		var bg := Panel.new()
+		bg.position = Vector2(14, 14)
+		bg.size = Vector2(W - 28, H - 28)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(card.get("_css0", Data.palette[clan].css[0]))
+		sb.border_color = mid
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(10)
+		bg.add_theme_stylebox_override("panel", sb)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bg)
 
-	# Encabezado: estandarte biselado con la gema de maná y la gema de rareza (ver CardHeader)
-	var head := CardHeader.new()
-	head.setup(card)
-	add_child(head)
+		# Encabezado: estandarte biselado con la gema de maná y la gema de rareza (ver CardHeader)
+		var head := CardHeader.new()
+		head.setup(card)
+		add_child(head)
 
-	# Ilustración
-	var art := TextureRect.new()
-	art.texture = Data.art(card.id)
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	art.position = Vector2(28, 76)
-	art.size = Vector2(W - 56, 201)
-	art.clip_contents = true
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if finish == "brillante" or finish == "alfa" or card.rar in ["E", "L"]:
-		var m := ShaderMaterial.new()
-		m.shader = FOIL_SHADER
-		m.set_shader_parameter("strength", 0.55 if finish else 0.3)
-		art.material = m
-	add_child(art)
+		# Ilustración
+		var art := TextureRect.new()
+		art.texture = Data.art(card.id)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.position = Vector2(28, 76)
+		art.size = Vector2(W - 56, 201)
+		art.clip_contents = true
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if finish == "brillante" or finish == "alfa" or card.rar in ["E", "L"]:
+			var m := ShaderMaterial.new()
+			m.shader = FOIL_SHADER
+			m.set_shader_parameter("strength", 0.55 if finish else 0.3)
+			art.material = m
+		add_child(art)
 
-	# Línea de tipo
-	var type_l := _label("%s %s · %s" % [Data.type_names[card.type], Data.rarity_names[card.rar], Data.clan_names[clan]], 12, acc.lightened(0.3), HORIZONTAL_ALIGNMENT_CENTER)
-	type_l.position = Vector2(28, 279)
-	type_l.size = Vector2(W - 56, 20)
-	add_child(type_l)
+		# Línea de tipo
+		var type_l := _label("%s %s · %s" % [Data.type_names[card.type], Data.rarity_names[card.rar], Data.clan_names[clan]], 12, acc.lightened(0.3), HORIZONTAL_ALIGNMENT_CENTER)
+		type_l.position = Vector2(28, 279)
+		type_l.size = Vector2(W - 56, 20)
+		add_child(type_l)
 
-	var y := 302.0
-	if card.type == "monstruo":
-		for i in 3:
-			var f: Array = card.forms[i]
-			var row := _box(Vector2(30, y), Vector2(W - 60, 24), mid.lerp(INK_DEEP, 0.62 - i * 0.08), mid, 6)
-			add_child(row)
-			var fl := _label(Data.FORM_NAMES[i], 13, acc.lightened(0.2))
-			fl.position = Vector2(40, y + 2)
-			add_child(fl)
-			var st := _label("%d / %d" % [f[0], f[1]], 15, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-			st.position = Vector2(110, y + 1)
-			st.size = Vector2(100, 22)
-			add_child(st)
-			var tl := _label("%d turno%s" % [i + 1, "" if i == 0 else "s"], 11, Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_RIGHT)
-			tl.position = Vector2(W - 140, y + 4)
-			tl.size = Vector2(98, 18)
-			add_child(tl)
-			y += 27
-	# Texto de reglas
-	# siempre oscuro (algunas facciones, como Cielo, tienen colores claros y el texto blanco no se leería)
-	var tb := _box(Vector2(30, y + 2), Vector2(W - 60, H - y - 36), dark.lerp(INK_DEEP, 0.78), mid.darkened(0.2), 6)
-	add_child(tb)
-	var txt := _label(card.text if card.text != "" else "Sin habilidad especial.", 13, Color(1, 1, 1, 0.92), HORIZONTAL_ALIGNMENT_CENTER)
-	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	txt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	txt.position = Vector2(38, y + 4)
-	txt.size = Vector2(W - 76, H - y - 40)
-	add_child(txt)
+		var y := 302.0
+		if card.type == "monstruo":
+			for i in 3:
+				var f: Array = card.forms[i]
+				var row := _box(Vector2(30, y), Vector2(W - 60, 24), mid.lerp(INK_DEEP, 0.62 - i * 0.08), mid, 6)
+				add_child(row)
+				var fl := _label(Data.FORM_NAMES[i], 13, acc.lightened(0.2))
+				fl.position = Vector2(40, y + 2)
+				add_child(fl)
+				var st := _label("%d / %d" % [f[0], f[1]], 15, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+				st.position = Vector2(110, y + 1)
+				st.size = Vector2(100, 22)
+				add_child(st)
+				var tl := _label("%d turno%s" % [i + 1, "" if i == 0 else "s"], 11, Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_RIGHT)
+				tl.position = Vector2(W - 140, y + 4)
+				tl.size = Vector2(98, 18)
+				add_child(tl)
+				y += 27
+		# Texto de reglas
+		# siempre oscuro (algunas facciones, como Cielo, tienen colores claros y el texto blanco no se leería)
+		var tb := _box(Vector2(30, y + 2), Vector2(W - 60, H - y - 36), dark.lerp(INK_DEEP, 0.78), mid.darkened(0.2), 6)
+		add_child(tb)
+		var txt := _label(card.text if card.text != "" else "Sin habilidad especial.", 13, Color(1, 1, 1, 0.92), HORIZONTAL_ALIGNMENT_CENTER)
+		txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		txt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		txt.position = Vector2(38, y + 4)
+		txt.size = Vector2(W - 76, H - y - 40)
+		add_child(txt)
 
-	# Marco ornamental (imagen generada) como NinePatch
-	var frame := NinePatchRect.new()
-	frame.texture = MARCO
-	frame.patch_margin_left = 84
-	frame.patch_margin_right = 84
-	frame.patch_margin_top = 98
-	frame.patch_margin_bottom = 98
-	frame.draw_center = false
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# El NinePatch se dibuja a 1/5 de escala para que el borde quede fino (~17 px)
-	frame.size = Vector2(W, H) * 5.0
-	frame.scale = Vector2(0.2, 0.2)
-	add_child(frame)
+		# Marco ornamental (imagen generada) como NinePatch
+		var frame := NinePatchRect.new()
+		frame.texture = MARCO
+		frame.patch_margin_left = 84
+		frame.patch_margin_right = 84
+		frame.patch_margin_top = 98
+		frame.patch_margin_bottom = 98
+		frame.draw_center = false
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# El NinePatch se dibuja a 1/5 de escala para que el borde quede fino (~17 px)
+		frame.size = Vector2(W, H) * 5.0
+		frame.scale = Vector2(0.2, 0.2)
+		add_child(frame)
 
 	if count > 0:
 		var cnt := _label("x%d" % count, 18, Color("ffd27a"), HORIZONTAL_ALIGNMENT_CENTER)
@@ -266,6 +270,151 @@ class CardHeader extends Control:
 		draw_circle(c + Vector2(-3, -5), 2.0, Color(1, 1, 1, 0.85))
 
 
+## Carta con el marco ilustrado de su facción (ver Marcos): arte detrás del marco, estadísticas sobre
+## el borde inferior del arte, nombre en el estandarte, gemas de coste y rareza, y texto en la losa.
+func _build_framed(fr: Dictionary, mid: Color, acc: Color, rar_col: Color) -> void:
+	var art_r: Rect2 = fr.art
+	# fondo oscuro de la carta (se ve por los huecos del marco)
+	var base := _box(art_r.position, art_r.size, INK_DEEP, Color(0, 0, 0, 0), 4)
+	add_child(base)
+	var art := TextureRect.new()
+	art.texture = Data.art(card.id)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.position = art_r.position - Vector2(3, 3)
+	art.size = art_r.size + Vector2(6, 6)
+	art.clip_contents = true
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if finish == "brillante" or finish == "alfa" or card.rar in ["E", "L"]:
+		var m := ShaderMaterial.new()
+		m.shader = FOIL_SHADER
+		m.set_shader_parameter("strength", 0.55 if finish else 0.3)
+		art.material = m
+	add_child(art)
+
+	var frame := TextureRect.new()
+	frame.texture = fr.tex
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame.stretch_mode = TextureRect.STRETCH_SCALE
+	frame.size = Vector2(W, H)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(frame)
+
+	# estadísticas de las 3 formas, en una franja sobre el borde inferior del arte
+	if card.type == "monstruo":
+		var strip_h := 30.0
+		var strip := HBoxContainer.new()
+		strip.add_theme_constant_override("separation", 4)
+		strip.alignment = BoxContainer.ALIGNMENT_CENTER
+		strip.position = Vector2(art_r.position.x + 8, art_r.end.y - strip_h - 8)
+		strip.size = Vector2(art_r.size.x - 16, strip_h)
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(strip)
+		for i in 3:
+			var f: Array = card.forms[i]
+			var pill := PanelContainer.new()
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(INK_DEEP, 0.82)
+			sb.border_color = Color(mid.lightened(0.25), 0.9)
+			sb.set_border_width_all(1)
+			sb.set_corner_radius_all(8)
+			sb.content_margin_left = 6
+			sb.content_margin_right = 6
+			pill.add_theme_stylebox_override("panel", sb)
+			pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var hb := HBoxContainer.new()
+			hb.alignment = BoxContainer.ALIGNMENT_CENTER
+			hb.add_theme_constant_override("separation", 4)
+			hb.add_child(_label(Data.FORM_NAMES[i], 10, acc.lightened(0.35)))
+			hb.add_child(_label("%d/%d" % [f[0], f[1]], 14, Color.WHITE))
+			pill.add_child(hb)
+			strip.add_child(pill)
+
+	# texto de reglas sobre una placa translúcida para que se lea en cualquier marco
+	var tr: Rect2 = fr.text
+	var type_txt := "%s %s · %s" % [Data.type_names[card.type], Data.rarity_names[card.rar], Data.clan_names[card.clan]]
+	var body_r := tr.grow(-4)
+	if fr.has("band"):
+		var band: Rect2 = fr.band
+		var tl := _fit_label(type_txt, 12, Color("fff0bf"), band.size.x - 12)
+		tl.position = band.position
+		tl.size = band.size
+		tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		add_child(tl)
+	else:
+		# sin franja propia: la línea de tipo va al pie del arte, sobre un degradado oscuro
+		var low := art_r.end.y - (46.0 if card.type == "monstruo" else 8.0)
+		var shade := TextureRect.new()
+		var gt := GradientTexture2D.new()
+		gt.fill_from = Vector2(0, 0)
+		gt.fill_to = Vector2(0, 1)
+		var gr := Gradient.new()
+		gr.set_color(0, Color(0, 0, 0, 0))
+		gr.set_color(1, Color(0, 0, 0, 0.75))
+		gt.gradient = gr
+		shade.texture = gt
+		shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shade.position = Vector2(art_r.position.x, art_r.end.y - 80)
+		shade.size = Vector2(art_r.size.x, 80)
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(shade)
+		move_child(shade, art.get_index() + 1)
+		var tl2 := _fit_label(type_txt, 11, Color("ffe7b0"), art_r.size.x - 16)
+		tl2.position = Vector2(art_r.position.x, low - 18)
+		tl2.size = Vector2(art_r.size.x, 16)
+		add_child(tl2)
+	var plate := _box(body_r.position, body_r.size, Color(0, 0, 0, 0.42), Color(0, 0, 0, 0), 6)
+	add_child(plate)
+	var txt_s: String = card.text if card.text != "" else "Sin habilidad especial."
+	var f := DS.font("body")
+	var fs := 13
+	while fs > 9 and f.get_multiline_string_size(txt_s, HORIZONTAL_ALIGNMENT_CENTER, body_r.size.x - 10, fs).y > body_r.size.y - 2:
+		fs -= 1
+	var txt := _label(txt_s, fs, Color(1, 1, 1, 0.96), HORIZONTAL_ALIGNMENT_CENTER)
+	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	txt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	txt.position = body_r.position + Vector2(5, 0)
+	txt.size = body_r.size - Vector2(10, 0)
+	txt.clip_text = true
+	add_child(txt)
+
+	var ov := FrameOverlay.new()
+	ov.setup(card)
+	ov.fr = fr
+	ov.size = Vector2(W, H)
+	add_child(ov)
+
+
+## Nombre y gemas sobre el marco ilustrado (reutiliza las gemas de CardHeader).
+class FrameOverlay extends CardHeader:
+	var fr: Dictionary
+
+	func _draw() -> void:
+		var nr: Rect2 = fr.name
+		if fr.plate:
+			draw_style_box(_plate(), nr)
+		var f := DS.font("display")
+		var fs := 20
+		while fs > 10 and f.get_string_size(card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > nr.size.x - 10:
+			fs -= 1
+		var tw := f.get_string_size(card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var base := Vector2(nr.get_center().x - tw / 2.0, nr.get_center().y + fs * 0.36)
+		draw_string_outline(f, base + Vector2(0, 2), card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0, 0, 0, 0.6))
+		draw_string_outline(f, base, card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.1, 0.05, 0.02, 0.95))
+		draw_string(f, base, card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("fff6e0"))
+		var m: Vector3 = fr.mana
+		_mana_gem(Vector2(m.x, m.y), clampf(m.z * 0.85, 18.0, 24.0))
+		var r: Vector3 = fr.rar
+		_rarity_gem(Vector2(r.x, r.y), clampf(r.z * 0.75, 9.0, 13.0))
+
+	func _plate() -> StyleBoxFlat:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.03, 0.03, 0.06, 0.7)
+		sb.set_corner_radius_all(10)
+		return sb
+
+
 func set_face_down(v: bool) -> void:
 	face_down = v
 	if _back:
@@ -315,6 +464,16 @@ func _box(pos: Vector2, sz: Vector2, fill: Color, border: Color, radius := 8) ->
 	p.add_theme_stylebox_override("panel", sb)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
+
+
+## Etiqueta centrada que achica su letra hasta caber en "width".
+func _fit_label(t: String, sz: int, col: Color, width: float) -> Label:
+	var f := DS.font("body")
+	while sz > 8 and f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > width:
+		sz -= 1
+	var l := _label(t, sz, col, HORIZONTAL_ALIGNMENT_CENTER)
+	l.add_theme_font_override("font", f)
+	return l
 
 
 func _label(t: String, sz: int, col: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:

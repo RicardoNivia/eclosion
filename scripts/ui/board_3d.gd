@@ -507,10 +507,9 @@ func _make_card(e: Ent, side: int, col: int, hatched: bool) -> Dictionary:
 	var fm := StandardMaterial3D.new()
 	fm.albedo_texture = sv.get_texture()
 	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	fm.roughness = 0.45
-	fm.emission_enabled = true
-	fm.emission = Color(0.3, 0.3, 0.3)
-	fm.emission_texture = sv.get_texture()
+	# sin luz: la carta se ve con sus colores reales (con luz quedaba deslavada)
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	face.material_override = fm
 	flip.add_child(face)
 	var back := MeshInstance3D.new()
@@ -526,7 +525,8 @@ func _make_card(e: Ent, side: int, col: int, hatched: bool) -> Dictionary:
 	flip.add_child(back)
 	var edge := MeshInstance3D.new()
 	var eb := BoxMesh.new()
-	eb.size = Vector3(csize.x - 0.03, 0.018, csize.y - 0.03)
+	# canto de la carta: más chico que la cara para que no asome por los bordes irregulares del marco
+	eb.size = Vector3(csize.x * 0.84, 0.018, csize.y * 0.86)
 	edge.mesh = eb
 	edge.material_override = _mat(Color(0.08, 0.06, 0.05), 0.6)
 	flip.add_child(edge)
