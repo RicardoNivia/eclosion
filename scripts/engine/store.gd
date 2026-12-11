@@ -11,6 +11,8 @@ static var gold := 2500
 static var pity := 0
 static var owned: Dictionary = {}
 static var decks: Array = []
+static var active_deck := ""          ## id de la baraja elegida para jugar ("" = elegir facción)
+static var settings: Dictionary = {"musica": 0.8, "efectos": 1.0}
 static var _loaded := false
 
 
@@ -28,6 +30,10 @@ static func ensure_loaded() -> void:
 			for k in d.get("owned", {}):
 				owned[k] = int(d.owned[k])
 			decks = d.get("decks", [])
+			active_deck = str(d.get("active_deck", ""))
+			var st = d.get("settings", {})
+			if st is Dictionary:
+				settings.merge(st, true)
 			return
 	# Primera vez: colección inicial de las 8 facciones
 	for k in Data.clans:
@@ -40,7 +46,15 @@ static func ensure_loaded() -> void:
 
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"gems": gems, "gold": gold, "pity": pity, "owned": owned, "decks": decks}))
+	f.store_string(JSON.stringify({"gems": gems, "gold": gold, "pity": pity, "owned": owned, "decks": decks,
+		"active_deck": active_deck, "settings": settings}))
+
+
+static func deck_by_id(id: String):
+	for d in decks:
+		if d.id == id:
+			return d
+	return null
 
 
 static func owned_count() -> int:

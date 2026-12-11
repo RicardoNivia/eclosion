@@ -46,6 +46,7 @@ static func button(text: String, primary := false, font := 22) -> Button:
 	b.add_theme_color_override("font_color", Color("1a1206") if primary else INK)
 	b.add_theme_color_override("font_hover_color", Color("1a1206") if primary else Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(0.6, 0.6, 0.6))
+	b.pressed.connect(func(): Sfx.play("clic", -6.0))
 	return b
 
 

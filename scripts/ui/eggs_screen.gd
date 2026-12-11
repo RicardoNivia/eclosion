@@ -49,6 +49,7 @@ func _open(n: int) -> void:
 		return
 	main.refresh_currency()
 	_update_info()
+	Sfx.play("gacha", 0.0, 1.0, 0.0)
 	for ch in reveal.get_children():
 		ch.queue_free()
 	var shade := ColorRect.new()
@@ -83,6 +84,9 @@ func _open(n: int) -> void:
 			slot.add_child(nl)
 		grid.add_child(slot)
 		cv.flip_up(0.3 + i * 0.12)
+		get_tree().create_timer(0.3 + i * 0.12).timeout.connect(Sfx.play.bind("carta", -4.0))
+		if r.c.rar == "L" or r.c.rar == "E":
+			get_tree().create_timer(0.45 + i * 0.12).timeout.connect(Sfx.play.bind("hechizo", -2.0, 1.2 if r.c.rar == "L" else 1.0))
 		i += 1
 	var close := UiKit.button("Continuar", true, 22)
 	close.position = Vector2(40, 24)

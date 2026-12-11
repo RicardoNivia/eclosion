@@ -755,11 +755,34 @@ func bot_attack(q: PlayerState, col: int) -> bool:
 
 
 ## Juega el turno completo del bot (sin animaciones). Útil para simulaciones y tests.
+## La interfaz usa los mismos pasos por separado para animar cada jugada.
 func bot_full_turn(q: PlayerState) -> void:
+	bot_hatch_phase(q)
+	bot_prepare(q)
+	for k in 12:
+		if winner != -1 or not bot_main_step(q):
+			break
+	for c in 3:
+		bot_attack_step(q, c)
+
+
+## Paso 1: eclosiona los huevos que le conviene.
+func bot_hatch_phase(q: PlayerState) -> void:
 	for i in 3:
-		var e = q.cols[i]
-		if e and e.egg and e.counter >= 1 and e.counter < 3 and bot_hatch(q, i, e):
-			hatch(q, e, mini(e.counter, 3))
+		bot_hatch_one(q, i)
+
+
+## Eclosiona el huevo de la columna i si le conviene. Devuelve true si eclosionó.
+func bot_hatch_one(q: PlayerState, i: int) -> bool:
+	var e = q.cols[i]
+	if e and e.egg and e.counter >= 1 and e.counter < 3 and bot_hatch(q, i, e):
+		hatch(q, e, mini(e.counter, 3))
+		return true
+	return false
+
+
+## Paso 2: descarta si tiene la mano llena, roba y pone una trampa.
+func bot_prepare(q: PlayerState) -> void:
 	if turn_no > 0 and q.hand.size() >= GameConfig.MAX_HAND:
 		var worst = q.hand[0]
 		for c in q.hand:
@@ -771,16 +794,23 @@ func bot_full_turn(q: PlayerState) -> void:
 		var r = bot_runa(q)
 		if r:
 			place_runa(q, r)
-	for k in 12:
-		if winner != -1:
-			break
-		var a = bot_play(q)
-		if a == null:
-			break
-		play(q, a[0], a[1])
-	for c in 3:
-		if bot_attack(q, c):
-			attack_one(q, c)
+
+
+## Paso 3: juega una carta. Devuelve false si ya no quiere jugar nada.
+func bot_main_step(q: PlayerState) -> bool:
+	var a = bot_play(q)
+	if a == null:
+		return false
+	play(q, a[0], a[1])
+	return true
+
+
+## Paso 4: ataca con la columna c si le conviene. Devuelve true si atacó.
+func bot_attack_step(q: PlayerState, c: int) -> bool:
+	if winner == -1 and bot_attack(q, c):
+		attack_one(q, c)
+		return true
+	return false
 
 
 ## Simula una partida bot contra bot. Devuelve la partida terminada.

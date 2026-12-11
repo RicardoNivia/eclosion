@@ -40,6 +40,20 @@ func test_decks() -> void:
 	var mix := Rules.auto_deck(["volcan", "glaciar"])
 	check(Rules.deck_error(mix) == "", "baraja de 2 facciones válida")
 	check(Rules.deck_error(Rules.auto_deck(["volcan"]).slice(0, 20)) != "", "baraja de 20 es inválida")
+	# editor de barajas
+	var lobo3 := ["lobo", "lobo", "lobo"]
+	check(Rules.can_add(lobo3, "lobo") != "", "no deja una cuarta copia")
+	check(Rules.can_add(["lobo"], "lobo", {"lobo": 1}) != "", "no deja más copias de las que tienes")
+	var two: Array = [Data.cards.filter(func(c): return c.clan == "volcan")[0].id, Data.cards.filter(func(c): return c.clan == "glaciar")[0].id]
+	var third: String = Data.cards.filter(func(c): return c.clan == "abismo")[0].id
+	check(Rules.can_add(two, third) != "", "no deja una tercera facción")
+	check(Rules.can_add(two, two[0]) == "", "deja agregar de una facción que ya está")
+	var filled := Rules.fill_deck(["lobo"])
+	check(filled.size() == GameConfig.DECK_SIZE and Rules.deck_error(filled) == "", "autocompletar deja una baraja válida")
+	check(Rules.deck_clans(filled)[0] == "volcan", "la facción principal se detecta")
+	for k in Data.clans:
+		var sd := Rules.starter_deck(k)
+		check(Rules.deck_error(sd) == "", "baraja inicial de %s válida: %s" % [k, Rules.deck_error(sd)])
 
 
 func test_rules() -> void:

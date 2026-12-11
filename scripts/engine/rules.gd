@@ -126,3 +126,60 @@ static func roll_egg(pity: int, rng: RandomNumberGenerator) -> Dictionary:
 			fin = "brillante"
 		out.append({"c": c, "fin": fin})
 	return {"cards": out, "pity": pity}
+
+
+## ¿Se puede agregar la carta id a la baraja ids? Devuelve "" si sí, o el motivo si no.
+## owned = colección del jugador (vacío = sin límite de copias poseídas).
+static func can_add(ids: Array, id: String, owned: Dictionary = {}) -> String:
+	Data.ensure_loaded()
+	if not Data.by_id.has(id):
+		return "Esa carta no existe."
+	var c: Dictionary = Data.by_id[id]
+	if ids.size() >= GameConfig.DECK_SIZE:
+		return "La baraja ya tiene %d cartas." % GameConfig.DECK_SIZE
+	var n := ids.count(id)
+	if n >= GameConfig.MAX_COPIES:
+		return "Máximo %d copias de %s." % [GameConfig.MAX_COPIES, c.name]
+	if not owned.is_empty() and n >= int(owned.get(id, 0)):
+		return "Solo tienes %d de %s." % [int(owned.get(id, 0)), c.name]
+	var cl := {}
+	for x in ids:
+		cl[Data.by_id[x].clan] = true
+	if not cl.has(c.clan) and cl.size() >= GameConfig.MAX_CLANS:
+		return "Máximo %d facciones por baraja." % GameConfig.MAX_CLANS
+	return ""
+
+
+## Facciones de una baraja, de la que más cartas tiene a la que menos.
+static func deck_clans(ids: Array) -> Array:
+	Data.ensure_loaded()
+	var cnt := {}
+	for id in ids:
+		var k: String = Data.by_id[id].clan
+		cnt[k] = cnt.get(k, 0) + 1
+	var out := cnt.keys()
+	out.sort_custom(func(a, b): return cnt[a] > cnt[b])
+	return out
+
+
+## Completa una baraja hasta DECK_SIZE con cartas de sus facciones (o de clans si está vacía).
+static func fill_deck(ids: Array, owned: Dictionary = {}, clans: Array = []) -> Array:
+	var out := ids.duplicate()
+	var ks := deck_clans(out)
+	if ks.is_empty():
+		ks = clans
+	if ks.is_empty():
+		return out
+	for id in auto_deck(ks.slice(0, GameConfig.MAX_CLANS), owned):
+		if out.size() >= GameConfig.DECK_SIZE:
+			break
+		if can_add(out, id, owned) == "":
+			out.append(id)
+	# si aún falta (colección corta), prueba con cualquier carta poseída de esas facciones
+	for c in Data.cards:
+		if out.size() >= GameConfig.DECK_SIZE:
+			break
+		if ks.has(c.clan) and not c.get("pass", false):
+			while out.size() < GameConfig.DECK_SIZE and can_add(out, c.id, owned) == "":
+				out.append(c.id)
+	return out

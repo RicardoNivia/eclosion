@@ -470,8 +470,10 @@ func _make_egg(e: Ent, side: int, col: int) -> Dictionary:
 	n.scale = Vector3.ONE * 0.01
 	n.create_tween().tween_property(n, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_burst(n.position + Vector3(0, 0.4, 0), Data.clan_color(e.card.clan, "acc"), 18)
-	return {"sig": "egg:%d" % e.id, "id": e.id, "node": n, "egg": egg, "mat": m, "pips": pips,
-		"shield": shield, "hp": hp, "acc": Data.clan_color(e.card.clan, "acc"), "t0": randf() * 6.0}
+	Sfx.play("poner")
+	return {"sig": "egg:%d" % e.id, "id": e.id, "node": n, "egg": egg, "mat": m, "pips": pips, "halo": halo,
+		"shield": shield, "hp": hp, "acc": Data.clan_color(e.card.clan, "acc"), "t0": randf() * 6.0, "quake": 0.0,
+		"shell": Data.clan_color(e.card.clan, "mid").lerp(Color(0.45, 0.42, 0.38), 0.5)}
 
 
 func _make_card(e: Ent, side: int, col: int, hatched: bool) -> Dictionary:
@@ -556,8 +558,9 @@ func _make_card(e: Ent, side: int, col: int, hatched: bool) -> Dictionary:
 	tw.tween_interval(0.25 if hatched else 0.0)
 	tw.tween_property(flip, "rotation:z", 0.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(flip, "position:y", 0.0, 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(Sfx.play.bind("poner", -6.0))
 	return {"sig": "card:%d" % e.id, "id": e.id, "node": n, "flip": flip, "face": fm, "frost": frost,
-		"atk": atk, "hp": hp, "info": info, "sv": sv}
+		"atk": atk, "hp": hp, "info": info, "sv": sv, "acc": Data.clan_color(e.card.clan, "acc")}
 
 
 func _coin(col: Color) -> Dictionary:
@@ -610,9 +613,10 @@ func _remove_piece(pc: Dictionary, hatched: bool) -> void:
 	pc.sig = "x"
 	var tw := n.create_tween()
 	if hatched:
-		_burst(n.position + Vector3(0, 0.7, 0), pc.acc, 46)
-		tw.tween_property(n, "scale", Vector3(1.35, 1.35, 1.35), 0.12)
-		tw.tween_property(n, "scale", Vector3(0.01, 0.01, 0.01), 0.15)
+		if not pc.get("hatched_fx", false):
+			_burst(n.position + Vector3(0, 0.7, 0), pc.acc, 46)
+			tw.tween_property(n, "scale", Vector3(1.35, 1.35, 1.35), 0.12)
+		tw.tween_property(n, "scale", Vector3(0.01, 0.01, 0.01), 0.2)
 	else:
 		_burst(n.position + Vector3(0, 0.3, 0), Color(1.0, 0.35, 0.25), 30)
 		tw.tween_property(n, "position:y", n.position.y - 0.3, 0.35)
@@ -711,22 +715,288 @@ func _burst(pos: Vector3, col: Color, amount: int) -> void:
 	get_tree().create_timer(1.5).timeout.connect(p.queue_free)
 
 
-## El atacante se lanza hacia la casilla rival de su columna y vuelve.
-func lunge(ent_id: int) -> void:
+func _find(ent_id: int) -> int:
 	for k in pieces:
-		var pc: Dictionary = pieces[k]
-		if pc.id != ent_id or not pc.sig.begins_with("card"):
-			continue
-		var n: Node3D = pc.node
-		var side: int = k / 3
-		var col: int = k % 3
-		var home: Vector3 = geo[k].pos + Vector3(0, 0.05, 0)
-		var foe: Vector3 = geo[key(1 - side, col)].pos
-		var dir := (foe - home).normalized()
-		var tw := n.create_tween()
-		tw.tween_property(n, "position", home + Vector3(0, 0.6, 0) - dir * 0.3, 0.12).set_ease(Tween.EASE_OUT)
-		tw.tween_property(n, "position", home + Vector3(0, 0.3, 0) + dir * home.distance_to(foe) * 0.45, 0.1).set_ease(Tween.EASE_IN)
-		tw.tween_property(n, "position", home, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		if pieces[k].id == ent_id:
+			return k
+	return -1
+
+
+## Ataque: la carta se eleva y se inclina, embiste con un rastro de luz y vuelve.
+## La corrutina termina en el instante del impacto (para que el daño se muestre justo ahí).
+func attack(ent_id: int, face: bool) -> void:
+	var k := _find(ent_id)
+	if k < 0 or not pieces[k].sig.begins_with("card"):
+		return
+	var pc: Dictionary = pieces[k]
+	var n: Node3D = pc.node
+	var side: int = k / 3
+	var col: int = k % 3
+	var home: Vector3 = geo[k].pos + Vector3(0, 0.05, 0)
+	var foe: Vector3 = geo[key(1 - side, col)].pos
+	var dir := (foe - home).normalized()
+	if face:
+		foe += dir * 1.4          # sigue de largo hacia el lado del rival
+	var acc: Color = pc.get("acc", Color(1, 0.8, 0.4))
+	var tilt := 0.45 if side == 0 else -0.45      # levanta el borde delantero (mira hacia la cámara)
+	n.set_meta("busy", true)
+	# carga: se eleva, retrocede un poco y se inclina hacia atrás
+	var tw := n.create_tween().set_parallel()
+	tw.tween_property(n, "position", home + Vector3(0, 0.9, 0) - dir * 0.35, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(n, "rotation:x", tilt, 0.22)
+	await tw.finished
+	if not is_instance_valid(n):
+		return
+	# embestida con rastro
+	Sfx.play("ataque")
+	var trail := _trail(acc)
+	n.add_child(trail)
+	var hitp := foe - dir * 0.45 + Vector3(0, 0.35, 0)
+	tw = n.create_tween().set_parallel()
+	tw.tween_property(n, "position", hitp, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(n, "rotation:x", -tilt * 0.6, 0.13)
+	await tw.finished
+	if not is_instance_valid(n):
+		return
+	# impacto
+	Sfx.play("golpe", 0.0 if not face else 2.0)
+	_impact(foe + Vector3(0, 0.25, 0), acc, 1.3 if face else 1.0)
+	shake_camera(0.22 if face else 0.15)
+	trail.emitting = false
+	get_tree().create_timer(0.6).timeout.connect(trail.queue_free)
+	var back := n.create_tween().set_parallel()
+	back.tween_property(n, "position", home, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(0.06)
+	back.tween_property(n, "rotation:x", 0.0, 0.4).set_delay(0.06)
+	back.chain().tween_callback(func(): n.set_meta("busy", false))
+
+
+## Compatibilidad: embestida sin esperar.
+func lunge(ent_id: int) -> void:
+	attack(ent_id, false)
+
+
+## Eclosión: el huevo tiembla cada vez más, las grietas arden, estalla en esquirlas y un pilar de luz.
+## La corrutina termina cuando el huevo ya reventó; luego sync() pone la carta (que cae y se voltea).
+func hatch_fx(ent_id: int, form: int) -> void:
+	var k := _find(ent_id)
+	if k < 0 or not pieces[k].has("egg"):
+		return
+	var pc: Dictionary = pieces[k]
+	var n: Node3D = pc.node
+	var egg: MeshInstance3D = pc.egg
+	var acc: Color = pc.acc
+	var alfa := form >= 3
+	var dur := 1.25 if alfa else 0.95
+	var c0: float = pc.mat.get_shader_parameter("crack")
+	var halo: OmniLight3D = pc.halo
+	for i in 3:
+		get_tree().create_timer(dur * (0.05 + i * 0.3)).timeout.connect(func(): Sfx.play("grieta", -2.0 + i * 2.0, 0.9 + i * 0.15))
+	var tw := n.create_tween()
+	tw.tween_method(func(v: float):
+		pc.quake = v
+		pc.mat.set_shader_parameter("crack", lerpf(c0, 2.2, v))
+		halo.light_energy = lerpf(0.6, 5.0, v * v), 0.0, 1.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await tw.finished
+	if not is_instance_valid(n):
+		return
+	# estallido
+	Sfx.play("eclosion_alfa" if alfa else "eclosion", 0.0, 1.0, 0.0)
+	pc.quake = 0.0
+	egg.visible = false
+	pc.shield.visible = false
+	var center: Vector3 = egg.global_position
+	_shards(center, _shell_color(pc), 34 if alfa else 22)
+	_burst(center, acc, 60 if alfa else 40)
+	_impact(center - Vector3(0, 0.5, 0), acc, 1.6 if alfa else 1.1)
+	_flash(center, acc, 2.2 if alfa else 1.5)
+	_pillar(n.position, acc, alfa)
+	shake_camera(0.3 if alfa else 0.16)
+	halo.light_energy = 8.0
+	n.create_tween().tween_property(halo, "light_energy", 0.0, 0.6)
+	pc.hatched_fx = true
+
+
+func _shell_color(pc: Dictionary) -> Color:
+	return pc.get("shell", Color(0.5, 0.45, 0.4))
+
+
+# ------------------------------------------------------------------ piezas de efectos
+func _additive(col: Color, tex: Texture2D = null) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = col
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.no_depth_test = false
+	if tex:
+		m.albedo_texture = tex
+	return m
+
+
+func _radial(stops: Array) -> GradientTexture2D:
+	var tex := GradientTexture2D.new()
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array(stops.map(func(x): return x[0]))
+	g.colors = PackedColorArray(stops.map(func(x): return x[1]))
+	tex.gradient = g
+	return tex
+
+
+## Rastro de chispas que sigue a la carta mientras embiste.
+func _trail(col: Color) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = 60
+	p.lifetime = 0.45
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(0.45, 0.05, 0.6)
+	p.direction = Vector3.UP
+	p.spread = 180.0
+	p.initial_velocity_min = 0.1
+	p.initial_velocity_max = 0.5
+	p.gravity = Vector3.ZERO
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.4
+	p.mesh = _spark_mesh(0.22)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 0.95, 1))
+	g.set_color(1, Color(col, 0))
+	g.add_point(0.25, col.lightened(0.3))
+	p.color_ramp = g
+	p.emitting = true
+	return p
+
+
+## Onda expansiva en el suelo y destello en el punto de impacto.
+func _impact(pos: Vector3, col: Color, size := 1.0) -> void:
+	_burst(pos, col.lightened(0.2), int(26 * size))
+	var ring := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(2.0, 2.0)
+	ring.mesh = pm
+	var m := _additive(Color(col.lightened(0.3), 1.0), _radial([[0.0, Color(1, 1, 1, 0)], [0.62, Color(1, 1, 1, 0)], [0.8, Color(1, 1, 1, 1)], [1.0, Color(1, 1, 1, 0)]]))
+	ring.material_override = m
+	ring.position = Vector3(pos.x, 0.06, pos.z)
+	ring.scale = Vector3.ONE * 0.2
+	world.add_child(ring)
+	var tw := ring.create_tween().set_parallel()
+	tw.tween_property(ring, "scale", Vector3.ONE * 1.6 * size, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.45)
+	tw.chain().tween_callback(ring.queue_free)
+	var light := OmniLight3D.new()
+	light.light_color = col.lightened(0.3)
+	light.light_energy = 6.0 * size
+	light.omni_range = 3.0 * size
+	light.position = pos + Vector3(0, 0.5, 0)
+	world.add_child(light)
+	var lt := light.create_tween()
+	lt.tween_property(light, "light_energy", 0.0, 0.35)
+	lt.tween_callback(light.queue_free)
+
+
+## Esfera de luz que se expande y se apaga.
+func _flash(pos: Vector3, col: Color, size: float) -> void:
+	var f := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.5
+	sm.height = 1.0
+	f.mesh = sm
+	var m := _additive(Color(col.lightened(0.5), 0.9))
+	f.material_override = m
+	f.position = pos
+	f.scale = Vector3.ONE * 0.4
+	world.add_child(f)
+	var tw := f.create_tween().set_parallel()
+	tw.tween_property(f, "scale", Vector3.ONE * size, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.4)
+	tw.chain().tween_callback(f.queue_free)
+
+
+## Pilar de luz que sube desde el nido (más alto y duradero para un Alfa).
+func _pillar(pos: Vector3, col: Color, big: bool) -> void:
+	var p := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.55
+	cm.bottom_radius = 0.75
+	cm.height = 6.0
+	cm.cap_top = false
+	cm.cap_bottom = false
+	p.mesh = cm
+	var tex := GradientTexture2D.new()
+	tex.fill_from = Vector2(0, 1)
+	tex.fill_to = Vector2(0, 0)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.15, Color(1, 1, 1, 0.9))
+	tex.gradient = g
+	var m := _additive(Color(col.lightened(0.35), 0.85), tex)
+	p.material_override = m
+	p.position = pos + Vector3(0, 3.0, 0)
+	p.scale = Vector3(0.2, 1.0, 0.2)
+	world.add_child(p)
+	var d := 1.1 if big else 0.7
+	var tw := p.create_tween().set_parallel()
+	tw.tween_property(p, "scale", Vector3(1.0 if big else 0.7, 1.0, 1.0 if big else 0.7), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "albedo_color:a", 0.0, d).set_delay(0.15)
+	tw.chain().tween_callback(p.queue_free)
+	if big:
+		# anillos rúnicos que suben por el pilar
+		for i in 3:
+			var r := MeshInstance3D.new()
+			var tm := TorusMesh.new()
+			tm.inner_radius = 0.75
+			tm.outer_radius = 0.85
+			r.mesh = tm
+			var rm := _additive(Color(UiKit.GOLD, 0.9))
+			r.material_override = rm
+			r.position = pos + Vector3(0, 0.2, 0)
+			world.add_child(r)
+			var rt := r.create_tween().set_parallel()
+			rt.tween_property(r, "position:y", pos.y + 2.5 + i * 0.6, 0.9).set_delay(i * 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			rt.tween_property(r, "scale", Vector3.ONE * (1.6 - i * 0.25), 0.9).set_delay(i * 0.12)
+			rt.tween_property(rm, "albedo_color:a", 0.0, 0.9).set_delay(i * 0.12 + 0.2)
+			rt.chain().tween_callback(r.queue_free)
+
+
+## Esquirlas de cáscara que saltan y caen sobre la mesa.
+func _shards(pos: Vector3, col: Color, amount: int) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = amount
+	p.lifetime = 1.3
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.4
+	p.direction = Vector3.UP
+	p.spread = 70.0
+	p.initial_velocity_min = 2.5
+	p.initial_velocity_max = 5.0
+	p.gravity = Vector3(0, -12.0, 0)
+	p.angular_velocity_min = -400.0
+	p.angular_velocity_max = 400.0
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.3
+	p.particle_flag_rotate_y = true
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.16, 0.03, 0.11)
+	bm.material = _mat(col, 0.6, 0.1)
+	p.mesh = bm
+	p.position = pos
+	world.add_child(p)
+	p.emitting = true
+	get_tree().create_timer(1.8).timeout.connect(p.queue_free)
+
+
+## Punto en pantalla del mazo de un lado (para animar cartas robadas).
+func deck_point(side: int) -> Vector2:
+	return to_2d(deck_geo[side].pos + Vector3(0, 0.2, 0))
 
 
 ## Destello rojo en la zona y temblor de la pieza de una entidad que recibe daño.
@@ -759,8 +1029,13 @@ func _process(delta: float) -> void:
 			var c: float = pc.mat.get_shader_parameter("crack")
 			var egg: MeshInstance3D = pc.egg
 			var s := 1.0 + sin(t * (2.2 + c * 2.0) + pc.t0) * 0.03
-			egg.scale = Vector3(s, 1.0 / s, s)
+			egg.scale = Vector3(s, 1.0 / s, s) * (1.0 + float(pc.quake) * 0.14)
 			egg.rotation.z = sin(t * (1.3 + c * 5.0) + pc.t0) * (0.03 + c * 0.07)
+			var q: float = pc.quake
+			if q > 0.0:
+				egg.rotation.z += sin(t * 47.0) * q * 0.22
+				egg.rotation.y = sin(t * 31.0) * q * 0.15
+				egg.position.x = sin(t * 53.0) * q * 0.05
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - delta * 0.8)
 		position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * 40.0

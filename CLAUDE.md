@@ -26,18 +26,20 @@ Corre `tests/run_tests.gd` después de cada cambio en `scripts/engine/` o en `da
 |---|---|
 | `data/cards.json` | **Fuente de verdad** de las 131 cartas, facciones, vínculos, palabras clave (`keyword_names` y su descripción en `keyword_text`) y paleta. |
 | `scripts/engine/` | Reglas puras, sin interfaz: `game.gd` (motor y bot), `spells.gd` (hechizos), `rules.gd` (barajas, gacha), `ent.gd`, `player_state.gd`, `game_config.gd` (números de balance), `data.gd` (carga de datos), `store.gd` (guardado local). |
-| `scripts/ui/` | Interfaz construida por código: `main.gd` (raíz y navegación), `home_screen.gd`, `collection_screen.gd`, `eggs_screen.gd` (gacha), `duel_screen.gd` (duelo, UI 2D y flujo del turno), `duel_hud.gd` (panel de jugador con vida y maná, fases del turno e inspector de cartas), `board_3d.gd` (tablero 3D del duelo: mesa, zonas, huevos 3D y cartas acostadas; se dibuja en un SubViewport detrás de la UI), `card_view.gd` (render de carta), `animated_bg.gd` (fondo animado), `egg_view.gd`, `ui_kit.gd` (estilos). |
+| `scripts/ui/` | Interfaz construida por código: `main.gd` (raíz y navegación), `home_screen.gd`, `collection_screen.gd`, `eggs_screen.gd` (gacha), `duel_screen.gd` (duelo, UI 2D y flujo del turno), `duel_hud.gd` (panel de jugador con vida y maná, fases del turno e inspector de cartas), `board_3d.gd` (tablero 3D del duelo: mesa, zonas, huevos 3D y cartas acostadas; se dibuja en un SubViewport detrás de la UI), `card_view.gd` (render de carta), `decks_screen.gd` (editor de barajas), `sfx.gd` (sonido y música: `Sfx.play("golpe")`, `Sfx.music("duelo")`, panel de volumen), `animated_bg.gd` (fondo animado), `egg_view.gd`, `ui_kit.gd` (estilos). |
 | `shaders/` | `foil.gdshader` (brillo holográfico), `animated_bg.gdshader` (paneo, niebla y huevos que laten), `board_image.gdshader` (dibuja la ilustración del tablero sin deformarla y recibe sombras), `board_zone.gdshader` (zonas rúnicas), `egg3d.gdshader` (huevo 3D con grietas). |
 | `assets/cards/` | Ilustración de cada carta, 600×475, nombre = id de la carta. |
 | `assets/art_src/` | Ilustraciones originales en alta (896×1200) cuando existen. |
 | `assets/ui/` | Fondo, marco de carta, reverso, icono y `tablero.png` (ilustración del tablero del duelo; las casillas se ubican con `MON_PX`, `RUNA_PX` y `DECK_PX` en `board_3d.gd`). |
+| `assets/audio/` | Efectos y música en WAV, generados por `tools/gen_audio.py` (sintetizados, sin licencias). Para cambiar uno, reemplaza el archivo con el mismo nombre. |
 | `assets/eggs/` | Diseños de huevo (piedra, rúnico, dorado) que `board_3d.gd` pega sobre el huevo 3D; `CLAN_EGG` dice qué diseño usa cada facción. |
 | `tests/` | `run_tests.gd` (pruebas) y `screenshots.gd` (capturas). |
 | `docs/` | `REGLAS.md`, `CARTAS.md` (generado), `DISENO.md`, `ROADMAP.md`, capturas. |
-| `tools/` | `gen_cartas_md.py` regenera `docs/CARTAS.md` desde el JSON. |
+| `tools/` | `gen_cartas_md.py` regenera `docs/CARTAS.md` desde el JSON; `gen_audio.py` regenera los sonidos. |
 
 ## Reglas de trabajo
 
+- **Animaciones del duelo:** `DuelScreen._flush()` es una corrutina que reproduce los eventos en orden (`atk` espera a `Board3D.attack`, `hatch` a `Board3D.hatch_fx`); mientras dura, `anim` bloquea los toques. El bot juega paso a paso con `bot_hatch_one`, `bot_prepare`, `bot_main_step` y `bot_attack_step` (los mismos que usa `bot_full_turn`).
 - **El motor no toca la interfaz.** `Game` emite eventos en `g.ev` (`log`, `dmge`, `dmgp`, `hatch`, `egg`, `kill`, `trap`, `spell`, `atk`, `freeze`…) y la UI los consume con `_flush()`. Mantén esa separación: el futuro servidor (Nakama) usará el mismo motor.
 - **Las cartas se editan en `data/cards.json`.** Para una carta nueva: agrega el objeto, su ilustración en `assets/cards/<id>.jpg`, y si es hechizo su efecto en `spells.gd` (`TARGETS`, `run` y `bot_options`). Las trampas viven en `game.gd` (`trap_atk`, `trap_egg`, `trap_hatch`, `trap_spell`, `trap_relic`, `kill`). Los efectos al nacer usan `hfx`, los de Alfa usan `alfa`, las reliquias usan `rl`.
 - **Balance:** los números globales están en `game_config.gd`. Tras un cambio de balance, corre las pruebas y revisa la línea "Simulaciones" (victorias por facción).
@@ -49,4 +51,4 @@ Corre `tests/run_tests.gd` después de cada cambio en `scripts/engine/` o en `da
 
 ## Pendiente (ver docs/ROADMAP.md)
 
-Editor de barajas, pase de batalla, modos (campaña, arena, desafío semanal), animaciones de ataque y eclosión, sonido, servidor Nakama, compras dentro de la app y exportación a móvil.
+Pase de batalla, modos (campaña, arena, desafío semanal), servidor Nakama, compras dentro de la app y exportación a móvil.

@@ -15,6 +15,7 @@ var current_name := ""
 func _ready() -> void:
 	Data.ensure_loaded()
 	Store.ensure_loaded()
+	add_child(Sfx.new())
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg = AnimatedBg.new()
 	add_child(bg)
@@ -54,6 +55,7 @@ func _build_top_bar() -> void:
 			gems_l = l
 		else:
 			gold_l = l
+	top_bar.add_child(Sfx.settings_button(18))
 	refresh_currency()
 
 
@@ -70,7 +72,7 @@ func _build_nav() -> void:
 	nav.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	nav.add_theme_constant_override("separation", 10)
 	add_child(nav)
-	for spec in [["home", "Inicio"], ["duel", "Batalla"], ["eggs", "Huevos"], ["collection", "Colección"]]:
+	for spec in [["home", "Inicio"], ["duel", "Batalla"], ["eggs", "Huevos"], ["collection", "Colección"], ["decks", "Barajas"]]:
 		var b := UiKit.button(spec[1], spec[0] == "duel", 20)
 		b.custom_minimum_size = Vector2(150, 56)
 		b.pressed.connect(go.bind(spec[0]))
@@ -86,10 +88,12 @@ func go(screen: String) -> void:
 		"collection": current = CollectionScreen.new()
 		"eggs": current = EggsScreen.new()
 		"duel": current = DuelScreen.new()
+		"decks": current = DecksScreen.new()
 	current.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	current.set_meta("main", self)
 	content.add_child(current)
 	var in_duel := screen == "duel"
+	Sfx.music("duelo" if in_duel else "menu")
 	nav.visible = not in_duel
 	top_bar.visible = not in_duel
 	var tw := create_tween()
