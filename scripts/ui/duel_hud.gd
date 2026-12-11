@@ -196,7 +196,7 @@ class PlayerHud:
 # ------------------------------------------------------------------ fases del turno
 class PhaseTracker:
 	extends Panel
-	const PHASES := [["eclosion", "Eclosión", "Nacen los huevos"], ["principal", "Principal", "Robas y juegas"], ["batalla", "Batalla", "Atacan tus monstruos"], ["fin", "Fin", "Turno del rival"]]
+	const PHASES := [["eclosion", "Eclosión", "Nacen los huevos"], ["robo", "Robo", "Robas una carta"], ["principal", "Principal", "Juegas cartas"], ["batalla", "Batalla", "Atacan tus monstruos"], ["fin", "Fin", "Turno del rival"]]
 	var header: Label
 	var names: Array = []
 	var subs: Array = []
@@ -215,11 +215,11 @@ class PhaseTracker:
 		add_child(header)
 		for i in PHASES.size():
 			var n := UiKit.label(PHASES[i][1], 17)
-			n.position = Vector2(50, 50 + i * 62)
+			n.position = Vector2(50, 46 + i * 50)
 			add_child(n)
 			names.append(n)
 			var s := UiKit.label(PHASES[i][2], 11, Color(1, 1, 1, 0.5))
-			s.position = Vector2(50, 72 + i * 62)
+			s.position = Vector2(50, 67 + i * 50)
 			add_child(s)
 			subs.append(s)
 
@@ -230,7 +230,7 @@ class PhaseTracker:
 			if PHASES[i][0] == phase:
 				current = i
 		if not my_turn:
-			current = 3
+			current = PHASES.size() - 1
 		header.text = ("TU TURNO · %d" if my_turn else "RIVAL · %d") % turn_no
 		header.add_theme_color_override("font_color", UiKit.GOLD if my_turn else Color("ff9d8a"))
 		for i in PHASES.size():
@@ -248,9 +248,9 @@ class PhaseTracker:
 
 	func _draw() -> void:
 		var x := 28.0
-		draw_line(Vector2(x, 62), Vector2(x, 62 + 3 * 62), Color(UiKit.GOLD_DARK, 0.8), 2.0)
+		draw_line(Vector2(x, 58), Vector2(x, 58 + (PHASES.size() - 1) * 50), Color(UiKit.GOLD_DARK, 0.8), 2.0)
 		for i in PHASES.size():
-			var c := Vector2(x, 62 + i * 62)
+			var c := Vector2(x, 58 + i * 50)
 			if i == current:
 				var glow := 0.5 + 0.5 * sin(t * 4.0)
 				var col := UiKit.GOLD if mine else Color("ff9d8a")

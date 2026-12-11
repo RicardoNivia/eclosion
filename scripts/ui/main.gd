@@ -22,6 +22,7 @@ func _ready() -> void:
 	Data.ensure_loaded()
 	Store.ensure_loaded()
 	get_tree().root.theme = DS.theme()
+	_fit_window()
 	add_child(Sfx.new())
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg = AnimatedBg.new()
@@ -57,6 +58,22 @@ func _ready() -> void:
 	add_child(net)
 	# siempre empieza en la portada; al tocar, TitleScreen decide si va al menú o al inicio de sesión
 	go("title")
+
+
+## Si la ventana (1600×900) no cabe en la pantalla, la achica manteniendo 16:9 y la centra.
+## El contenido se escala solo (stretch canvas_items), así nada queda fuera del borde.
+func _fit_window() -> void:
+	if DisplayServer.get_name() == "headless" or OS.has_feature("web") or OS.has_feature("mobile"):
+		return
+	var win := get_window()
+	if win.mode != Window.MODE_WINDOWED:
+		return
+	var usable := DisplayServer.screen_get_usable_rect(win.current_screen)
+	var cur := Vector2(win.size)
+	var k := minf(usable.size.x * 0.96 / cur.x, (usable.size.y - 40) * 0.96 / cur.y)
+	if k < 1.0:
+		win.size = Vector2i(cur * k)
+		win.position = usable.position + (usable.size - win.size) / 2
 
 
 # ------------------------------------------------------------------ barra superior

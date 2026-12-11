@@ -345,13 +345,31 @@ func _next_turn() -> void:
 		_bot_turn()
 		return
 	phase = "eclosion"
-	if g.ready(me).is_empty():
-		_to_main()
+	var rdy := g.ready(me)
+	if rdy.is_empty():
+		_to_draw()
 	else:
 		_refresh()
+		# ofrece elegir cómo nace el primer huevo listo, cuando termina el aviso de "TU TURNO"
+		await _wait(1.0)
+		if is_inside_tree() and phase == "eclosion" and not _locked() and choice_box.get_child_count() == 0:
+			var still := g.ready(me)
+			if not still.is_empty():
+				_offer_hatch(still[0])
 
 
-func _to_main() -> void:
+## Fase de robo: espera a que el jugador robe (botón "Robar carta" o Espacio). En el primer turno no se roba.
+func _to_draw() -> void:
+	_clear_choices()
+	if g.turn_no == 0:
+		_do_draw()
+		return
+	phase = "robo"
+	Sfx.play("turno", -6.0, 1.3)
+	_refresh()
+
+
+func _do_draw() -> void:
 	if g.turn_no > 0 and me.hand.size() >= GameConfig.MAX_HAND:
 		var worst = me.hand[0]
 		for c in me.hand:
@@ -373,7 +391,9 @@ func _on_next() -> void:
 		return
 	match phase:
 		"eclosion":
-			_to_main()
+			_to_draw()
+		"robo":
+			_do_draw()
 		"principal":
 			phase = "batalla"
 			_clear_selection()
@@ -524,8 +544,12 @@ func _offer_hatch(e: Ent) -> void:
 			g.hatch(me, e, form)
 			_clear_choices()
 			await _resolve()
-			if is_inside_tree() and phase == "eclosion" and g.ready(me).is_empty():
-				_to_main())
+			if is_inside_tree() and phase == "eclosion":
+				var rest := g.ready(me)
+				if rest.is_empty():
+					_to_draw()
+				else:
+					_offer_hatch(rest[0]))
 		choice_box.add_child(b)
 	var a: Array = e.card.forms[2]
 	var no := UiKit.button("Seguir incubando", false, 16)
@@ -539,11 +563,13 @@ func _offer_hatch(e: Ent) -> void:
 func _on_hand_clicked(c: Dictionary) -> void:
 	if _locked():
 		return
-	# tocar la mano durante la eclosión pasa directo a la fase principal
+	# antes de jugar hay que pasar por la eclosión y robar
 	if phase == "eclosion":
-		_to_main()
-		if not me.hand.has(c):
-			return
+		_toast("Primero decide tus huevos y roba tu carta.")
+		return
+	if phase == "robo":
+		_do_draw()
+		return
 	if phase != "principal":
 		return
 	_clear_choices()
@@ -847,8 +873,8 @@ func _refresh(sync_board := true) -> void:
 	turn_pill.reset_size()
 	turn_pill.position = Vector2(800 - turn_pill.size.x / 2.0, 12)
 	hint_l.text = _hint()
-	btn_next.text = {"eclosion": "Ir a Principal", "principal": "Ir a Batalla", "batalla": "Terminar turno", "bot": "Turno del rival"}.get(phase, "…")
-	btn_next.disabled = _locked() or not ["eclosion", "principal", "batalla"].has(phase)
+	btn_next.text = {"eclosion": "Ir a Robo", "robo": "Robar carta", "principal": "Ir a Batalla", "batalla": "Terminar turno", "bot": "Turno del rival"}.get(phase, "…")
+	btn_next.disabled = _locked() or not ["eclosion", "robo", "principal", "batalla"].has(phase)
 	btn_attack_all.visible = phase == "batalla"
 	btn_attack_all.disabled = _locked()
 	if not sync_board:
@@ -867,7 +893,9 @@ func _refresh(sync_board := true) -> void:
 func _hint() -> String:
 	match phase:
 		"eclosion":
-			return "Toca un huevo que brilla para elegir cómo nace, o pasa a la fase principal."
+			return "Elige cómo nace tu huevo (o sigue incubando). Toca otro huevo que brille para cambiar."
+		"robo":
+			return "Fase de robo: pulsa «Robar carta» para sacar una carta de tu mazo."
 		"principal":
 			if selected != null:
 				return "Suelta o toca una casilla dorada para jugar %s." % selected.name
@@ -979,7 +1007,7 @@ func _inspect_hand(c: Dictionary) -> void:
 
 # ------------------------------------------------------------------ mano en abanico
 func _playable(c: Dictionary) -> bool:
-	if not ["eclosion", "principal"].has(phase):
+	if phase != "principal":
 		return false
 	if c.type == "trampa":
 		return g.can_runa(me, c)
@@ -1080,7 +1108,7 @@ func _hand_hover(cv: Control, c: Dictionary, on: bool) -> void:
 # ------------------------------------------------------------------ arrastrar y soltar
 ## Tocar una carta la selecciona; arrastrarla y soltarla sobre una zona la juega ahí.
 func _begin_drag(c: Dictionary, cv: Control) -> void:
-	if _locked() or not ["eclosion", "principal"].has(phase):
+	if _locked() or phase != "principal":
 		return
 	drag_card = c
 	drag_view = cv

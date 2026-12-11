@@ -8,6 +8,7 @@ const H := 460.0
 const FOIL_SHADER := preload("res://shaders/foil.gdshader")
 const MARCO := preload("res://assets/ui/marco.jpg")
 const REVERSO := preload("res://assets/ui/reverso.jpg")
+const INK_DEEP := Color(0.05, 0.045, 0.08)   ## fondo oscuro base para cajas de texto
 
 signal pressed(card_view: CardView)
 
@@ -84,7 +85,7 @@ func _build() -> void:
 	if card.type == "monstruo":
 		for i in 3:
 			var f: Array = card.forms[i]
-			var row := _box(Vector2(30, y), Vector2(W - 60, 24), mid.darkened(0.45 - i * 0.1), mid, 6)
+			var row := _box(Vector2(30, y), Vector2(W - 60, 24), mid.lerp(INK_DEEP, 0.62 - i * 0.08), mid, 6)
 			add_child(row)
 			var fl := _label(Data.FORM_NAMES[i], 13, acc.lightened(0.2))
 			fl.position = Vector2(40, y + 2)
@@ -99,7 +100,8 @@ func _build() -> void:
 			add_child(tl)
 			y += 27
 	# Texto de reglas
-	var tb := _box(Vector2(30, y + 2), Vector2(W - 60, H - y - 36), dark.lerp(Color.BLACK, 0.3), mid.darkened(0.2), 6)
+	# siempre oscuro (algunas facciones, como Cielo, tienen colores claros y el texto blanco no se leería)
+	var tb := _box(Vector2(30, y + 2), Vector2(W - 60, H - y - 36), dark.lerp(INK_DEEP, 0.78), mid.darkened(0.2), 6)
 	add_child(tb)
 	var txt := _label(card.text if card.text != "" else "Sin habilidad especial.", 13, Color(1, 1, 1, 0.92), HORIZONTAL_ALIGNMENT_CENTER)
 	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -275,8 +277,10 @@ func flip_up(delay := 0.0) -> void:
 	var tw := create_tween()
 	tw.tween_interval(delay)
 	tw.tween_property(self, "scale:x", 0.0, 0.18).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func(): set_face_down(false))
-	tw.tween_property(self, "scale:x", scale.y, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# el ancho final se lee al voltear (no al empezar): la carta puede estar creciendo mientras tanto
+	tw.tween_callback(func():
+		set_face_down(false)
+		create_tween().tween_property(self, "scale:x", scale.y, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 
 
 func _gui_input(ev: InputEvent) -> void:
