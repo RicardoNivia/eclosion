@@ -181,7 +181,7 @@ class PlayerHud:
 		avatar.material.set_shader_parameter("ring", Data.clan_color(clan, "acc"))
 
 	func update(q: PlayerState, active: bool) -> void:
-		crest.set_hp(q.hp)
+		crest.set_hp(maxi(q.hp, 0))   # la vida no se muestra bajo 0
 		mana_bar.set_values(q.mana, q.max_mana)
 		mana_l.text = "%d/%d" % [q.mana, q.max_mana]
 		stats_l.text = "Mano %d   ·   Mazo %d   ·   Runas %d/%d" % [q.hand.size(), q.deck.size(), q.runas.size(), GameConfig.MAX_RUNAS]

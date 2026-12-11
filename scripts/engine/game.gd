@@ -76,7 +76,7 @@ func draw(q: PlayerState, silent := false) -> void:
 		else:
 			q.grave.append(c)
 			if not silent:
-				L(("Mano llena: %s va a tu cementerio." % c.name) if q.idx == 0 else "El bot tiene la mano llena: una carta va a su cementerio.", q.idx)
+				L(("Mano llena: %s va a tu cementerio." % c.name) if q.idx == 0 else "El rival tiene la mano llena: una carta va a su cementerio.", q.idx)
 	else:
 		q.fat += 1
 		dmg_p(q, q.fat, "mazo vacío")
@@ -87,14 +87,14 @@ func dmg_p(q: PlayerState, n: int, src: String) -> void:
 		return
 	q.hp -= n
 	E("dmgp", {"p": q.idx, "n": n})
-	L("%s %d de daño (%s)." % ["Recibes" if q.idx == 0 else "El bot recibe", n, src], q.idx)
+	L("%s %d de daño (%s)." % ["Recibes" if q.idx == 0 else "El rival recibe", n, src], q.idx)
 	if q.hp <= 0 and winner == -1:
 		winner = 1 - q.idx
 
 
 func heal(q: PlayerState, n: int) -> void:
 	q.hp = mini(q.max_hp, q.hp + n)
-	L("%s %d de vida." % ["Recuperas" if q.idx == 0 else "El bot recupera", n], q.idx)
+	L("%s %d de vida." % ["Recuperas" if q.idx == 0 else "El rival recupera", n], q.idx)
 
 
 func atk_of(e: Ent) -> int:
@@ -125,7 +125,7 @@ func discard_rand(o: PlayerState, n: int, src: String) -> void:
 			return
 		var c = o.hand.pop_at(rng.randi_range(0, o.hand.size() - 1))
 		o.grave.append(c)
-		L(("Descartas %s (%s)." % [c.name, src]) if o.idx == 0 else "El bot descarta una carta (%s)." % src, o.idx)
+		L(("Descartas %s (%s)." % [c.name, src]) if o.idx == 0 else "El rival descarta una carta (%s)." % src, o.idx)
 
 
 func freeze(t) -> void:
@@ -148,7 +148,8 @@ func bounce(t: Ent) -> void:
 	else:
 		q.grave.append(t.card)
 	E("return", {"e": t})
-	L("%s vuelve a la mano." % t.display_name(), q.idx)
+	var nm: String = t.display_name()
+	L("%s vuelve a la mano." % (nm.substr(0, 1).to_upper() + nm.substr(1)), q.idx)
 
 
 func kill(e: Ent, why := "") -> void:
@@ -224,7 +225,7 @@ func fire(o: PlayerState, r: Dictionary, what: String) -> void:
 	o.runas.erase(r)
 	o.grave.append(r)
 	E("trap", {"o": o.idx, "card": r, "what": what})
-	L("%s: %s. %s" % ["Tu trampa" if o.idx == 0 else "Trampa del bot", r.name, what], "tr")
+	L("%s: %s. %s" % ["Tu trampa" if o.idx == 0 else "Trampa del rival", r.name, what], "tr")
 	if o.vinc("pantano"):
 		draw(o)
 		L("Vínculo Pantano: roba 1 carta.", o.idx)
@@ -425,7 +426,7 @@ func hatch(q: PlayerState, e: Ent, form: int) -> void:
 	e.hp = e.card.forms[form - 1][1]
 	e.dodge = true
 	E("hatch", {"e": e})
-	L("%s %s %d/%d." % ["Nace tu" if q.idx == 0 else "Nace del bot:", e.display_name(), atk_of(e), e.hp], q.idx)
+	L("%s %s %d/%d." % ["Nace tu" if q.idx == 0 else "Nace del rival:", e.display_name(), atk_of(e), e.hp], q.idx)
 	var o = opp(q)
 	if e.card.id == "escarabrasa":
 		dmg_p(o, 1, "Escarabrasa")
@@ -490,7 +491,7 @@ func draw_phase(q: PlayerState) -> void:
 func discard(q: PlayerState, c: Dictionary) -> void:
 	q.hand.erase(c)
 	q.grave.append(c)
-	L(("Descartas %s (mano llena)." % c.name) if q.idx == 0 else "El bot descarta una carta (mano llena).", q.idx)
+	L(("Descartas %s (mano llena)." % c.name) if q.idx == 0 else "El rival descarta una carta (mano llena).", q.idx)
 
 
 func can_runa(q: PlayerState, c = null) -> bool:
@@ -502,7 +503,7 @@ func place_runa(q: PlayerState, c: Dictionary) -> void:
 	q.runas.append(c)
 	q.runa_done = true
 	E("runa", {"p": q.idx})
-	L("Colocas una trampa boca abajo en tus runas." if q.idx == 0 else "El bot coloca una carta boca abajo en sus runas.", q.idx)
+	L("Colocas una trampa boca abajo en tus runas." if q.idx == 0 else "El rival coloca una carta boca abajo en sus runas.", q.idx)
 
 
 func cost(q: PlayerState, c: Dictionary) -> int:
@@ -557,14 +558,14 @@ func play(q: PlayerState, c: Dictionary, t) -> void:
 			q.egg_bonus = false
 		q.cols[t.slot] = e
 		E("egg", {"e": e, "slot": t.slot})
-		L("%s un huevo en la columna %d." % ["Pones" if q.idx == 0 else "El bot pone", t.slot + 1], q.idx)
+		L("%s un huevo en la columna %d." % ["Pones" if q.idx == 0 else "El rival pone", t.slot + 1], q.idx)
 		trap_egg(q, e)
 		return
 	if c.type == "reliquia":
 		if trap_relic(q, c):
 			return
 		E("relic", {"e": t, "card": c})
-		L("%s %s a %s." % ["Equipas" if q.idx == 0 else "El bot equipa", c.name, t.display_name()], q.idx)
+		L("%s %s a %s." % ["Equipas" if q.idx == 0 else "El rival equipa", c.name, t.display_name()], q.idx)
 		t.relics.append(c)
 		var rl: Dictionary = c.get("rl", {})
 		if rl.has("atk"): t.bonus += int(rl.atk)
@@ -577,7 +578,7 @@ func play(q: PlayerState, c: Dictionary, t) -> void:
 		return
 	E("spell", {"p": q.idx, "card": c})
 	q.grave.append(c)
-	L("%s %s." % ["Lanzas" if q.idx == 0 else "El bot lanza", c.name], q.idx)
+	L("%s %s." % ["Lanzas" if q.idx == 0 else "El rival lanza", c.name], q.idx)
 	if trap_spell(q, c):
 		return
 	for b in q.mons():

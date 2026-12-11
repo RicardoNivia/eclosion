@@ -175,7 +175,7 @@ func _build_layout() -> void:
 
 	toast_box = VBoxContainer.new()
 	# avisos en el espacio central del tablero (entre las dos filas), sin tapar casillas
-	toast_box.position = Vector2(540, 274)
+	toast_box.position = Vector2(540, 64)   # arriba, bajo el turno: así no tapan los números de los monstruos del rival
 	toast_box.custom_minimum_size = Vector2(520, 0)
 	toast_box.add_theme_constant_override("separation", 6)
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE

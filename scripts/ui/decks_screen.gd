@@ -503,7 +503,7 @@ func _row(c: Dictionary, n: int) -> Control:
 	b.custom_minimum_size = Vector2(0, 32)
 	b.tooltip_text = "Clic para quitar una copia."
 	var acc := Data.clan_color(c.clan, "acc")
-	var sb := UiKit.panel_style(Color(Data.clan_color(c.clan, "dark"), 0.85), Color(acc, 0.5), 6)
+	var sb := UiKit.panel_style(Color(Data.clan_color(c.clan, "dark").lerp(CardView.INK_DEEP, 0.7), 0.9), Color(acc, 0.5), 6)  # oscuro siempre: Cielo tiene "dark" casi blanco
 	sb.content_margin_top = 2
 	sb.content_margin_bottom = 2
 	sb.content_margin_left = 6
