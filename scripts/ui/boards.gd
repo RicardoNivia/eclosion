@@ -8,7 +8,18 @@ extends RefCounted
 
 const LIST := [
 	{
-		"id": "nido", "name": "Mesa del Nido",
+		# Mesa rúnica de piedra (assets/ui/tableros/mesa_runas.png, 1344×756): casillas de lava, tormenta y abismo.
+		"id": "mesa_runas", "name": "Mesa Rúnica", "en_azar": true,
+		"tex": "res://assets/ui/tableros/mesa_runas.png", "size": Vector2(1344, 756), "img_h": 0.95, "center": Vector2(0.0, -0.1),
+		"mon": {0: [Rect2(405, 348, 152, 148), Rect2(593, 348, 155, 150), Rect2(790, 348, 165, 154)],
+				1: [Rect2(420, 200, 140, 118), Rect2(600, 200, 142, 122), Rect2(780, 200, 135, 120)]},
+		"runa": {0: [Rect2(398, 533, 84, 87), Rect2(515, 533, 85, 87), Rect2(633, 533, 84, 87), Rect2(750, 533, 82, 87), Rect2(865, 533, 83, 87)],
+				1: [Rect2(468, 131, 64, 50), Rect2(554, 131, 62, 50), Rect2(641, 131, 62, 50), Rect2(726, 131, 62, 50), Rect2(812, 131, 62, 50)]},
+		"deck": {0: Rect2(1075, 345, 95, 95), 1: Rect2(1030, 222, 90, 84)},
+		"label_in": true,   # las filas están juntas: el nombre del terreno va dentro de la casilla
+	},
+	{
+		"id": "nido", "name": "Mesa del Nido", "en_azar": false,
 		"tex": "res://assets/ui/tablero.png", "size": Vector2(1344, 756), "img_h": 0.79, "center": Vector2(0.0, -0.1),
 		"mon": {0: [Rect2(512, 400, 88, 100), Rect2(630, 400, 87, 100), Rect2(745, 400, 87, 100)],
 				1: [Rect2(530, 180, 77, 75), Rect2(635, 180, 77, 75), Rect2(730, 180, 78, 75)]},
@@ -37,4 +48,8 @@ static func pick(pref := "azar") -> Dictionary:
 	if b != null:
 		return b
 	var all := available()
-	return all[randi() % all.size()]
+	# "Al azar" usa solo los tableros marcados con en_azar; si ninguno está disponible, cualquiera
+	var pool := all.filter(func(x): return x.get("en_azar", true))
+	if pool.is_empty():
+		pool = all
+	return pool[randi() % pool.size()]

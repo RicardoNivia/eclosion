@@ -241,6 +241,8 @@ func _build_zone(side: int, col: int) -> void:
 	var lbl := _label3d("", 30, Color(1, 1, 1, 0.6), false)
 	lbl.rotation_degrees.x = -90
 	var dz: float = gz.size.y / 2.0 + 0.16
+	if board.get("label_in", false):
+		dz = gz.size.y / 2.0 - 0.14
 	lbl.position = gz.pos + Vector3(0, 0.02, -dz if side == 0 else dz)
 	world.add_child(lbl)
 	zone_labels[key(side, col)] = lbl

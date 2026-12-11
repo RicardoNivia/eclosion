@@ -32,11 +32,11 @@ func _ready() -> void:
 # ------------------------------------------------------------------ marca y acción principal
 func _build_hero() -> void:
 	var col := VBoxContainer.new()
-	col.position = Vector2(90, 96)
+	col.position = Vector2(90, 84)
 	col.custom_minimum_size = Vector2(560, 0)
 	col.add_theme_constant_override("separation", 14)
 	add_child(col)
-	var logo := DS.logo(0.95)
+	var logo := DS.logo(0.66)
 	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(logo)
 	var season := HBoxContainer.new()
