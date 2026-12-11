@@ -7,3 +7,6 @@ android/build/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Servidor: claves locales
+server/.env

@@ -27,6 +27,11 @@ Corre `tests/run_tests.gd` después de cada cambio en `scripts/engine/` o en `da
 | `data/cards.json` | **Fuente de verdad** de las 131 cartas, facciones, vínculos, palabras clave (`keyword_names` y su descripción en `keyword_text`) y paleta. |
 | `scripts/engine/` | Reglas puras, sin interfaz: `game.gd` (motor y bot), `spells.gd` (hechizos), `rules.gd` (barajas, gacha), `ent.gd`, `player_state.gd`, `game_config.gd` (números de balance), `data.gd` (carga de datos), `store.gd` (guardado local). |
 | `scripts/ui/` | Interfaz construida por código: `main.gd` (raíz y navegación), `home_screen.gd`, `collection_screen.gd`, `eggs_screen.gd` (gacha), `duel_screen.gd` (duelo, UI 2D y flujo del turno), `duel_hud.gd` (panel de jugador con vida y maná, fases del turno e inspector de cartas), `board_3d.gd` (tablero 3D del duelo: mesa, zonas, huevos 3D y cartas acostadas; se dibuja en un SubViewport detrás de la UI), `card_view.gd` (render de carta), `decks_screen.gd` (editor de barajas), `sfx.gd` (sonido y música: `Sfx.play("golpe")`, `Sfx.music("duelo")`, panel de volumen), `animated_bg.gd` (fondo animado), `egg_view.gd`, `ui_kit.gd` (estilos). |
+| `scripts/ui/ds.gd` | **Sistema de diseño "Nácar del Nido"** (clase `DS`): colores (`DS.AMBER`, `DS.INK_900`…), fuentes, iconos SVG, botones `DS.btn(texto, variante, icono)` (primary, play, secondary, ghost, danger, chip), paneles `DS.glass`, `DS.Pill`, `DS.Bar`, logo y animaciones (`DS.enter`, `DS.stagger`, `DS.pop`). Úsalo para toda interfaz nueva. |
+| `scripts/ui/title_screen.gd`, `login_screen.gd` | Portada inicial (`assets/ui/portada.png`) e inicio de sesión. |
+| `scripts/ui/boards.gd` | Lista de tableros del duelo (`Boards.LIST`) con la posición de sus casillas; `Store.settings.tablero` = "azar" o un id. |
+| `scripts/net/net.gd` | Cuenta y guardado en la nube contra Nakama (API REST). `Store.on_saved` avisa a `Net` sin que el motor dependa de la red. |
+| `server/` | Servidor: Nakama + PostgreSQL con Docker. Arranca con `cd server && docker compose up -d` (copia `.env.example` a `.env`; `.env` no se sube a git). Consola en http://localhost:7351. |
 | `shaders/` | `foil.gdshader` (brillo holográfico), `animated_bg.gdshader` (paneo, niebla y huevos que laten), `board_image.gdshader` (dibuja la ilustración del tablero sin deformarla y recibe sombras), `board_zone.gdshader` (zonas rúnicas), `egg3d.gdshader` (huevo 3D con grietas). |
 | `assets/cards/` | Ilustración de cada carta, 600×475, nombre = id de la carta. |
 | `assets/art_src/` | Ilustraciones originales en alta (896×1200) cuando existen. |
@@ -35,7 +40,7 @@ Corre `tests/run_tests.gd` después de cada cambio en `scripts/engine/` o en `da
 | `assets/eggs/` | Diseños de huevo (piedra, rúnico, dorado) que `board_3d.gd` pega sobre el huevo 3D; `CLAN_EGG` dice qué diseño usa cada facción. |
 | `tests/` | `run_tests.gd` (pruebas) y `screenshots.gd` (capturas). |
 | `docs/` | `REGLAS.md`, `CARTAS.md` (generado), `DISENO.md`, `ROADMAP.md`, capturas. |
-| `tools/` | `gen_cartas_md.py` regenera `docs/CARTAS.md` desde el JSON; `gen_audio.py` regenera los sonidos. |
+| `tools/` | `gen_logo.gd` recorta `assets/ui/logo.png` y `logo_emblema.png` desde la portada; `gen_cartas_md.py` regenera `docs/CARTAS.md` desde el JSON; `gen_audio.py` regenera los sonidos. |
 
 ## Reglas de trabajo
 

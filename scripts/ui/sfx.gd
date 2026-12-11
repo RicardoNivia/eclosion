@@ -102,25 +102,29 @@ static func music(name: String) -> void:
 	tw.tween_property(mp, "volume_db", MUSIC_DB, 1.5)
 
 
-## Botón "Sonido" que abre un panel con el volumen de la música y de los efectos (se guarda en Store).
-static func settings_button(font := 15) -> Button:
-	var b := UiKit.button("Sonido", false, font)
-	b.custom_minimum_size = Vector2(110, 42)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiKit.panel_style(Color(0.04, 0.035, 0.06, 0.95), UiKit.GOLD_DARK, 12))
+## Botón de ajustes (ícono) que abre un panel con el volumen de la música y de los efectos (se guarda en Store).
+static func settings_button(_font := 15) -> Button:
+	var b := DS.icon_btn("sliders", "Ajustes de sonido", 48)
+	var panel := DS.glass("glass", 20)
 	panel.visible = false
 	panel.top_level = true
 	panel.z_index = 50
+	panel.custom_minimum_size = Vector2(280, 0)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 6)
+	vb.add_theme_constant_override("separation", 10)
 	panel.add_child(vb)
-	for spec in [["musica", "Música"], ["efectos", "Efectos"]]:
-		vb.add_child(UiKit.label(spec[1], 15, UiKit.GOLD))
+	vb.add_child(DS.overline("Ajustes de sonido"))
+	for spec in [["musica", "Música", "sound"], ["efectos", "Efectos", "wand"]]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.add_child(DS.icon(spec[2], 20, DS.TEXT_2))
+		row.add_child(DS.text(spec[1], 18, DS.TEXT, "body_bold"))
+		vb.add_child(row)
 		var sl := HSlider.new()
 		sl.min_value = 0.0
 		sl.max_value = 1.0
 		sl.step = 0.05
-		sl.custom_minimum_size = Vector2(200, 24)
+		sl.custom_minimum_size = Vector2(240, 26)
 		sl.value = float(Store.settings.get(spec[0], 1.0))
 		sl.value_changed.connect(func(v: float):
 			Store.settings[spec[0]] = v
@@ -137,5 +141,6 @@ static func settings_button(font := 15) -> Button:
 			panel.reset_size()
 			var r := b.get_global_rect()
 			var vp := b.get_viewport_rect().size
-			panel.global_position = Vector2(clampf(r.position.x + r.size.x - panel.size.x, 8, vp.x - panel.size.x - 8), r.end.y + 6))
+			panel.global_position = Vector2(clampf(r.position.x + r.size.x - panel.size.x, 8, vp.x - panel.size.x - 8), r.end.y + 10)
+			DS.pop_in(panel))
 	return b

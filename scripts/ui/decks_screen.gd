@@ -28,7 +28,7 @@ var rows: VBoxContainer
 var status_l: Label
 var use_btn: Button
 var del_btn: Button
-var filters: HFlowContainer
+var filters: VBoxContainer
 var badges := {}                       ## id -> {cv, badge}
 
 
@@ -46,8 +46,7 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------ construcción
 func _panel(pos: Vector2, sz: Vector2) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UiKit.panel_style())
+	var p := DS.glass("glass_flat", 18)
 	p.position = pos
 	p.size = sz
 	add_child(p)
@@ -59,7 +58,7 @@ func _build_left() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
 	p.add_child(vb)
-	vb.add_child(UiKit.label("Tus barajas", 22, UiKit.GOLD))
+	vb.add_child(DS.overline("Tus barajas"))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 300)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -72,16 +71,15 @@ func _build_left() -> void:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 6)
 	vb.add_child(hb)
-	var nb := UiKit.button("Nueva", true, 15)
-	nb.custom_minimum_size = Vector2(76, 38)
+	var nb := DS.btn("Nueva", "primary", "plus", 16)
+	nb.custom_minimum_size = Vector2(0, 40)
+	nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nb.pressed.connect(_new_deck)
 	hb.add_child(nb)
-	var cb := UiKit.button("Copiar", false, 15)
-	cb.custom_minimum_size = Vector2(76, 38)
+	var cb := DS.icon_btn("copy", "Copiar baraja", 40)
 	cb.pressed.connect(_copy_deck)
 	hb.add_child(cb)
-	del_btn = UiKit.button("Borrar", false, 15)
-	del_btn.custom_minimum_size = Vector2(80, 38)
+	del_btn = DS.icon_btn("trash", "Borrar baraja", 40)
 	del_btn.pressed.connect(_delete_deck)
 	hb.add_child(del_btn)
 
@@ -92,18 +90,17 @@ func _build_left() -> void:
 
 
 func _build_center() -> void:
-	# todos los filtros en un bloque que pasa a otra línea cuando no cabe
-	filters = HFlowContainer.new()
+	# filtros en tres filas: facciones · tipo y coste · colección
+	filters = VBoxContainer.new()
 	filters.position = Vector2(320, 90)
-	filters.size = Vector2(862, 0)
-	filters.add_theme_constant_override("h_separation", 4)
-	filters.add_theme_constant_override("v_separation", 6)
+	filters.custom_minimum_size = Vector2(862, 0)
+	filters.add_theme_constant_override("separation", 6)
 	add_child(filters)
 	_build_filters()
 
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(320, 236)
-	scroll.size = Vector2(862, 582)
+	scroll.size = Vector2(862, 500)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	grid = GridContainer.new()
@@ -123,28 +120,36 @@ func _build_filters() -> void:
 	for ch in filters.get_children():
 		filters.remove_child(ch)
 		ch.queue_free()
+	var rows: Array[HBoxContainer] = []
+	for i in 3:
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 5)
+		filters.add_child(r)
+		rows.append(r)
 	for k in ["todas"] + Data.clans:
-		var b := UiKit.button("Todas" if k == "todas" else Data.clan_names[k], k == f_clan, 14)
+		var b := DS.chip("Todas" if k == "todas" else Data.clan_names[k], k == f_clan, 14)
+		if k != "todas":
+			b.icon = DS.icon_tex("dot", 10, Data.clan_color(k, "acc"))
+			b.add_theme_constant_override("icon_max_width", 10)
+			b.add_theme_constant_override("h_separation", 6)
 		b.pressed.connect(func(): f_clan = k; _build_filters(); _fill_grid())
-		filters.add_child(b)
+		rows[0].add_child(b)
 	for t in TYPES:
-		var b := UiKit.button(t[1], t[0] == f_type, 14)
+		var b := DS.chip(t[1], t[0] == f_type, 15)
 		b.pressed.connect(func(): f_type = t[0]; _build_filters(); _fill_grid())
-		filters.add_child(b)
-	filters.add_child(_gap(10))
-	var cl := UiKit.label("Coste", 14, UiKit.GOLD)
+		rows[1].add_child(b)
+	rows[1].add_child(_gap(14))
+	var cl := DS.overline("Coste", DS.TEXT_3, 13)
 	cl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	filters.add_child(cl)
+	rows[1].add_child(cl)
 	for c in [-1, 0, 1, 2, 3, 4, 5]:
-		var b := UiKit.button("Todo" if c == -1 else ("5+" if c == 5 else str(c)), c == f_cost, 14)
-		b.custom_minimum_size = Vector2(36, 0)
+		var b := DS.chip("Todo" if c == -1 else ("5+" if c == 5 else str(c)), c == f_cost, 15)
 		b.pressed.connect(func(): f_cost = c; _build_filters(); _fill_grid())
-		filters.add_child(b)
-	filters.add_child(_gap(10))
-	var own := UiKit.button("Solo mis cartas" if f_owned else "Todas las cartas", f_owned, 14)
+		rows[1].add_child(b)
+	var own := DS.chip("Solo mis cartas" if f_owned else "Todas las cartas", f_owned, 15, "check" if f_owned else "")
 	own.tooltip_text = "Cambia entre ver solo tu colección o todas las cartas del juego."
 	own.pressed.connect(func(): f_owned = not f_owned; _build_filters(); _fill_grid())
-	filters.add_child(own)
+	rows[2].add_child(own)
 
 
 func _build_right() -> void:
@@ -173,7 +178,7 @@ func _build_right() -> void:
 	clans_l = UiKit.label("", 15, Color(1, 1, 1, 0.8))
 	info.add_child(clans_l)
 	# curva de maná
-	vb.add_child(UiKit.label("Curva de maná", 14, UiKit.GOLD))
+	vb.add_child(DS.overline("Curva de maná", DS.TEXT_3, 13))
 	curve_box = HBoxContainer.new()
 	curve_box.custom_minimum_size = Vector2(0, 86)
 	curve_box.add_theme_constant_override("separation", 8)
@@ -195,19 +200,19 @@ func _build_right() -> void:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 6)
 	vb.add_child(hb)
-	var auto := UiKit.button("Autocompletar", false, 15)
+	var auto := DS.btn("Autocompletar", "secondary", "wand", 16)
 	auto.tooltip_text = "Completa hasta %d cartas con las mejores de tus facciones." % GameConfig.DECK_SIZE
 	auto.custom_minimum_size = Vector2(150, 40)
 	auto.pressed.connect(_autofill)
 	hb.add_child(auto)
-	var clear := UiKit.button("Vaciar", false, 15)
+	var clear := DS.btn("Vaciar", "ghost", "trash", 16)
 	clear.custom_minimum_size = Vector2(80, 40)
 	clear.pressed.connect(func():
 		if cur != null:
 			cur.cards.clear()
 			_changed())
 	hb.add_child(clear)
-	use_btn = UiKit.button("Usar en batalla", true, 17)
+	use_btn = DS.btn("Usar en batalla", "primary", "swords", 18)
 	use_btn.custom_minimum_size = Vector2(0, 46)
 	use_btn.pressed.connect(func():
 		if cur != null and Rules.deck_error(cur.cards) == "":
@@ -226,27 +231,35 @@ func _fill_deck_list() -> void:
 	for d in Store.decks:
 		var ok := Rules.deck_error(d.cards) == ""
 		var star := "★ " if d.id == Store.active_deck else ""
-		var b := UiKit.button("%s%s" % [star, d.name], d == cur, 15)
+		var b := DS.btn("%s%s" % [star, d.name], "chip_on" if d == cur else "ghost", "layers", 16)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.custom_minimum_size = Vector2(0, 40)
+		b.clip_text = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.tooltip_text = "%d/%d cartas%s" % [d.cards.size(), GameConfig.DECK_SIZE, "" if ok else " · incompleta"]
 		if not ok and d != cur:
 			b.add_theme_color_override("font_color", BAD_COL)
 		b.pressed.connect(func(): _open(d))
 		deck_list.add_child(b)
-	del_btn.text = "Borrar"
+	_disarm()
 
 
 func _open(d) -> void:
 	cur = d
-	del_btn.text = "Borrar"
+	_disarm()
 	name_edit.text = d.name if d != null else ""
 	name_edit.editable = d != null
 	_fill_deck_list()
 	_refresh_deck()
 	_update_badges()
+
+
+func _disarm() -> void:
+	if del_btn.has_meta("armado"):
+		del_btn.remove_meta("armado")
+		del_btn.set_variant("ghost")
+		del_btn.tooltip_text = "Borrar baraja"
 
 
 func _new_deck() -> void:
@@ -273,8 +286,11 @@ func _copy_deck() -> void:
 func _delete_deck() -> void:
 	if cur == null:
 		return
-	if del_btn.text == "Borrar":
-		del_btn.text = "¿Seguro?"
+	if not del_btn.has_meta("armado"):
+		del_btn.set_meta("armado", true)
+		del_btn.set_variant("danger")
+		del_btn.tooltip_text = "Toca otra vez para borrar"
+		DS.pop(del_btn)
 		return
 	var i: int = Store.decks.find(cur)
 	Store.decks.erase(cur)

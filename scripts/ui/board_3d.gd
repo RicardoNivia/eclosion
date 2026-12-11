@@ -7,34 +7,25 @@
 class_name Board3D
 extends TextureRect
 
-const BOARD_TEX := preload("res://assets/ui/tablero.png")
 const BOARD_SHADER := preload("res://shaders/board_image.gdshader")
 const ZONE_SHADER := preload("res://shaders/board_zone.gdshader")
 const EGG_SHADER := preload("res://shaders/egg3d.gdshader")
 const FONDO := preload("res://assets/ui/fondo.jpg")
 const REVERSO := preload("res://assets/ui/reverso.jpg")
 
+## El tablero (ilustración y casillas) viene de Boards (scripts/ui/boards.gd). Se fija antes de agregar el nodo:
+##   board3d.board = Boards.pick(Store.settings.get("tablero", "azar"))
 ## Colocación de la ilustración en pantalla, en "alturas de pantalla" (no cambia con el ancho de la ventana):
 ## IMG_H = qué parte del alto ocupa; IMG_CENTER = desplazamiento de su centro respecto al centro de la pantalla.
-## Las casillas se miden sobre la imagen a 1344x756 (IMG_SIZE); si tablero.png tiene otro tamaño con la
-## misma proporción, todo sigue cuadrando porque se trabaja en coordenadas relativas.
-const IMG_SIZE := Vector2(1344, 756)
-const IMG_H := 0.79
-const IMG_CENTER := Vector2(0.0, -0.1)
-
-## Casillas pintadas en la ilustración (píxeles sobre 1344x756). Lado 0 = tú (abajo), lado 1 = bot (arriba).
-## Monstruos: las 3 casillas centrales de la fila más cercana al centro de cada lado.
-const MON_PX := {
-	0: [Rect2(512, 400, 88, 100), Rect2(630, 400, 87, 100), Rect2(745, 400, 87, 100)],
-	1: [Rect2(530, 180, 77, 75), Rect2(635, 180, 77, 75), Rect2(730, 180, 78, 75)],
-}
-## Runas: la fila de atrás de cada lado (5 casillas).
-const RUNA_PX := {
-	0: [Rect2(385, 513, 87, 107), Rect2(505, 513, 90, 107), Rect2(625, 513, 92, 107), Rect2(745, 513, 92, 107), Rect2(865, 513, 92, 107)],
-	1: [Rect2(445, 100, 77, 70), Rect2(540, 100, 75, 70), Rect2(637, 100, 75, 70), Rect2(730, 100, 76, 70), Rect2(822, 100, 78, 70)],
-}
-## Mazo: la carta con el sol de cada lado.
-const DECK_PX := {0: Rect2(250, 510, 107, 118), 1: Rect2(347, 95, 78, 75)}
+## Las casillas se miden en píxeles sobre la imagen (IMG_SIZE).
+var board: Dictionary = {}
+var IMG_SIZE := Vector2(1344, 756)
+var IMG_H := 0.79
+var IMG_CENTER := Vector2(0.0, -0.1)
+var MON_PX: Dictionary
+var RUNA_PX: Dictionary
+var DECK_PX: Dictionary
+var BOARD_TEX: Texture2D
 
 const CARD_ASPECT := 320.0 / 460.0
 const REF_W := 1.75                     ## ancho de zona con el que se diseñaron huevos y fichas (menor = piezas más grandes)
@@ -71,6 +62,15 @@ static func key(side: int, col: int) -> int:
 
 
 func _ready() -> void:
+	if board.is_empty():
+		board = Boards.pick(Store.settings.get("tablero", "azar"))
+	BOARD_TEX = load(board.tex)
+	IMG_SIZE = board.size
+	IMG_H = board.img_h
+	IMG_CENTER = board.center
+	MON_PX = board.mon
+	RUNA_PX = board.runa
+	DECK_PX = board.deck
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stretch_mode = TextureRect.STRETCH_SCALE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

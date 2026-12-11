@@ -53,33 +53,18 @@ func _build() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 
-	# Barra de título
-	var title := _box(Vector2(26, 26), Vector2(W - 52, 40), mid.darkened(0.25), acc.darkened(0.2))
-	add_child(title)
-	var name_l := _label(card.name, 19, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	name_l.position = Vector2(60, 26)
-	name_l.size = Vector2(W - 120, 40)
-	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	add_child(name_l)
-
-	# Coste
-	var cost_c := _box(Vector2(30, 31), Vector2(30, 30), Color("1b6fd1"), Color("bfe6ff"), 15)
-	add_child(cost_c)
-	var cost_l := _label(str(1 if card.type == "monstruo" else card.cost), 17, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-	cost_l.position = Vector2(30, 31)
-	cost_l.size = Vector2(30, 30)
-	cost_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	add_child(cost_l)
-	# Gema de rareza
-	add_child(_box(Vector2(W - 58, 35), Vector2(22, 22), rar_col, rar_col.lightened(0.5), 4))
+	# Encabezado: estandarte biselado con la gema de maná y la gema de rareza (ver CardHeader)
+	var head := CardHeader.new()
+	head.setup(card)
+	add_child(head)
 
 	# Ilustración
 	var art := TextureRect.new()
 	art.texture = Data.art(card.id)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	art.position = Vector2(28, 72)
-	art.size = Vector2(W - 56, 205)
+	art.position = Vector2(28, 76)
+	art.size = Vector2(W - 56, 201)
 	art.clip_contents = true
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if finish == "brillante" or finish == "alfa" or card.rar in ["E", "L"]:
@@ -152,6 +137,131 @@ func _build() -> void:
 	_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_back)
 	modulate = Color(0.35, 0.35, 0.4) if dim else Color.WHITE
+
+
+## Encabezado de la carta: estandarte con los colores de la facción, borde dorado biselado,
+## gema de maná tallada (izquierda), gema de rareza en rombo (derecha) y el nombre con la tipografía de la marca.
+class CardHeader extends Control:
+	const GOLD_HI := Color("fff0bf")
+	const GOLD := Color("e2b45a")
+	const GOLD_LO := Color("7a5418")
+	var card: Dictionary
+	var mid: Color
+	var dark: Color
+	var acc: Color
+	var rar: Color
+	var name_size := 20
+
+	func setup(c: Dictionary) -> void:
+		card = c
+		mid = Data.clan_color(c.clan, "mid")
+		dark = Data.clan_color(c.clan, "dark")
+		acc = Data.clan_color(c.clan, "acc")
+		rar = Data.RARITY_COLORS[c.rar]
+		position = Vector2(0, 0)
+		size = Vector2(CardView.W, 84)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# el nombre se achica hasta caber entre las dos gemas
+		var f := DS.font("display")
+		name_size = 21
+		while name_size > 12 and f.get_string_size(c.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x > CardView.W - 150:
+			name_size -= 1
+
+	## Forma del estandarte: rectángulo con las puntas cortadas en diagonal.
+	func _banner(x0: float, y0: float, x1: float, y1: float, cut: float) -> PackedVector2Array:
+		var ym := (y0 + y1) / 2.0
+		return PackedVector2Array([Vector2(x0 + cut, y0), Vector2(x1 - cut, y0), Vector2(x1, ym), Vector2(x1 - cut, y1),
+			Vector2(x0 + cut, y1), Vector2(x0, ym)])
+
+	func _grad(pts: PackedVector2Array, top: Color, bottom: Color, y0: float, y1: float) -> void:
+		var cols := PackedColorArray()
+		for p in pts:
+			cols.append(top.lerp(bottom, clampf((p.y - y0) / (y1 - y0), 0, 1)))
+		draw_polygon(pts, cols)
+
+	func _draw() -> void:
+		var W := CardView.W
+		var y0 := 24.0
+		var y1 := 70.0
+		# sombra
+		draw_colored_polygon(_banner(20, y0 + 4, W - 20, y1 + 5, 16), Color(0, 0, 0, 0.45))
+		# marco dorado (dos capas: brillo arriba, oscuro abajo)
+		var outer := _banner(18, y0 - 2, W - 18, y1 + 2, 17)
+		_grad(outer, GOLD_HI, GOLD_LO, y0 - 2, y1 + 2)
+		var inner := _banner(22, y0 + 1.5, W - 22, y1 - 1.5, 15)
+		draw_colored_polygon(inner, Color(0.08, 0.05, 0.02))
+		# cuerpo del estandarte con los colores de la facción
+		var body := _banner(24, y0 + 3, W - 24, y1 - 3, 14)
+		_grad(body, mid.lightened(0.18), dark.darkened(0.25), y0 + 3, y1 - 3)
+		# franja de brillo y veta central
+		var gl := _banner(30, y0 + 5, W - 30, (y0 + y1) / 2.0, 10)
+		draw_colored_polygon(gl, Color(1, 1, 1, 0.08))
+		draw_line(Vector2(60, y1 - 7), Vector2(W - 60, y1 - 7), Color(acc, 0.35), 1.5, true)
+		draw_line(Vector2(40, y0 + 4.5), Vector2(W - 40, y0 + 4.5), Color(1, 1, 1, 0.3), 1.0, true)
+		# remates dorados a los lados del nombre
+		for sx in [-1.0, 1.0]:
+			var cx: float = W / 2.0 + sx * (W / 2.0 - 84)
+			var cy: float = y0 - 2
+			draw_colored_polygon(PackedVector2Array([Vector2(cx - 6, cy), Vector2(cx, cy - 6), Vector2(cx + 6, cy), Vector2(cx, cy + 6)]), GOLD)
+		var top := Vector2(W / 2.0, y0 - 3)
+		draw_colored_polygon(PackedVector2Array([top + Vector2(-14, 0), top + Vector2(0, -9), top + Vector2(14, 0), top + Vector2(0, 7)]), GOLD_HI)
+		draw_colored_polygon(PackedVector2Array([top + Vector2(-7, 0), top + Vector2(0, -4), top + Vector2(7, 0), top + Vector2(0, 3)]), acc)
+		# nombre
+		var f := DS.font("display")
+		var tw := f.get_string_size(card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x
+		var base := Vector2(W / 2.0 - tw / 2.0, (y0 + y1) / 2.0 + name_size * 0.36)
+		draw_string_outline(f, base + Vector2(0, 2), card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size, 6, Color(0, 0, 0, 0.55))
+		draw_string_outline(f, base, card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size, 4, Color(0.1, 0.05, 0.02, 0.9))
+		draw_string(f, base, card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size, Color("fff6e0"))
+		_mana_gem(Vector2(44, (y0 + y1) / 2.0), 25.0)
+		_rarity_gem(Vector2(W - 44, (y0 + y1) / 2.0), 15.0)
+
+	## Gema de maná: engaste dorado de 8 lados y cristal cian tallado con el coste.
+	func _mana_gem(c: Vector2, r: float) -> void:
+		var n := 8
+		var ring := PackedVector2Array()
+		var gem := PackedVector2Array()
+		for i in n:
+			var a := TAU * i / n + PI / 8
+			ring.append(c + Vector2.from_angle(a) * r)
+			gem.append(c + Vector2.from_angle(a) * (r - 5))
+		draw_colored_polygon(PackedVector2Array(Array(ring).map(func(p): return p + Vector2(0, 3))), Color(0, 0, 0, 0.5))
+		_grad(ring, GOLD_HI, GOLD_LO, c.y - r, c.y + r)
+		# facetas: triángulos desde el centro, más claros arriba a la izquierda
+		var light := Vector2(-0.6, -0.8)
+		for i in n:
+			var p0 := gem[i]
+			var p1 := gem[(i + 1) % n]
+			var nrm := ((p0 + p1) / 2.0 - c).normalized()
+			var k := clampf(0.5 + 0.5 * nrm.dot(light), 0, 1)
+			var col := Color("0b4f9e").lerp(Color("6fe9ff"), k)
+			draw_colored_polygon(PackedVector2Array([c, p0, p1]), col)
+		var table := PackedVector2Array()
+		for i in n:
+			table.append(c + (gem[i] - c) * 0.55)
+		draw_colored_polygon(table, Color("2b9be8"))
+		draw_polyline(table + PackedVector2Array([table[0]]), Color(1, 1, 1, 0.35), 1.0, true)
+		draw_circle(c + Vector2(-7, -8), 3.0, Color(1, 1, 1, 0.75))
+		var cost := str(1 if card.type == "monstruo" else card.cost)
+		var f := DS.font("body_black")
+		var fs := 26
+		var w := f.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var base := c + Vector2(-w / 2.0, fs * 0.36)
+		draw_string_outline(f, base, cost, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0.02, 0.1, 0.25, 0.95))
+		draw_string(f, base, cost, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+
+	## Gema de rareza: rombo tallado en el color de la rareza, con engaste dorado.
+	func _rarity_gem(c: Vector2, r: float) -> void:
+		var outer := PackedVector2Array([c + Vector2(0, -r - 4), c + Vector2(r + 3, 0), c + Vector2(0, r + 4), c + Vector2(-r - 3, 0)])
+		draw_colored_polygon(PackedVector2Array(Array(outer).map(func(p): return p + Vector2(0, 3))), Color(0, 0, 0, 0.5))
+		_grad(outer, GOLD_HI, GOLD_LO, c.y - r, c.y + r)
+		var g := [c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]
+		var shades := [rar.lightened(0.55), rar.lightened(0.1), rar.darkened(0.4), rar.lightened(0.25)]
+		for i in 4:
+			draw_colored_polygon(PackedVector2Array([c, g[i], g[(i + 1) % 4]]), shades[i])
+		var t := PackedVector2Array([c + Vector2(0, -r * 0.45), c + Vector2(r * 0.45, 0), c + Vector2(0, r * 0.45), c + Vector2(-r * 0.45, 0)])
+		draw_colored_polygon(t, rar.lightened(0.3))
+		draw_circle(c + Vector2(-3, -5), 2.0, Color(1, 1, 1, 0.85))
 
 
 func set_face_down(v: bool) -> void:

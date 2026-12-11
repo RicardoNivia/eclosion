@@ -107,13 +107,13 @@ func _build_layout() -> void:
 	tracker = DuelHud.PhaseTracker.new()
 	tracker.position = Vector2(1426, 150)
 	add_child(tracker)
-	btn_next = UiKit.button("Continuar", true, 18)
+	btn_next = DS.btn("Continuar", "primary", "next", 18)
 	btn_next.position = Vector2(1426, 462)
 	btn_next.custom_minimum_size = Vector2(160, 70)
 	btn_next.size = btn_next.custom_minimum_size
 	btn_next.pressed.connect(_on_next)
 	add_child(btn_next)
-	btn_attack_all = UiKit.button("Atacar con todos", false, 16)
+	btn_attack_all = DS.btn("Atacar con todos", "danger", "swords", 15)
 	btn_attack_all.position = Vector2(1426, 542)
 	btn_attack_all.custom_minimum_size = Vector2(160, 48)
 	btn_attack_all.pressed.connect(_attack_all)
@@ -124,15 +124,15 @@ func _build_layout() -> void:
 
 	# registro y salida (arriba a la derecha)
 	var snd := Sfx.settings_button(15)
-	snd.position = Vector2(1210, 16)
+	snd.position = Vector2(1180, 13)
 	add_child(snd)
-	var log_btn := UiKit.button("Registro", false, 15)
-	log_btn.position = Vector2(1330, 16)
-	log_btn.custom_minimum_size = Vector2(120, 42)
+	var log_btn := DS.btn("Registro", "ghost", "list", 15)
+	log_btn.position = Vector2(1240, 14)
+	log_btn.custom_minimum_size = Vector2(150, 46)
 	add_child(log_btn)
-	var quit := UiKit.button("Salir", false, 15)
-	quit.position = Vector2(1462, 16)
-	quit.custom_minimum_size = Vector2(120, 42)
+	var quit := DS.btn("Salir", "ghost", "logout", 15)
+	quit.position = Vector2(1402, 14)
+	quit.custom_minimum_size = Vector2(170, 46)
 	quit.pressed.connect(func(): get_meta("main").go("home"))
 	add_child(quit)
 	var logp := PanelContainer.new()
@@ -196,17 +196,46 @@ func _show_setup() -> void:
 	shade.color = Color(0, 0, 0, 0.6)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	setup_layer.add_child(shade)
+	var card := DS.glass("glass", 30)
+	card.surf.apply({"nacre": 0.9, "glow": 0.8})
+	card.position = Vector2(800 - 380, 70)
+	card.custom_minimum_size = Vector2(760, 0)
+	setup_layer.add_child(card)
 	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.position = Vector2(-330, -290)
-	box.custom_minimum_size = Vector2(660, 0)
-	box.add_theme_constant_override("separation", 10)
-	setup_layer.add_child(box)
+	box.add_theme_constant_override("separation", 12)
+	card.add_child(box)
+	var head := DS.overline("Preparar duelo")
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(head)
+	# tablero: al azar o uno fijo (se recuerda)
+	var brow := HBoxContainer.new()
+	brow.add_theme_constant_override("separation", 10)
+	brow.add_child(DS.icon("layers", 20, DS.TEXT_2))
+	brow.add_child(DS.text("Tablero", 18, DS.TEXT_2, "body_bold"))
+	var bopt := OptionButton.new()
+	bopt.focus_mode = Control.FOCUS_NONE
+	bopt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bopt.add_theme_font_size_override("font_size", 18)
+	for st in ["normal", "hover", "pressed"]:
+		bopt.add_theme_stylebox_override(st, UiKit.panel_style(Color(DS.INK_700, 0.9), DS.LINE if st == "normal" else DS.AMBER_300, 12))
+	bopt.add_item("Al azar")
+	var boards := Boards.available()
+	var pref: String = Store.settings.get("tablero", "azar")
+	for i in boards.size():
+		bopt.add_item(boards[i].name)
+		if boards[i].id == pref:
+			bopt.select(i + 1)
+	bopt.item_selected.connect(func(i: int):
+		Store.settings["tablero"] = "azar" if i == 0 else boards[i - 1].id
+		Store.save())
+	brow.add_child(bopt)
+	box.add_child(brow)
+	DS.pop_in(card, 0.05)
 	# barajas propias válidas (la de batalla primero)
 	var valid: Array = Store.decks.filter(func(d): return Rules.deck_error(d.cards) == "")
 	valid.sort_custom(func(a, b): return a.id == Store.active_deck and b.id != Store.active_deck)
 	if not valid.is_empty():
-		var t0 := UiKit.label("Juega con tu baraja", 32, UiKit.GOLD)
+		var t0 := DS.text("Juega con tu baraja", 34, DS.TEXT, "display")
 		t0.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(t0)
 		var hb := HBoxContainer.new()
@@ -223,22 +252,22 @@ func _show_setup() -> void:
 			var cl: Array = Rules.deck_clans(d.cards).map(func(k): return Data.clan_names[k])
 			opt.add_item("%s%s  ·  %s" % ["★ " if d.id == Store.active_deck else "", d.name, " + ".join(cl)])
 		hb.add_child(opt)
-		var go := UiKit.button("¡A jugar!", true, 21)
-		go.custom_minimum_size = Vector2(180, 56)
+		var go := DS.btn("¡A jugar!", "play", "swords", 22)
+		go.custom_minimum_size = Vector2(210, 58)
 		go.pressed.connect(func():
 			var d: Dictionary = valid[opt.selected]
 			Store.active_deck = d.id
 			Store.save()
 			_start_deck(d.cards))
 		hb.add_child(go)
-		var edit := UiKit.button("Editar barajas", false, 15)
+		var edit := DS.btn("Editar barajas", "ghost", "layers", 16)
 		edit.custom_minimum_size = Vector2(0, 38)
 		edit.pressed.connect(func(): get_meta("main").go("decks"))
 		box.add_child(edit)
 		var sep := Control.new()
 		sep.custom_minimum_size = Vector2(0, 8)
 		box.add_child(sep)
-	var t := UiKit.label("Baraja automática de una facción" if not valid.is_empty() else "Elige tu facción", 24 if not valid.is_empty() else 36, UiKit.GOLD)
+	var t := DS.text("Baraja automática de una facción" if not valid.is_empty() else "Elige tu facción", 24 if not valid.is_empty() else 34, DS.TEXT, "display")
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(t)
 	var gridc := GridContainer.new()
@@ -247,8 +276,9 @@ func _show_setup() -> void:
 	gridc.add_theme_constant_override("v_separation", 10)
 	box.add_child(gridc)
 	for k in Data.clans:
-		var b := UiKit.button(Data.clan_names[k], false, 19)
-		b.custom_minimum_size = Vector2(320, 50)
+		var b := DS.btn(Data.clan_names[k], "secondary", "", 19)
+		b.icon = DS.icon_tex("dot", 14, Data.clan_color(k, "acc"))
+		b.custom_minimum_size = Vector2(345, 50)
 		b.tooltip_text = Data.clan_styles[k]
 		b.pressed.connect(_start.bind(k))
 		gridc.add_child(b)
@@ -269,6 +299,7 @@ func _start_deck(mine: Array) -> void:
 	var clan: String = my_clans[0]
 	var others: Array = Data.clans.filter(func(k): return not my_clans.has(k))
 	var enemy: String = others[randi() % others.size()]
+	_apply_board()
 	g = Game.new(mine, Rules.auto_deck([enemy]), {"bot": 1})
 	me = g.p[0]
 	bot = g.p[1]
@@ -278,6 +309,21 @@ func _start_deck(mine: Array) -> void:
 	_log("[color=#e9c46a]Duelo: %s contra %s.[/color] Terrenos: %s." % [" + ".join(my_clans.map(func(k): return Data.clan_names[k])), Data.clan_names[enemy], ", ".join(g.terrain.map(func(k): return Data.clan_names[k]))])
 	_log("Empiezas tú." if g.first == 0 else "Empieza el rival.")
 	_next_turn()
+
+
+## Si el jugador eligió otro tablero en la configuración, se reemplaza el que se creó al abrir el duelo.
+func _apply_board() -> void:
+	var b := Boards.pick(Store.settings.get("tablero", "azar"))
+	if Store.settings.get("tablero", "azar") == "azar" or b.id == board3d.board.get("id", ""):
+		return
+	var i := board3d.get_index()
+	board3d.queue_free()
+	board3d = Board3D.new()
+	board3d.board = b
+	board3d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(board3d)
+	move_child(board3d, i)
+	board3d.resized.connect(func(): if g != null: _refresh())
 
 
 # ------------------------------------------------------------------ flujo
@@ -437,7 +483,7 @@ func _check_end() -> bool:
 	var t := UiKit.label("¡Victoria! +150 gemas" if won else "Derrota · +40 gemas", 48, UiKit.GOLD if won else Color("ff8a7a"))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(t)
-	var again := UiKit.button("Jugar otra vez", true, 22)
+	var again := DS.btn("Jugar otra vez", "play", "swords", 22)
 	again.pressed.connect(func(): get_meta("main").go("duel"))
 	box.add_child(again)
 	var home := UiKit.button("Volver al inicio", false, 20)
