@@ -2743,6 +2743,21 @@
   "revivir": "Revivir",
   "saqueo": "Saqueo"
  },
+ "keyword_text": {
+  "prisa": "El huevo empieza con 1 turno de incubación.",
+  "coraza": "El huevo tiene 4 de vida.",
+  "vuelo": "Ataca directo al rival, salvo que enfrente haya un monstruo con Tentáculos.",
+  "veneno": "Destruye al monstruo con el que combate; contra un Alfa hace al menos 3 de daño.",
+  "tentaculos": "Bloquea a los voladores.",
+  "furia": "+1 de ataque cada vez que recibe daño y sobrevive.",
+  "regenera": "Recupera toda su vida al inicio de tu turno.",
+  "esquiva": "Ignora el primer daño que recibe (una vez por vida).",
+  "devorar": "Al destruir un monstruo atacando, gana +1/+1.",
+  "congelar": "El monstruo dañado (o que lo daña) no ataca en su próximo turno.",
+  "crecer": "+1 de ataque al inicio de tu turno (máximo +2).",
+  "revivir": "La primera vez que muere vuelve como huevo con 1 turno.",
+  "saqueo": "Al dañar al rival directamente, robas 1 carta."
+ },
  "form_names": [
   "Cría",
   "Adulto",

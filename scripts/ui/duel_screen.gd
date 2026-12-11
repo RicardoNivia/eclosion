@@ -1,9 +1,15 @@
-## Duelo contra el bot: tablero 3D (Board3D) detrás, mano y botones en 2D encima.
+## Duelo contra el bot. Tablero 3D (Board3D) detrás y la interfaz 2D encima:
+##   arriba a la izquierda el rival y abajo a la izquierda tú (retrato, vida, maná y contadores);
+##   a la izquierda el inspector de cartas; a la derecha las fases y el botón de acción;
+##   abajo la mano en abanico; en el centro los avisos, las elecciones y los carteles de turno.
 ## Flujo del turno humano: Eclosión → Robo → Principal → Batalla → Fin.
 class_name DuelScreen
 extends Control
 
 const HAND_SCALE := 0.42
+const HAND_HOVER_SCALE := 0.56
+const HAND_Y := 915.0                   ## línea inferior de la mano (un poco por debajo de la pantalla)
+const KEY_HINTS := "Espacio: siguiente fase · Esc: cancelar"
 
 var g: Game
 var me: PlayerState
@@ -15,20 +21,24 @@ var busy := false
 
 var board3d: Board3D
 var board: Control
-var info_panel: PanelContainer
-var info_l: RichTextLabel
 var hand_box: Control
-var hud: Control
+var hud_me: DuelHud.PlayerHud
+var hud_bot: DuelHud.PlayerHud
+var tracker: DuelHud.PhaseTracker
+var inspector: DuelHud.Inspector
+var turn_pill: PanelContainer
+var turn_l: Label
+var hint_l: Label
+var log_panel: Control
 var log_box: RichTextLabel
-var phase_l: Label
 var btn_next: Button
 var btn_attack_all: Button
-var me_l: Label
-var bot_l: Label
+var prompt: PanelContainer
+var prompt_title: Label
 var choice_box: HBoxContainer
+var toast_box: VBoxContainer
 var setup_layer: Control
 var fx_layer: Control
-var log_panel: Control
 ## Arrastre de una carta de la mano hacia el tablero
 var drag_card = null
 var drag_view: Control = null
@@ -54,29 +64,75 @@ func _build_layout() -> void:
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(board)
-	hand_box = Control.new()
-	hand_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	hand_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(hand_box)
 
-	var botp := UiKit.glass_panel()
-	botp.position = Vector2(20, 16)
-	add_child(botp)
-	bot_l = UiKit.label("", 17)
-	botp.add_child(bot_l)
-	var mep := UiKit.glass_panel()
-	mep.position = Vector2(20, 712)
-	add_child(mep)
-	me_l = UiKit.label("", 17)
-	mep.add_child(me_l)
+	# jugadores
+	hud_bot = DuelHud.PlayerHud.new(false)
+	hud_bot.position = Vector2(14, 14)
+	add_child(hud_bot)
+	hud_me = DuelHud.PlayerHud.new(true)
+	hud_me.position = Vector2(14, 740)
+	add_child(hud_me)
 
+	# inspector de cartas (izquierda)
+	inspector = DuelHud.Inspector.new()
+	inspector.position = Vector2(14, 172)
+	add_child(inspector)
+
+	# turno e indicación (arriba al centro)
+	turn_pill = PanelContainer.new()
+	turn_pill.add_theme_stylebox_override("panel", DuelHud._glass(20, UiKit.GOLD))
+	turn_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(turn_pill)
+	turn_l = UiKit.label("", 18, UiKit.GOLD)
+	turn_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	turn_pill.add_child(turn_l)
+	# indicación de qué hacer ahora: justo encima de la mano
+	var hint_p := PanelContainer.new()
+	var hsb := DuelHud._glass(14)
+	hsb.content_margin_top = 5
+	hsb.content_margin_bottom = 5
+	hint_p.add_theme_stylebox_override("panel", hsb)
+	hint_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_p.position = Vector2(330, 672)
+	hint_p.custom_minimum_size = Vector2(940, 0)
+	add_child(hint_p)
+	hint_l = UiKit.label("", 15, Color(1, 1, 1, 0.92))
+	hint_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_p.add_child(hint_l)
+
+	# fases y acciones (derecha)
+	tracker = DuelHud.PhaseTracker.new()
+	tracker.position = Vector2(1426, 150)
+	add_child(tracker)
+	btn_next = UiKit.button("Continuar", true, 18)
+	btn_next.position = Vector2(1426, 462)
+	btn_next.custom_minimum_size = Vector2(160, 70)
+	btn_next.size = btn_next.custom_minimum_size
+	btn_next.pressed.connect(_on_next)
+	add_child(btn_next)
+	btn_attack_all = UiKit.button("Atacar con todos", false, 16)
+	btn_attack_all.position = Vector2(1426, 542)
+	btn_attack_all.custom_minimum_size = Vector2(160, 48)
+	btn_attack_all.pressed.connect(_attack_all)
+	add_child(btn_attack_all)
+	var keys := UiKit.label(KEY_HINTS.replace(" · ", "\n"), 11, Color(1, 1, 1, 0.45))
+	keys.position = Vector2(1430, 600)
+	add_child(keys)
+
+	# registro y salida (arriba a la derecha)
 	var log_btn := UiKit.button("Registro", false, 15)
-	log_btn.position = Vector2(20, 126)
-	log_btn.custom_minimum_size = Vector2(120, 40)
+	log_btn.position = Vector2(1330, 16)
+	log_btn.custom_minimum_size = Vector2(120, 42)
 	add_child(log_btn)
-	var logp := UiKit.glass_panel()
-	logp.position = Vector2(20, 174)
-	logp.size = Vector2(300, 520)
+	var quit := UiKit.button("Salir", false, 15)
+	quit.position = Vector2(1462, 16)
+	quit.custom_minimum_size = Vector2(120, 42)
+	quit.pressed.connect(func(): get_meta("main").go("home"))
+	add_child(quit)
+	var logp := PanelContainer.new()
+	logp.add_theme_stylebox_override("panel", DuelHud._glass(16))
+	logp.position = Vector2(1170, 68)
+	logp.size = Vector2(416, 560)
 	logp.visible = false
 	log_panel = logp
 	log_btn.pressed.connect(func(): logp.visible = not logp.visible)
@@ -84,47 +140,38 @@ func _build_layout() -> void:
 	log_box = RichTextLabel.new()
 	log_box.bbcode_enabled = true
 	log_box.scroll_following = true
-	log_box.custom_minimum_size = Vector2(268, 495)
+	log_box.custom_minimum_size = Vector2(384, 530)
 	log_box.add_theme_font_size_override("normal_font_size", 14)
 	logp.add_child(log_box)
 
-	phase_l = UiKit.label("", 24, UiKit.GOLD)
-	phase_l.position = Vector2(360, 22)
-	add_child(phase_l)
+	hand_box = Control.new()
+	hand_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hand_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hand_box)
 
-	info_panel = UiKit.glass_panel()
-	info_panel.position = Vector2(1300, 450)
-	info_panel.custom_minimum_size = Vector2(270, 0)
-	info_panel.visible = false
-	info_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(info_panel)
-	info_l = RichTextLabel.new()
-	info_l.bbcode_enabled = true
-	info_l.fit_content = true
-	info_l.custom_minimum_size = Vector2(238, 0)
-	info_l.add_theme_font_size_override("normal_font_size", 15)
-	info_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	info_panel.add_child(info_l)
-
-	btn_next = UiKit.button("Continuar", true, 20)
-	btn_next.position = Vector2(1300, 700)
-	btn_next.custom_minimum_size = Vector2(270, 64)
-	btn_next.pressed.connect(_on_next)
-	add_child(btn_next)
-	btn_attack_all = UiKit.button("Atacar con todos", false, 18)
-	btn_attack_all.position = Vector2(1300, 780)
-	btn_attack_all.custom_minimum_size = Vector2(270, 48)
-	btn_attack_all.pressed.connect(_attack_all)
-	add_child(btn_attack_all)
-	var quit := UiKit.button("Salir", false, 16)
-	quit.position = Vector2(1490, 24)
-	quit.pressed.connect(func(): get_meta("main").go("home"))
-	add_child(quit)
-
+	# elección en el centro del tablero (eclosionar, lanzar, cancelar)
+	prompt = PanelContainer.new()
+	prompt.add_theme_stylebox_override("panel", DuelHud._glass(18, UiKit.GOLD))
+	prompt.visible = false
+	add_child(prompt)
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 10)
+	prompt.add_child(pv)
+	prompt_title = UiKit.label("", 18, UiKit.GOLD)
+	prompt_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pv.add_child(prompt_title)
 	choice_box = HBoxContainer.new()
-	choice_box.position = Vector2(360, 62)
-	choice_box.add_theme_constant_override("separation", 8)
-	add_child(choice_box)
+	choice_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	choice_box.add_theme_constant_override("separation", 10)
+	pv.add_child(choice_box)
+
+	toast_box = VBoxContainer.new()
+	# avisos en el espacio central del tablero (entre las dos filas), sin tapar casillas
+	toast_box.position = Vector2(540, 274)
+	toast_box.custom_minimum_size = Vector2(520, 0)
+	toast_box.add_theme_constant_override("separation", 6)
+	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(toast_box)
 
 	fx_layer = Control.new()
 	fx_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -177,8 +224,10 @@ func _start(clan: String) -> void:
 	me = g.p[0]
 	bot = g.p[1]
 	board3d.setup(g.terrain, clan, enemy)
+	hud_me.set_clan(clan)
+	hud_bot.set_clan(enemy)
 	_log("[color=#e9c46a]Duelo: %s contra %s.[/color] Terrenos: %s." % [Data.clan_names[clan], Data.clan_names[enemy], ", ".join(g.terrain.map(func(k): return Data.clan_names[k]))])
-	_log("Empiezas tú." if g.first == 0 else "Empieza el bot.")
+	_log("Empiezas tú." if g.first == 0 else "Empieza el rival.")
 	_next_turn()
 
 
@@ -192,8 +241,10 @@ func _next_turn() -> void:
 	if _check_end():
 		return
 	if q.idx == 1:
+		_banner("TURNO DEL RIVAL", Color("ff9d8a"))
 		_bot_turn()
 		return
+	_banner("TU TURNO", UiKit.GOLD)
 	phase = "eclosion"
 	if g.ready(me).is_empty():
 		_to_main()
@@ -210,6 +261,7 @@ func _to_main() -> void:
 		g.discard(me, worst)
 	g.draw_phase(me)
 	phase = "principal"
+	_clear_choices()
 	_flush()
 	_refresh()
 
@@ -244,13 +296,13 @@ func _bot_turn() -> void:
 	busy = true
 	phase = "bot"
 	_refresh()
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(1.0).timeout
 	if not is_inside_tree():
 		return
 	g.bot_full_turn(bot)
 	_flush()
 	_refresh()
-	await get_tree().create_timer(0.8).timeout
+	await get_tree().create_timer(1.2).timeout
 	if not is_inside_tree():
 		return
 	busy = false
@@ -311,9 +363,11 @@ func _on_slot_clicked(side: int, col: int) -> void:
 
 func _offer_hatch(e: Ent) -> void:
 	_clear_choices()
+	_show_prompt("¿Cómo nace %s?" % e.card.name)
 	for form in range(1, mini(e.counter, 2) + 1):
 		var f: Array = e.card.forms[form - 1]
-		var b := UiKit.button("Eclosionar como %s (%d/%d)" % [Data.FORM_NAMES[form - 1], f[0], f[1]], true, 16)
+		var b := UiKit.button("%s  ⚔ %d  ♥ %d" % [Data.FORM_NAMES[form - 1], f[0], f[1]], true, 17)
+		b.custom_minimum_size = Vector2(170, 50)
 		b.pressed.connect(func():
 			g.hatch(me, e, form)
 			_clear_choices()
@@ -323,9 +377,13 @@ func _offer_hatch(e: Ent) -> void:
 			else:
 				_refresh())
 		choice_box.add_child(b)
+	var a: Array = e.card.forms[2]
 	var no := UiKit.button("Seguir incubando", false, 16)
+	no.tooltip_text = "Con 3 turnos nace como Alfa (%d/%d)." % [a[0], a[1]]
+	no.custom_minimum_size = Vector2(170, 50)
 	no.pressed.connect(_clear_choices)
 	choice_box.add_child(no)
+	_place_prompt()
 
 
 func _on_hand_clicked(c: Dictionary) -> void:
@@ -344,27 +402,33 @@ func _on_hand_clicked(c: Dictionary) -> void:
 			g.place_runa(me, c)
 			_flush()
 		else:
-			_log("Solo puedes poner 1 trampa por turno (máximo 5 runas).")
+			_toast("Solo puedes poner 1 trampa por turno (máximo %d runas)." % GameConfig.MAX_RUNAS, Color("ff9d8a"))
 		_refresh()
 		return
 	if g.cost(me, c) > me.mana:
-		_log("No tienes maná suficiente para %s." % c.name)
+		_toast("Te falta maná para %s." % c.name, Color("ff9d8a"))
 		return
 	var ts := g.targets(me, c)
 	if ts.is_empty():
-		_log("%s no tiene objetivos válidos ahora." % c.name)
+		_toast("%s no tiene objetivos válidos ahora." % c.name, Color("ff9d8a"))
 		return
 	selected = c
 	valid_targets = ts
 	# Objetivos sin casilla: "none" (sin objetivo) o "face" (el rival)
+	var has_free := false
 	for t in ts:
 		if typeof(t) == TYPE_STRING:
-			var b := UiKit.button("Lanzar %s" % c.name if t == "none" else "Al rival", true, 18)
+			has_free = true
+			var b := UiKit.button("Lanzar" if t == "none" else "Al rival", true, 17)
+			b.custom_minimum_size = Vector2(150, 50)
 			b.pressed.connect(func(): _play(c, t))
 			choice_box.add_child(b)
 	var cancel := UiKit.button("Cancelar", false, 16)
+	cancel.custom_minimum_size = Vector2(130, 50)
 	cancel.pressed.connect(func(): _clear_selection(); _refresh())
 	choice_box.add_child(cancel)
+	_show_prompt(c.name + (": elige un objetivo o lánzalo" if has_free else ": elige una casilla dorada"))
+	_place_prompt()
 	_refresh()
 
 
@@ -385,9 +449,38 @@ func _clear_selection() -> void:
 func _clear_choices() -> void:
 	for ch in choice_box.get_children():
 		ch.queue_free()
+	prompt.visible = false
 
 
-# ------------------------------------------------------------------ eventos y log
+func _show_prompt(title: String) -> void:
+	prompt_title.text = title
+	prompt.visible = true
+
+
+## Centra el panel de elección en el espacio entre las dos filas del tablero.
+func _place_prompt() -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(prompt):
+		return
+	prompt.reset_size()
+	var y := 300.0
+	if g != null:
+		y = (board3d.zone_rect(1, 1).end.y + board3d.zone_rect(0, 1).position.y) / 2.0
+	prompt.position = Vector2(800 - prompt.size.x / 2.0, y - prompt.size.y / 2.0)
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo:
+		if ev.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			_on_next()
+			accept_event()
+		elif ev.keycode == KEY_ESCAPE and selected != null:
+			_clear_selection()
+			_refresh()
+			accept_event()
+
+
+# ------------------------------------------------------------------ eventos, registro y avisos
 func _flush() -> void:
 	for e in g.ev:
 		match e.t:
@@ -400,8 +493,13 @@ func _flush() -> void:
 				elif e.who == 0:
 					col = "#9dffb0"
 				_log("[color=%s]%s[/color]" % [col, e.text])
+				# lo que hace el rival y las trampas se anuncia en el centro
+				if (typeof(e.who) == TYPE_STRING and e.who == "tr") or (typeof(e.who) != TYPE_STRING and e.who == 1):
+					_toast(e.text, Color(col))
 			"dmgp":
-				_float_text("-%d" % e.n, Vector2(200, 40 if e.p == 1 else 730), Color("ff6b5a"))
+				var hud: DuelHud.PlayerHud = hud_me if e.p == 0 else hud_bot
+				hud.crest.hit()
+				_float_text("-%d" % e.n, hud.crest_center() + Vector2(30, -20), Color("ff6b5a"))
 				board3d.shake_camera(0.12 + 0.03 * mini(e.n, 6))
 			"dmge":
 				var ent: Ent = e.e
@@ -416,6 +514,54 @@ func _flush() -> void:
 
 func _log(t: String) -> void:
 	log_box.append_text(t + "\n")
+
+
+func _toast(t: String, col := UiKit.INK) -> void:
+	while toast_box.get_child_count() >= 2:
+		var old := toast_box.get_child(0)
+		toast_box.remove_child(old)
+		old.queue_free()
+	var p := PanelContainer.new()
+	var sb := DuelHud._glass(12, Color(col, 0.7))
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	p.add_theme_stylebox_override("panel", sb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := UiKit.label(t, 15, col)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p.add_child(l)
+	toast_box.add_child(p)
+	p.modulate.a = 0.0
+	var tw := p.create_tween()
+	tw.tween_property(p, "modulate:a", 1.0, 0.2)
+	tw.tween_interval(2.6)
+	tw.tween_property(p, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(p.queue_free)
+
+
+## Cartel grande en el centro al empezar cada turno.
+func _banner(t: String, col: Color) -> void:
+	var band := ColorRect.new()
+	band.color = Color(0, 0, 0, 0.55)
+	band.position = Vector2(0, 330)
+	band.size = Vector2(1600, 110)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx_layer.add_child(band)
+	var l := UiKit.label(t, 58, col)
+	l.add_theme_constant_override("outline_size", 10)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.size = band.size
+	band.add_child(l)
+	band.modulate.a = 0.0
+	l.pivot_offset = band.size / 2.0
+	l.scale = Vector2(1.3, 1.3)
+	var tw := band.create_tween()
+	tw.tween_property(band, "modulate:a", 1.0, 0.18)
+	tw.parallel().tween_property(l, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.7)
+	tw.tween_property(band, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(band.queue_free)
 
 
 func _float_text(t: String, pos: Vector2, col: Color) -> void:
@@ -436,11 +582,15 @@ func _refresh() -> void:
 		ch.queue_free()
 	for ch in hand_box.get_children():
 		ch.queue_free()
-	bot_l.text = "Bot · %s\nVida %d · Maná %d/%d\nMano %d · Mazo %d · Runas %d" % [Data.clan_names[bot.clan], bot.hp, bot.mana, bot.max_mana, bot.hand.size(), bot.deck.size(), bot.runas.size()]
-	me_l.text = "Tú · %s\nVida %d · Maná %d/%d\nMazo %d · Runas %d" % [Data.clan_names[me.clan], me.hp, me.mana, me.max_mana, me.deck.size(), me.runas.size()]
-	var names := {"eclosion": "Eclosión: toca un huevo listo para que nazca", "principal": "Fase principal: juega cartas de tu mano", "batalla": "Batalla: toca tus monstruos para atacar", "bot": "Turno del bot…", "fin": "Fin del duelo", "setup": ""}
-	phase_l.text = "Turno %d · %s" % [g.turn_no + 1, names.get(phase, phase)]
-	btn_next.text = {"eclosion": "Ir a la fase principal", "principal": "Ir a la batalla", "batalla": "Terminar turno"}.get(phase, "…")
+	var my_turn := phase != "bot" and g.cur == 0
+	hud_me.update(me, my_turn and phase != "fin")
+	hud_bot.update(bot, phase == "bot")
+	tracker.set_phase(phase, my_turn, g.turn_no + 1)
+	turn_l.text = "  TURNO %d  ·  %s  " % [g.turn_no + 1, "TU TURNO" if my_turn else "TURNO DEL RIVAL"]
+	turn_pill.reset_size()
+	turn_pill.position = Vector2(800 - turn_pill.size.x / 2.0, 12)
+	hint_l.text = _hint()
+	btn_next.text = {"eclosion": "Ir a Principal", "principal": "Ir a Batalla", "batalla": "Terminar turno", "bot": "Turno del rival"}.get(phase, "…")
 	btn_next.disabled = busy or not ["eclosion", "principal", "batalla"].has(phase)
 	btn_attack_all.visible = phase == "batalla"
 	var marks := {}
@@ -451,6 +601,21 @@ func _refresh() -> void:
 			board.add_child(_slot_view(side, col))
 	board3d.sync(g, marks)
 	_draw_hand()
+
+
+func _hint() -> String:
+	match phase:
+		"eclosion":
+			return "Toca un huevo que brilla para elegir cómo nace, o pasa a la fase principal."
+		"principal":
+			if selected != null:
+				return "Suelta o toca una casilla dorada para jugar %s." % selected.name
+			return "Arrastra cartas de tu mano al tablero.  Te quedan %d de maná." % me.mana
+		"batalla":
+			return "Toca tus monstruos que brillan: atacan lo que tienen enfrente en su columna."
+		"bot":
+			return "El rival está jugando…"
+	return ""
 
 
 func _is_target(side: int, col: int) -> bool:
@@ -466,7 +631,7 @@ func _can_act(side: int, col: int) -> bool:
 	return side == 0 and e != null and ((phase == "eclosion" and e.egg and e.counter >= 1 and e.counter < 3) or (phase == "batalla" and not e.egg and not e.atk_done and g.atk_of(e) > 0))
 
 
-## Botón invisible encima de la zona 3D: recibe los toques y muestra la ficha de la casilla.
+## Botón invisible encima de la zona 3D: recibe los toques y abre el inspector de la casilla.
 func _slot_view(side: int, col: int) -> Control:
 	var root := Button.new()
 	root.flat = true
@@ -480,53 +645,143 @@ func _slot_view(side: int, col: int) -> Control:
 	root.pressed.connect(_on_slot_clicked.bind(side, col))
 	root.mouse_entered.connect(func():
 		board3d.set_hover(Board3D.key(side, col))
-		_show_info(side, col))
+		_inspect_slot(side, col))
 	root.mouse_exited.connect(func():
 		board3d.set_hover(-1)
-		info_panel.visible = false)
+		inspector.visible = false)
 	return root
 
 
-func _show_info(side: int, col: int) -> void:
+# ------------------------------------------------------------------ inspector
+func _kw_lines(kws: Array) -> String:
+	var out := ""
+	for k in kws:
+		out += "\n[color=#bfe6ff][b]%s[/b][/color] — %s" % [Data.keyword_names.get(k, k), Data.keyword_text.get(k, "")]
+	return out
+
+
+func _terrain_line(col: int) -> String:
+	var clan: String = g.terrain[col]
+	return "\n[color=#e9c46a]Terreno %s:[/color] [color=#cccccc]los monstruos de %s ganan +1 de ataque aquí.[/color]" % [Data.clan_names[clan], Data.clan_names[clan]]
+
+
+func _inspect_slot(side: int, col: int) -> void:
 	if g == null:
 		return
 	var e = g.p[side].cols[col]
-	var clan: String = g.terrain[col]
-	var t := "[color=#e9c46a]Terreno: %s[/color]" % Data.clan_names[clan]
-	if e != null:
-		if e.egg:
-			var nm: String = e.card.name if side == 0 else "Huevo de " + Data.clan_names[e.card.clan]
-			var prot := ""
-			if e.shield:
-				prot = "\nProtegido este turno"
-			t = "[b]%s[/b]\nIncubación %d/3 · Vida %d%s\n%s" % [nm, mini(e.counter, 3), e.hp, prot, t]
-		else:
-			var kws: Array = e.keywords().map(func(k): return Data.keyword_names.get(k, k))
-			if e.frozen:
-				kws.append("Congelado")
-			var kw_t := ""
-			if not kws.is_empty():
-				kw_t = "\n[color=#bfe6ff]" + ", ".join(kws) + "[/color]"
-			t = "[b]%s[/b] · %s\nAtaque %d · Vida %d%s\n[color=#dddddd]%s[/color]\n%s" % [e.card.name, Data.FORM_NAMES[e.form - 1], g.atk_of(e), e.hp, kw_t, e.card.text, t]
-	info_l.text = t
-	info_panel.visible = true
+	if e == null:
+		inspector.visible = false
+		return
+	var t := ""
+	if e.egg:
+		if side == 1:
+			t = "[b]HUEVO DEL RIVAL[/b] · %s\nIncubación %d/3 · Vida %d%s" % [Data.clan_names[e.card.clan], mini(e.counter, 3), e.hp, "\n[color=#9fd8ff]Protegido este turno: los ataques pasan al rival.[/color]" if e.shield else ""]
+			inspector.show_card(e.card, t + _terrain_line(col), true)
+			return
+		var f: Array = e.card.forms
+		t = "[b]HUEVO[/b] · Incubación %d/3 · Vida %d" % [mini(e.counter, 3), e.hp]
+		t += "\nNace como: Cría %d/%d (1) · Adulto %d/%d (2) · Alfa %d/%d (3)" % [f[0][0], f[0][1], f[1][0], f[1][1], f[2][0], f[2][1]]
+		if e.shield:
+			t += "\n[color=#9fd8ff]Protegido hasta tu próximo turno.[/color]"
+	else:
+		var base: int = e.card.forms[e.form - 1][0]
+		var atk := g.atk_of(e)
+		var bonus := ""
+		if atk != base:
+			bonus = " [color=#9dffb0](%+d)[/color]" % (atk - base) if atk > base else " [color=#ff9d8a](%+d)[/color]" % (atk - base)
+		t = "[b]%s[/b] · ⚔ Ataque %d%s · ♥ Vida %d" % [Data.FORM_NAMES[e.form - 1].to_upper(), atk, bonus, e.hp]
+		if e.frozen:
+			t += "\n[color=#9fd8ff]Congelado: no ataca en su próximo turno.[/color]"
+		if side == 0 and e.atk_done:
+			t += "\n[color=#aaaaaa]Ya atacó este turno.[/color]"
+		if not e.relics.is_empty():
+			t += "\n[color=#e9c46a]Reliquias:[/color] " + ", ".join(e.relics.map(func(r): return r.name if r is Dictionary else str(r)))
+	t += _kw_lines(e.keywords()) + _terrain_line(col)
+	inspector.show_card(e.card, t)
+
+
+func _inspect_hand(c: Dictionary) -> void:
+	var what := {"monstruo": "Se juega como huevo en una columna vacía de tu lado.", "hechizo": "Efecto inmediato.", "trampa": "Se pone boca abajo en una runa (1 por turno) y se activa sola.", "reliquia": "Se equipa a uno de tus monstruos nacidos."}
+	var cost: int = g.cost(me, c) if g != null else int(c.cost)
+	var t := "[b]%s[/b] · Coste [color=#5ee7ff]%d[/color] de maná\n[color=#cccccc]%s[/color]" % [Data.type_names[c.type].to_upper(), cost, what.get(c.type, "")]
+	if c.type == "monstruo":
+		var f: Array = c.forms
+		t += "\nCría %d/%d · Adulto %d/%d · Alfa %d/%d" % [f[0][0], f[0][1], f[1][0], f[1][1], f[2][0], f[2][1]]
+	t += _kw_lines(c.kw)
+	if g != null and phase == "principal":
+		if c.type == "trampa" and not g.can_runa(me, c):
+			t += "\n[color=#ff9d8a]Ya pusiste una trampa este turno o no quedan runas.[/color]"
+		elif c.type != "trampa" and cost > me.mana:
+			t += "\n[color=#ff9d8a]Te falta maná (tienes %d).[/color]" % me.mana
+	inspector.show_card(c, t)
+
+
+# ------------------------------------------------------------------ mano en abanico
+func _playable(c: Dictionary) -> bool:
+	if not ["eclosion", "principal"].has(phase):
+		return false
+	if c.type == "trampa":
+		return g.can_runa(me, c)
+	return g.cost(me, c) <= me.mana
 
 
 func _draw_hand() -> void:
 	var n := me.hand.size()
-	var w := CardView.W * HAND_SCALE
-	var start_x := 820.0 - (n * (w + 8)) / 2.0
+	var spacing := minf(122.0, 700.0 / maxf(n, 1))
+	var mid := (n - 1) / 2.0
 	for i in n:
 		var c: Dictionary = me.hand[i]
 		var cv := CardView.new().setup(c)
-		cv.pivot_offset = Vector2.ZERO
+		cv.pivot_offset = Vector2(CardView.W / 2.0, CardView.H)
+		var off := i - mid
+		var foot := Vector2(800 + off * spacing, HAND_Y + off * off * 5.0)
+		if c == selected:
+			foot.y -= 40.0
+		cv.position = foot - cv.pivot_offset
 		cv.scale = Vector2(HAND_SCALE, HAND_SCALE)
-		cv.position = Vector2(start_x + i * (w + 8), 690 if c != selected else 660)
-		var playable: bool = phase == "principal" and (c.type == "trampa" and g.can_runa(me, c) or c.type != "trampa" and g.cost(me, c) <= me.mana)
-		if not playable:
-			cv.modulate = Color(0.55, 0.55, 0.6)
+		cv.rotation_degrees = off * 3.5
+		cv.set_meta("foot", foot)
+		cv.set_meta("rot", cv.rotation_degrees)
+		if _playable(c):
+			var glow := Panel.new()
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0, 0, 0, 0)
+			sb.border_color = Color(UiKit.GOLD, 0.95) if c != selected else Color("9dffb0")
+			sb.set_border_width_all(7)
+			sb.set_corner_radius_all(18)
+			sb.shadow_color = Color(UiKit.GOLD, 0.55)
+			sb.shadow_size = 22
+			glow.add_theme_stylebox_override("panel", sb)
+			glow.size = Vector2(CardView.W, CardView.H)
+			glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cv.add_child(glow)
+			cv.move_child(glow, 0)
+		else:
+			cv.modulate = Color(0.6, 0.6, 0.66)
 		cv.pressed.connect(func(_v): _begin_drag(c, cv))
+		cv.mouse_entered.connect(_hand_hover.bind(cv, c, true))
+		cv.mouse_exited.connect(_hand_hover.bind(cv, c, false))
 		hand_box.add_child(cv)
+
+
+## Al pasar el mouse, la carta sube, se endereza y se agranda; el inspector muestra su detalle.
+func _hand_hover(cv: Control, c: Dictionary, on: bool) -> void:
+	if not is_instance_valid(cv) or (drag_card != null and drag_moved):
+		return
+	var foot: Vector2 = cv.get_meta("foot")
+	var tw := cv.create_tween().set_parallel()
+	if on:
+		cv.z_index = 10
+		tw.tween_property(cv, "position", Vector2(foot.x, 905.0) - cv.pivot_offset, 0.12)
+		tw.tween_property(cv, "scale", Vector2(HAND_HOVER_SCALE, HAND_HOVER_SCALE), 0.12)
+		tw.tween_property(cv, "rotation_degrees", 0.0, 0.12)
+		_inspect_hand(c)
+	else:
+		cv.z_index = 0
+		tw.tween_property(cv, "position", foot - cv.pivot_offset, 0.12)
+		tw.tween_property(cv, "scale", Vector2(HAND_SCALE, HAND_SCALE), 0.12)
+		tw.tween_property(cv, "rotation_degrees", cv.get_meta("rot"), 0.12)
+		inspector.visible = false
 
 
 # ------------------------------------------------------------------ arrastrar y soltar
@@ -548,10 +803,14 @@ func _input(ev: InputEvent) -> void:
 		var p: Vector2 = make_input_local(ev).position
 		if not drag_moved and p.distance_to(drag_from) > 14.0:
 			drag_moved = true
-			drag_view.z_index = 20
-			drag_view.scale = Vector2(HAND_SCALE, HAND_SCALE) * 1.15
+			if is_instance_valid(drag_view):
+				drag_view.z_index = 20
+				drag_view.rotation_degrees = 0.0
+				drag_view.scale = Vector2(HAND_SCALE, HAND_SCALE) * 1.1
+			inspector.visible = false
 		if drag_moved and is_instance_valid(drag_view):
-			drag_view.position = p + drag_offset
+			# la carta queda centrada bajo el cursor
+			drag_view.position = p - drag_view.pivot_offset + Vector2(0, CardView.H * HAND_SCALE * 0.55)
 			board3d.set_hover(_zone_at(p))
 	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
 		var c = drag_card

@@ -16,6 +16,7 @@ static var bonds: Dictionary = {}
 static var rarity_names: Dictionary = {}
 static var type_names: Dictionary = {}
 static var keyword_names: Dictionary = {}
+static var keyword_text: Dictionary = {}     ## descripción de cada palabra clave (para el inspector del duelo)
 static var palette: Dictionary = {}
 static var _loaded := false
 static var _tex_cache: Dictionary = {}
@@ -46,6 +47,7 @@ static func ensure_loaded() -> void:
 	rarity_names = d.rarity_names
 	type_names = d.type_names
 	keyword_names = d.keyword_names
+	keyword_text = d.get("keyword_text", {})
 	palette = d.palette
 	_loaded = true
 

@@ -24,9 +24,9 @@ Corre `tests/run_tests.gd` después de cada cambio en `scripts/engine/` o en `da
 
 | Carpeta | Contenido |
 |---|---|
-| `data/cards.json` | **Fuente de verdad** de las 131 cartas, facciones, vínculos, palabras clave y paleta. |
+| `data/cards.json` | **Fuente de verdad** de las 131 cartas, facciones, vínculos, palabras clave (`keyword_names` y su descripción en `keyword_text`) y paleta. |
 | `scripts/engine/` | Reglas puras, sin interfaz: `game.gd` (motor y bot), `spells.gd` (hechizos), `rules.gd` (barajas, gacha), `ent.gd`, `player_state.gd`, `game_config.gd` (números de balance), `data.gd` (carga de datos), `store.gd` (guardado local). |
-| `scripts/ui/` | Interfaz construida por código: `main.gd` (raíz y navegación), `home_screen.gd`, `collection_screen.gd`, `eggs_screen.gd` (gacha), `duel_screen.gd` (duelo, UI 2D), `board_3d.gd` (tablero 3D del duelo: mesa, zonas, huevos 3D y cartas acostadas; se dibuja en un SubViewport detrás de la UI), `card_view.gd` (render de carta), `animated_bg.gd` (fondo animado), `egg_view.gd`, `ui_kit.gd` (estilos). |
+| `scripts/ui/` | Interfaz construida por código: `main.gd` (raíz y navegación), `home_screen.gd`, `collection_screen.gd`, `eggs_screen.gd` (gacha), `duel_screen.gd` (duelo, UI 2D y flujo del turno), `duel_hud.gd` (panel de jugador con vida y maná, fases del turno e inspector de cartas), `board_3d.gd` (tablero 3D del duelo: mesa, zonas, huevos 3D y cartas acostadas; se dibuja en un SubViewport detrás de la UI), `card_view.gd` (render de carta), `animated_bg.gd` (fondo animado), `egg_view.gd`, `ui_kit.gd` (estilos). |
 | `shaders/` | `foil.gdshader` (brillo holográfico), `animated_bg.gdshader` (paneo, niebla y huevos que laten), `board_image.gdshader` (dibuja la ilustración del tablero sin deformarla y recibe sombras), `board_zone.gdshader` (zonas rúnicas), `egg3d.gdshader` (huevo 3D con grietas). |
 | `assets/cards/` | Ilustración de cada carta, 600×475, nombre = id de la carta. |
 | `assets/art_src/` | Ilustraciones originales en alta (896×1200) cuando existen. |

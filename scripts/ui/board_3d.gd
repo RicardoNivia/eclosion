@@ -374,6 +374,8 @@ func sync(g: Game, marks: Dictionary) -> void:
 					pieces[k] = _make_egg(e, side, col) if e.egg else _make_card(e, side, col, hatched)
 			if e != null:
 				_update_piece(pieces[k], e, g)
+			# el nombre del terreno solo se ve en casillas vacías (si hay pieza, lo dice el inspector)
+			zone_labels[k].visible = e == null
 			zones[k].set_shader_parameter("active", 1.0 if marks.get(k, 0) > 0 else 0.0)
 		_update_deck(side, q.deck.size())
 		_update_runas(side, q.runas.size())
