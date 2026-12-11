@@ -1,0 +1,51 @@
+# ECLOSIÓN — guía para Claude Code
+
+Juego de cartas coleccionables (TCG) de monstruos que nacen de huevos, con gacha. Motor: **Godot 4.8**, lenguaje **GDScript**, renderizador **Compatibility** (funciona en web, Android, iOS y PC).
+
+El dueño del proyecto habla español: responde, comenta el código y escribe los textos del juego en **español**.
+
+## Cómo probar
+
+```bash
+# Pruebas del motor de reglas (datos, barajas, reglas y 144 partidas simuladas). Deben pasar siempre.
+godot --headless --path . -s tests/run_tests.gd
+
+# Capturas de pantalla (necesita pantalla; en Linux sin pantalla usar xvfb-run)
+xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --rendering-driver opengl3 -s tests/screenshots.gd
+# → docs/screenshots/*.png
+
+# Abrir el juego
+godot --path .          # o abrir project.godot en el editor y pulsar F5
+```
+
+Corre `tests/run_tests.gd` después de cada cambio en `scripts/engine/` o en `data/cards.json`.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `data/cards.json` | **Fuente de verdad** de las 131 cartas, facciones, vínculos, palabras clave y paleta. |
+| `scripts/engine/` | Reglas puras, sin interfaz: `game.gd` (motor y bot), `spells.gd` (hechizos), `rules.gd` (barajas, gacha), `ent.gd`, `player_state.gd`, `game_config.gd` (números de balance), `data.gd` (carga de datos), `store.gd` (guardado local). |
+| `scripts/ui/` | Interfaz construida por código: `main.gd` (raíz y navegación), `home_screen.gd`, `collection_screen.gd`, `eggs_screen.gd` (gacha), `duel_screen.gd` (duelo), `card_view.gd` (render de carta), `animated_bg.gd` (fondo animado), `egg_view.gd`, `ui_kit.gd` (estilos). |
+| `shaders/` | `foil.gdshader` (brillo holográfico), `animated_bg.gdshader` (paneo, niebla y huevos que laten). |
+| `assets/cards/` | Ilustración de cada carta, 600×475, nombre = id de la carta. |
+| `assets/art_src/` | Ilustraciones originales en alta (896×1200) cuando existen. |
+| `assets/ui/` | Fondo, marco de carta, reverso e icono. |
+| `tests/` | `run_tests.gd` (pruebas) y `screenshots.gd` (capturas). |
+| `docs/` | `REGLAS.md`, `CARTAS.md` (generado), `DISENO.md`, `ROADMAP.md`, capturas. |
+| `tools/` | `gen_cartas_md.py` regenera `docs/CARTAS.md` desde el JSON. |
+
+## Reglas de trabajo
+
+- **El motor no toca la interfaz.** `Game` emite eventos en `g.ev` (`log`, `dmge`, `dmgp`, `hatch`, `egg`, `kill`, `trap`, `spell`, `atk`, `freeze`…) y la UI los consume con `_flush()`. Mantén esa separación: el futuro servidor (Nakama) usará el mismo motor.
+- **Las cartas se editan en `data/cards.json`.** Para una carta nueva: agrega el objeto, su ilustración en `assets/cards/<id>.jpg`, y si es hechizo su efecto en `spells.gd` (`TARGETS`, `run` y `bot_options`). Las trampas viven en `game.gd` (`trap_atk`, `trap_egg`, `trap_hatch`, `trap_spell`, `trap_relic`, `kill`). Los efectos al nacer usan `hfx`, los de Alfa usan `alfa`, las reliquias usan `rl`.
+- **Balance:** los números globales están en `game_config.gd`. Tras un cambio de balance, corre las pruebas y revisa la línea "Simulaciones" (victorias por facción).
+- **UI construida por código**, no en escenas `.tscn`: así Claude puede leer y cambiar todo. La única escena es `scenes/main.tscn`.
+- Textos visibles al jugador en español neutro, sin jerga técnica.
+- Al formatear cadenas con `%`, escribe `%%` para un signo de porcentaje literal.
+- `set_anchors_preset(FULL_RECT)` no cambia el tamaño: usa `set_anchors_and_offsets_preset`.
+- La línea visual (oro rúnico, vidrio oscuro) está en `docs/DISENO.md`.
+
+## Pendiente (ver docs/ROADMAP.md)
+
+Editor de barajas, pase de batalla, modos (campaña, arena, desafío semanal), animaciones de ataque y eclosión, sonido, servidor Nakama, compras dentro de la app y exportación a móvil.

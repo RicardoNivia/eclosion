@@ -1,0 +1,53 @@
+# ECLOSIÓN — Reglas del juego
+
+## Objetivo
+Cada jugador empieza con **20 de vida**. Gana quien deje al rival en 0.
+
+## Barajas
+- **30 cartas**, de **hasta 2 facciones**, con **máximo 3 copias** de cada carta.
+- Solo se usan cartas de la colección del jugador.
+- Mano inicial: 4 cartas quien empieza, 5 quien va segundo. Mano máxima: 6.
+
+## Tablero
+- 3 columnas por jugador. Cada columna tiene un **terreno** de una facción: los monstruos de esa facción ganan +1 de ataque ahí.
+- Hasta 5 **runas** (trampas boca abajo) por jugador.
+
+## Turno
+1. **Eclosión:** cada huevo suma 1 turno de incubación y +1 de vida. Con 1 o 2 turnos puedes hacerlo nacer como **Cría** (1) o **Adulto** (2). Con 3 turnos nace solo como **Alfa**.
+2. **Robo:** robas 1 carta (no en el primer turno de la partida). El maná sube 1 por turno, hasta 5.
+3. **Principal:** juega cartas pagando maná.
+   - **Monstruo** (1 maná): se pone como huevo en una columna vacía. El huevo tiene 3 de vida (4 con Coraza) y queda **protegido** hasta tu siguiente turno: los ataques a esa columna pasan directo al jugador.
+   - **Hechizo:** efecto inmediato.
+   - **Trampa:** se coloca boca abajo en una runa (1 por turno). Se activa sola.
+   - **Reliquia:** se equipa a un monstruo nacido.
+4. **Batalla:** cada monstruo ataca lo que tenga **justo enfrente** en su columna (monstruo o huevo). Si la columna rival está vacía (o el huevo está protegido), golpea al jugador. Los dos se hacen daño a la vez.
+5. **Fin.**
+
+Si el mazo se acaba, cada robo hace daño creciente (1, 2, 3…).
+
+## Vínculos
+Con **2 o más monstruos nacidos de la misma facción** se activa su Vínculo (ver `CARTAS.md`).
+
+## Palabras clave
+| Clave | Efecto |
+|---|---|
+| Prisa | El huevo empieza con 1 turno de incubación. |
+| Vuelo | Ataca directo al rival, salvo que enfrente haya un monstruo con Tentáculos. |
+| Coraza | El huevo tiene 4 de vida. |
+| Veneno | Destruye al monstruo con el que combate; contra un Alfa hace al menos 3 de daño. |
+| Tentáculos | Bloquea a los voladores. |
+| Furia | +1 de ataque cada vez que recibe daño y sobrevive. |
+| Regenera | Recupera toda su vida al inicio de tu turno. |
+| Esquiva | Ignora el primer daño que recibe (una vez por vida). |
+| Devorar | Al destruir un monstruo atacando, gana +1/+1. |
+| Congelar | El monstruo dañado (o que lo daña) no ataca en su próximo turno. |
+| Crecer | +1 de ataque al inicio de tu turno (máximo +2). |
+| Revivir | La primera vez que muere vuelve como huevo con 1 turno. |
+| Saqueo | Al dañar al rival directamente, robas 1 carta. |
+
+## Huevos (gacha)
+Cada huevo trae 5 cartas: Legendaria 1,5 %, Épica 6,5 %, Rara 22 %, Común 70 %. Siempre al menos una Rara. Legendaria asegurada a los 40 huevos sin una.
+Acabados: Brillante 9 %, Full Art 2,5 %, Alfa Animada 6 % de las Épicas y Legendarias.
+
+## Recompensas
+Ganar: 150 gemas. Perder: 40 gemas. Huevo: 100 gemas.

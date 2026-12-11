@@ -1,0 +1,2849 @@
+{
+ "cards": [
+  {
+   "id": "salamandra",
+   "name": "Salamandra Ígnea",
+   "clan": "volcan",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "kw": [],
+   "alfa": "burst2",
+   "rar": "R",
+   "text": "Alfa: al nacer inflige 2 de daño a lo que tenga enfrente (o al rival).",
+   "n": 4
+  },
+  {
+   "id": "lobo",
+   "name": "Lobo Ceniza",
+   "clan": "volcan",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "kw": [
+    "prisa"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Prisa.",
+   "n": 4
+  },
+  {
+   "id": "escarabrasa",
+   "name": "Escarabrasa",
+   "clan": "volcan",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "kw": [
+    "prisa"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Prisa. Al nacer inflige 1 de daño al rival.",
+   "n": 3
+  },
+  {
+   "id": "toro",
+   "name": "Toro de Magma",
+   "clan": "volcan",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "E",
+   "text": "",
+   "n": 3
+  },
+  {
+   "id": "calor",
+   "name": "Calor del Nido",
+   "clan": "volcan",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Un huevo tuyo avanza 1 turno de incubación.",
+   "n": 4,
+   "kw": []
+  },
+  {
+   "id": "llamarada",
+   "name": "Llamarada",
+   "clan": "volcan",
+   "type": "hechizo",
+   "cost": 2,
+   "rar": "C",
+   "text": "Inflige 3 de daño a un monstruo o huevo.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "erupcion",
+   "name": "Erupción",
+   "clan": "volcan",
+   "type": "hechizo",
+   "cost": 4,
+   "rar": "E",
+   "text": "Inflige 2 de daño a todos los monstruos y huevos enemigos.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "brasa",
+   "name": "Brasa Oculta",
+   "clan": "volcan",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 3 de daño.",
+   "n": 4,
+   "kw": []
+  },
+  {
+   "id": "colmillo",
+   "name": "Colmillo Ancestral",
+   "clan": "volcan",
+   "type": "reliquia",
+   "cost": 2,
+   "rar": "R",
+   "text": "+2 de ataque al monstruo equipado.",
+   "n": 3,
+   "kw": [],
+   "rl": {
+    "atk": 2
+   }
+  },
+  {
+   "id": "rana",
+   "name": "Rana Ácida",
+   "clan": "pantano",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "kw": [
+    "veneno"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Veneno.",
+   "n": 4
+  },
+  {
+   "id": "cocodrilo",
+   "name": "Cocodrilo de Lodo",
+   "clan": "pantano",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "C",
+   "text": "",
+   "n": 4
+  },
+  {
+   "id": "serpiente",
+   "name": "Serpiente de Ciénaga",
+   "clan": "pantano",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "kw": [
+    "veneno"
+   ],
+   "alfa": null,
+   "rar": "R",
+   "text": "Veneno.",
+   "n": 3
+  },
+  {
+   "id": "saporey",
+   "name": "Sapo Rey",
+   "clan": "pantano",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     7
+    ]
+   ],
+   "kw": [],
+   "alfa": "runa",
+   "rar": "E",
+   "text": "Alfa: al nacer roba 1 carta.",
+   "n": 2
+  },
+  {
+   "id": "niebla",
+   "name": "Niebla",
+   "clan": "pantano",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Roba 1 carta.",
+   "n": 4,
+   "kw": []
+  },
+  {
+   "id": "cienaga",
+   "name": "Ciénaga",
+   "clan": "pantano",
+   "type": "hechizo",
+   "cost": 2,
+   "rar": "C",
+   "text": "Un monstruo enemigo pierde 2 de ataque.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "fauces",
+   "name": "Fauces del Pantano",
+   "clan": "pantano",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 3 de daño.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "pisoton",
+   "name": "Pisotón",
+   "clan": "pantano",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando el rival pone un huevo, destrúyelo.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "raices",
+   "name": "Raíces",
+   "clan": "pantano",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando un monstruo enemigo sin Vuelo ataca directo, cancela el ataque.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "concha",
+   "name": "Concha de Lodo",
+   "clan": "pantano",
+   "type": "reliquia",
+   "cost": 1,
+   "rar": "C",
+   "text": "+2 de vida al monstruo equipado.",
+   "n": 2,
+   "kw": [],
+   "rl": {
+    "hp": 2
+   }
+  },
+  {
+   "id": "halcon",
+   "name": "Halcón Tormenta",
+   "clan": "cielo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "kw": [
+    "vuelo"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Vuelo.",
+   "n": 3
+  },
+  {
+   "id": "plumantide",
+   "name": "Plumántide de Plata",
+   "clan": "cielo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "kw": [],
+   "alfa": "draw2",
+   "rar": "R",
+   "text": "Alfa: al nacer roba 2 cartas.",
+   "n": 3
+  },
+  {
+   "id": "buho",
+   "name": "Búho Arcano",
+   "clan": "cielo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "C",
+   "text": "Cada vez que lances un hechizo, gana +1 de ataque.",
+   "n": 3
+  },
+  {
+   "id": "cetonimbo",
+   "name": "Cetonimbo",
+   "clan": "cielo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "kw": [
+    "vuelo"
+   ],
+   "alfa": null,
+   "rar": "L",
+   "text": "Vuelo.",
+   "n": 2
+  },
+  {
+   "id": "aerotestudo",
+   "name": "Aerotestudo",
+   "clan": "cielo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     6
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "C",
+   "text": "",
+   "n": 3
+  },
+  {
+   "id": "oraculo",
+   "name": "Ojo del Oráculo",
+   "clan": "cielo",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Roba 1 carta y mira una runa del rival.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "rafaga",
+   "name": "Ráfaga",
+   "clan": "cielo",
+   "type": "hechizo",
+   "cost": 2,
+   "rar": "C",
+   "text": "Devuelve a la mano un huevo enemigo con 1 turno de incubación como máximo.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "rayo",
+   "name": "Rayo",
+   "clan": "cielo",
+   "type": "hechizo",
+   "cost": 3,
+   "rar": "R",
+   "text": "Inflige 4 de daño a un monstruo, huevo o al rival.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "espejo",
+   "name": "Espejo Roto",
+   "clan": "cielo",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "R",
+   "text": "Cuando el rival lanza un hechizo de 2 o más de maná, cancélalo.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "vendaval",
+   "name": "Vendaval",
+   "clan": "cielo",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 3 de daño.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "pluma",
+   "name": "Pluma de Tormenta",
+   "clan": "cielo",
+   "type": "reliquia",
+   "cost": 1,
+   "rar": "C",
+   "text": "+1 de ataque y roba 1 carta.",
+   "n": 2,
+   "kw": [],
+   "rl": {
+    "atk": 1,
+    "draw": 1
+   }
+  },
+  {
+   "id": "batirreina",
+   "name": "Batirreina del Vacío",
+   "clan": "abismo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "kw": [
+    "coraza"
+   ],
+   "alfa": "immune",
+   "rar": "L",
+   "text": "Coraza. Alfa: no puede ser afectada por trampas.",
+   "n": 2
+  },
+  {
+   "id": "nautilarca",
+   "name": "Nautilarca Hundida",
+   "clan": "abismo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "kw": [
+    "coraza",
+    "tentaculos"
+   ],
+   "alfa": null,
+   "rar": "E",
+   "text": "Coraza, Tentáculos.",
+   "n": 3
+  },
+  {
+   "id": "sombra",
+   "name": "Sombra Abisal",
+   "clan": "abismo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "kw": [],
+   "alfa": "killegg",
+   "rar": "R",
+   "text": "Alfa: al nacer destruye un huevo enemigo.",
+   "n": 4
+  },
+  {
+   "id": "anguila",
+   "name": "Anguila Abismal",
+   "clan": "abismo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "C",
+   "text": "",
+   "n": 5
+  },
+  {
+   "id": "medusa",
+   "name": "Medusa Pálida",
+   "clan": "abismo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "kw": [
+    "coraza",
+    "tentaculos"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Coraza, Tentáculos.",
+   "n": 5
+  },
+  {
+   "id": "abrazo",
+   "name": "Abrazo del Abismo",
+   "clan": "abismo",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Un huevo tuyo gana +3 de vida.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "marea",
+   "name": "Marea Negra",
+   "clan": "abismo",
+   "type": "hechizo",
+   "cost": 4,
+   "rar": "E",
+   "text": "Destruye un monstruo.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "grieta",
+   "name": "Grieta",
+   "clan": "abismo",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando el rival eclosiona un monstruo, recibe 3 de daño.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "vacio",
+   "name": "Ojo del Vacío",
+   "clan": "abismo",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 3 de daño.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "caparazon",
+   "name": "Caparazón Antiguo",
+   "clan": "abismo",
+   "type": "reliquia",
+   "cost": 2,
+   "rar": "C",
+   "text": "+1 de ataque y +3 de vida.",
+   "n": 2,
+   "kw": [],
+   "rl": {
+    "atk": 1,
+    "hp": 3
+   }
+  },
+  {
+   "id": "fenix",
+   "name": "Fénix Carbonizado",
+   "clan": "volcan",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "kw": [
+    "vuelo"
+   ],
+   "alfa": "reborn",
+   "rar": "L",
+   "text": "Vuelo. Alfa: la primera vez que muere vuelve como huevo con 2 turnos.",
+   "n": 2
+  },
+  {
+   "id": "golem",
+   "name": "Gólem de Obsidiana",
+   "clan": "volcan",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     0,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "kw": [
+    "coraza",
+    "furia"
+   ],
+   "alfa": null,
+   "rar": "E",
+   "text": "Coraza, Furia.",
+   "n": 2
+  },
+  {
+   "id": "ciempies",
+   "name": "Ciempiés de Lava",
+   "clan": "volcan",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "kw": [
+    "furia"
+   ],
+   "alfa": null,
+   "rar": "R",
+   "text": "Furia.",
+   "n": 2
+  },
+  {
+   "id": "zorro",
+   "name": "Zorro Chispa",
+   "clan": "volcan",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "kw": [
+    "prisa"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Prisa. Al nacer: 1 de daño al huevo enemigo más avanzado.",
+   "n": 3,
+   "hfx": "eggdmg1"
+  },
+  {
+   "id": "ceniza",
+   "name": "Lluvia de Ceniza",
+   "clan": "volcan",
+   "type": "hechizo",
+   "cost": 3,
+   "rar": "R",
+   "text": "1 de daño a todos los monstruos y huevos enemigos y al rival. Roba 1.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "forja",
+   "name": "Forja Volcánica",
+   "clan": "volcan",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Un monstruo tuyo gana +2 de ataque este turno.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "geiser",
+   "name": "Géiser",
+   "clan": "volcan",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando el rival pone un huevo, ese huevo recibe 2 de daño.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "corona",
+   "name": "Corona de Brasas",
+   "clan": "volcan",
+   "type": "reliquia",
+   "cost": 2,
+   "rar": "E",
+   "text": "+1/+1. Cada vez que ataca, 1 de daño al rival.",
+   "n": 2,
+   "kw": [],
+   "rl": {
+    "atk": 1,
+    "hp": 1,
+    "burn": 1
+   }
+  },
+  {
+   "id": "hidra",
+   "name": "Hidra del Fango",
+   "clan": "pantano",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "kw": [
+    "regenera"
+   ],
+   "alfa": "cleave",
+   "rar": "L",
+   "text": "Regenera. Alfa: al atacar golpea también las columnas vecinas.",
+   "n": 2
+  },
+  {
+   "id": "mantis",
+   "name": "Mantis Pantanosa",
+   "clan": "pantano",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "kw": [
+    "veneno",
+    "prisa"
+   ],
+   "alfa": null,
+   "rar": "R",
+   "text": "Veneno, Prisa.",
+   "n": 2
+  },
+  {
+   "id": "tortuga",
+   "name": "Tortuga Musgo",
+   "clan": "pantano",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     8
+    ]
+   ],
+   "kw": [
+    "regenera"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Regenera.",
+   "n": 3
+  },
+  {
+   "id": "luciernaga",
+   "name": "Luciérnaga Fétida",
+   "clan": "pantano",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "C",
+   "text": "Al nacer: roba 1 carta.",
+   "n": 3,
+   "hfx": "draw1"
+  },
+  {
+   "id": "esporas",
+   "name": "Esporas",
+   "clan": "pantano",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Un monstruo enemigo pierde 1 de vida al inicio de cada turno de su dueño.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "cieno",
+   "name": "Cieno Profundo",
+   "clan": "pantano",
+   "type": "hechizo",
+   "cost": 3,
+   "rar": "E",
+   "text": "Devuelve un monstruo enemigo a la mano de su dueño.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "arenas",
+   "name": "Arenas Movedizas",
+   "clan": "pantano",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "R",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, no podrá atacar en su próximo turno.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "amuletoraiz",
+   "name": "Amuleto de Raíz",
+   "clan": "pantano",
+   "type": "reliquia",
+   "cost": 1,
+   "rar": "C",
+   "text": "El monstruo equipado gana Regenera.",
+   "n": 2,
+   "kw": [],
+   "rl": {
+    "kw": "regenera"
+   }
+  },
+  {
+   "id": "grifo",
+   "name": "Grifo Solar",
+   "clan": "cielo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     6,
+     5
+    ]
+   ],
+   "kw": [
+    "vuelo"
+   ],
+   "alfa": "flyAura",
+   "rar": "L",
+   "text": "Vuelo. Alfa: tus otros monstruos con Vuelo tienen +1 de ataque.",
+   "n": 2
+  },
+  {
+   "id": "kirin",
+   "name": "Kirin Nimbo",
+   "clan": "cielo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "kw": [
+    "esquiva"
+   ],
+   "alfa": null,
+   "rar": "E",
+   "text": "Esquiva. Al nacer: roba 1 carta.",
+   "n": 2,
+   "hfx": "draw1"
+  },
+  {
+   "id": "polilla",
+   "name": "Polilla Lunar",
+   "clan": "cielo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "kw": [
+    "vuelo",
+    "esquiva"
+   ],
+   "alfa": null,
+   "rar": "R",
+   "text": "Vuelo, Esquiva.",
+   "n": 2
+  },
+  {
+   "id": "colibri",
+   "name": "Colibrí Relámpago",
+   "clan": "cielo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "kw": [
+    "vuelo",
+    "prisa"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Vuelo, Prisa.",
+   "n": 3
+  },
+  {
+   "id": "corriente",
+   "name": "Corriente Ascendente",
+   "clan": "cielo",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Un monstruo tuyo gana Vuelo este turno. Roba 1.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "tormenta",
+   "name": "Tormenta Eléctrica",
+   "clan": "cielo",
+   "type": "hechizo",
+   "cost": 4,
+   "rar": "E",
+   "text": "2 de daño a dos objetivos enemigos al azar (monstruos o huevos).",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "nube",
+   "name": "Nube Cegadora",
+   "clan": "cielo",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, pierde 2 de ataque este turno.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "alas",
+   "name": "Alas de Zafiro",
+   "clan": "cielo",
+   "type": "reliquia",
+   "cost": 2,
+   "rar": "R",
+   "text": "+1 de ataque y Vuelo.",
+   "n": 2,
+   "kw": [],
+   "rl": {
+    "atk": 1,
+    "kw": "vuelo"
+   }
+  },
+  {
+   "id": "leviatan",
+   "name": "Leviatán Primordial",
+   "clan": "abismo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     7,
+     7
+    ]
+   ],
+   "kw": [
+    "coraza",
+    "devorar"
+   ],
+   "alfa": null,
+   "rar": "L",
+   "text": "Coraza, Devorar.",
+   "n": 2
+  },
+  {
+   "id": "tiburon",
+   "name": "Tiburón Fantasma",
+   "clan": "abismo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     6,
+     4
+    ]
+   ],
+   "kw": [
+    "prisa",
+    "devorar"
+   ],
+   "alfa": null,
+   "rar": "E",
+   "text": "Prisa, Devorar.",
+   "n": 2
+  },
+  {
+   "id": "rape",
+   "name": "Rape Linterna",
+   "clan": "abismo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "kw": [
+    "devorar"
+   ],
+   "alfa": "runa",
+   "rar": "R",
+   "text": "Devorar. Alfa: al nacer roba 1 carta.",
+   "n": 2
+  },
+  {
+   "id": "pulpo",
+   "name": "Pulpo Tinta",
+   "clan": "abismo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "kw": [
+    "tentaculos"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Tentáculos. Al nacer: el monstruo enemigo más fuerte −1 de ataque.",
+   "n": 3,
+   "hfx": "debuff1"
+  },
+  {
+   "id": "remolino",
+   "name": "Remolino",
+   "clan": "abismo",
+   "type": "hechizo",
+   "cost": 2,
+   "rar": "C",
+   "text": "Un monstruo enemigo en forma Cría vuelve a ser huevo.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "sirena",
+   "name": "Canto de Sirena",
+   "clan": "abismo",
+   "type": "hechizo",
+   "cost": 2,
+   "rar": "R",
+   "text": "Roba 2 cartas y pierdes 2 de vida.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "corrienteab",
+   "name": "Corriente Abisal",
+   "clan": "abismo",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "R",
+   "text": "Cuando el rival equipa una reliquia, la destruye.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "perla",
+   "name": "Perla Negra",
+   "clan": "abismo",
+   "type": "reliquia",
+   "cost": 2,
+   "rar": "E",
+   "text": "+2 de vida. Si es Alfa, gana Devorar.",
+   "n": 2,
+   "kw": [],
+   "rl": {
+    "hp": 2,
+    "alfaKw": "devorar"
+   }
+  },
+  {
+   "id": "loboescarcha",
+   "name": "Lobo Escarcha",
+   "clan": "glaciar",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "kw": [
+    "congelar"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Congelar.",
+   "n": 3
+  },
+  {
+   "id": "yeti",
+   "name": "Yeti Glacial",
+   "clan": "glaciar",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     4
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     3,
+     8
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "C",
+   "text": "",
+   "n": 3
+  },
+  {
+   "id": "pinguino",
+   "name": "Pingüino Témpano",
+   "clan": "glaciar",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "C",
+   "text": "Al nacer: congela al monstruo enemigo más fuerte.",
+   "n": 3,
+   "hfx": "freeze1"
+  },
+  {
+   "id": "foca",
+   "name": "Foca Polar",
+   "clan": "glaciar",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "C",
+   "text": "Al nacer: roba 1 carta.",
+   "n": 3,
+   "hfx": "draw1"
+  },
+  {
+   "id": "mamut",
+   "name": "Mamut de Escarcha",
+   "clan": "glaciar",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     7
+    ]
+   ],
+   "kw": [
+    "coraza"
+   ],
+   "alfa": null,
+   "rar": "R",
+   "text": "Coraza.",
+   "n": 2
+  },
+  {
+   "id": "sierpe",
+   "name": "Sierpe de Cristal",
+   "clan": "glaciar",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "kw": [
+    "congelar"
+   ],
+   "alfa": "freezeall",
+   "rar": "E",
+   "text": "Congelar. Alfa: al nacer congela a todos los monstruos enemigos.",
+   "n": 2
+  },
+  {
+   "id": "reinahielo",
+   "name": "Reina del Glaciar",
+   "clan": "glaciar",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "kw": [
+    "congelar",
+    "coraza"
+   ],
+   "alfa": "shatter",
+   "rar": "L",
+   "text": "Congelar, Coraza. Alfa: al nacer destruye a los monstruos enemigos congelados.",
+   "n": 2
+  },
+  {
+   "id": "ventisca",
+   "name": "Ventisca",
+   "clan": "glaciar",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Congela un monstruo enemigo y roba 1 carta.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "lanzahielo",
+   "name": "Lanza de Hielo",
+   "clan": "glaciar",
+   "type": "hechizo",
+   "cost": 2,
+   "rar": "C",
+   "text": "2 de daño a un monstruo o huevo enemigo y lo congela.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "eraglacial",
+   "name": "Era Glacial",
+   "clan": "glaciar",
+   "type": "hechizo",
+   "cost": 4,
+   "rar": "E",
+   "text": "Congela a todos los monstruos enemigos y hace 1 de daño a todos los enemigos.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "escarcha",
+   "name": "Trampa de Escarcha",
+   "clan": "glaciar",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño, queda congelado y su ataque se cancela.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "murohielo",
+   "name": "Muro de Hielo",
+   "clan": "glaciar",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "R",
+   "text": "Cuando un monstruo enemigo ataca, cancela el ataque.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "corazonhielo",
+   "name": "Corazón de Hielo",
+   "clan": "glaciar",
+   "type": "reliquia",
+   "cost": 1,
+   "rar": "C",
+   "text": "+2 de vida y Congelar.",
+   "n": 2,
+   "kw": [],
+   "rl": {
+    "hp": 2,
+    "kw": "congelar"
+   }
+  },
+  {
+   "id": "ciervo",
+   "name": "Ciervo Musgoso",
+   "clan": "bosque",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "kw": [
+    "crecer"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Crecer.",
+   "n": 3
+  },
+  {
+   "id": "jabali",
+   "name": "Jabalí Raíz",
+   "clan": "bosque",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "kw": [
+    "crecer",
+    "prisa"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Crecer, Prisa.",
+   "n": 3
+  },
+  {
+   "id": "arana",
+   "name": "Araña de Corteza",
+   "clan": "bosque",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "C",
+   "text": "Al nacer: tu huevo más avanzado avanza 1 turno.",
+   "n": 3,
+   "hfx": "growegg"
+  },
+  {
+   "id": "hongo",
+   "name": "Hongo Luminoso",
+   "clan": "bosque",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     5
+    ]
+   ],
+   "kw": [
+    "crecer"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Crecer. Al nacer: roba 1 carta.",
+   "n": 3,
+   "hfx": "draw1"
+  },
+  {
+   "id": "oso",
+   "name": "Oso Ancestral",
+   "clan": "bosque",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "kw": [
+    "crecer"
+   ],
+   "alfa": null,
+   "rar": "R",
+   "text": "Crecer.",
+   "n": 2
+  },
+  {
+   "id": "driade",
+   "name": "Dríade del Roble",
+   "clan": "bosque",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "R",
+   "text": "Al nacer: tus otros monstruos +1/+1.",
+   "n": 2,
+   "hfx": "buffall"
+  },
+  {
+   "id": "guardianent",
+   "name": "Guardián Ent",
+   "clan": "bosque",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     5
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "kw": [
+    "crecer",
+    "regenera"
+   ],
+   "alfa": null,
+   "rar": "E",
+   "text": "Crecer, Regenera.",
+   "n": 2
+  },
+  {
+   "id": "arbolmadre",
+   "name": "Árbol Madre",
+   "clan": "bosque",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     0,
+     6
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     5,
+     9
+    ]
+   ],
+   "kw": [
+    "crecer"
+   ],
+   "alfa": "buffall2",
+   "rar": "L",
+   "text": "Crecer. Alfa: al nacer tus otros monstruos +2/+2.",
+   "n": 2
+  },
+  {
+   "id": "semilla",
+   "name": "Semilla Ancestral",
+   "clan": "bosque",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Un huevo tuyo avanza 1 turno y gana +2 de vida.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "furiasalvaje",
+   "name": "Furia Salvaje",
+   "clan": "bosque",
+   "type": "hechizo",
+   "cost": 2,
+   "rar": "C",
+   "text": "Un monstruo tuyo gana +2/+2.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "estampida",
+   "name": "Estampida",
+   "clan": "bosque",
+   "type": "hechizo",
+   "cost": 3,
+   "rar": "E",
+   "text": "Tus monstruos ganan +1/+1.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "zarzas",
+   "name": "Zarzas",
+   "clan": "bosque",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 3 de daño.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "coronahojas",
+   "name": "Corona de Hojas",
+   "clan": "bosque",
+   "type": "reliquia",
+   "cost": 1,
+   "rar": "C",
+   "text": "+1/+1 y Crecer.",
+   "n": 2,
+   "kw": [],
+   "rl": {
+    "atk": 1,
+    "hp": 1,
+    "kw": "crecer"
+   }
+  },
+  {
+   "id": "esqueleto",
+   "name": "Esqueleto Sepulcral",
+   "clan": "cripta",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "kw": [
+    "revivir"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Revivir.",
+   "n": 3
+  },
+  {
+   "id": "murcielago",
+   "name": "Murciélago Óseo",
+   "clan": "cripta",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "kw": [
+    "vuelo"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Vuelo. Al morir: 1 de daño al rival.",
+   "n": 3,
+   "death": "face1"
+  },
+  {
+   "id": "gul",
+   "name": "Gul Necrófago",
+   "clan": "cripta",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "C",
+   "text": "Gana +1 de ataque cada vez que muere un monstruo.",
+   "n": 3
+  },
+  {
+   "id": "espectro",
+   "name": "Espectro Llorón",
+   "clan": "cripta",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "R",
+   "text": "Al nacer: el monstruo enemigo más fuerte −2 de ataque.",
+   "n": 2,
+   "hfx": "debuff2"
+  },
+  {
+   "id": "caballerohueso",
+   "name": "Caballero Hueso",
+   "clan": "cripta",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "kw": [
+    "revivir"
+   ],
+   "alfa": null,
+   "rar": "R",
+   "text": "Revivir.",
+   "n": 2
+  },
+  {
+   "id": "liche",
+   "name": "Liche Eterno",
+   "clan": "cripta",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "kw": [],
+   "alfa": "raise",
+   "rar": "E",
+   "text": "Alfa: al nacer devuelve a tu mano 2 monstruos de tu cementerio.",
+   "n": 2
+  },
+  {
+   "id": "dragonhueso",
+   "name": "Dragón Osario",
+   "clan": "cripta",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "kw": [
+    "vuelo",
+    "revivir"
+   ],
+   "alfa": null,
+   "rar": "L",
+   "text": "Vuelo, Revivir.",
+   "n": 2
+  },
+  {
+   "id": "exhumar",
+   "name": "Exhumar",
+   "clan": "cripta",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Devuelve a tu mano el mejor monstruo de tu cementerio.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "plaga",
+   "name": "Plaga",
+   "clan": "cripta",
+   "type": "hechizo",
+   "cost": 2,
+   "rar": "R",
+   "text": "2 de daño a TODOS los monstruos y huevos (también los tuyos).",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "pacto",
+   "name": "Pacto de Sangre",
+   "clan": "cripta",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Pierdes 3 de vida y robas 2 cartas.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "tumba",
+   "name": "Tumba Abierta",
+   "clan": "cripta",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando un monstruo tuyo es destruido, vuelve a tu mano.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "maldicion",
+   "name": "Maldición",
+   "clan": "cripta",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "R",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, pierde 2 de ataque para siempre.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "craneo",
+   "name": "Cráneo Maldito",
+   "clan": "cripta",
+   "type": "reliquia",
+   "cost": 1,
+   "rar": "C",
+   "text": "+1 de ataque y Revivir.",
+   "n": 2,
+   "kw": [],
+   "rl": {
+    "atk": 1,
+    "kw": "revivir"
+   }
+  },
+  {
+   "id": "escarabajosol",
+   "name": "Escarabajo Solar",
+   "clan": "dunas",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "kw": [
+    "saqueo"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Saqueo.",
+   "n": 3
+  },
+  {
+   "id": "escorpion",
+   "name": "Escorpión de Arena",
+   "clan": "dunas",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "kw": [
+    "veneno"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Veneno.",
+   "n": 3
+  },
+  {
+   "id": "chacal",
+   "name": "Chacal del Desierto",
+   "clan": "dunas",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "kw": [
+    "prisa",
+    "saqueo"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Prisa, Saqueo.",
+   "n": 3
+  },
+  {
+   "id": "gusano",
+   "name": "Gusano de Dunas",
+   "clan": "dunas",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "R",
+   "text": "Al nacer: el rival descarta una carta al azar.",
+   "n": 2,
+   "hfx": "discard1"
+  },
+  {
+   "id": "djinn",
+   "name": "Djinn del Espejismo",
+   "clan": "dunas",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "kw": [
+    "vuelo",
+    "saqueo"
+   ],
+   "alfa": null,
+   "rar": "R",
+   "text": "Vuelo, Saqueo.",
+   "n": 2
+  },
+  {
+   "id": "esfinge",
+   "name": "Esfinge de Arena",
+   "clan": "dunas",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "kw": [],
+   "alfa": "sphinx",
+   "rar": "E",
+   "text": "Alfa: al nacer robas 2 y el rival descarta 1 al azar.",
+   "n": 2
+  },
+  {
+   "id": "faraon",
+   "name": "Faraón Escarabajo",
+   "clan": "dunas",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "kw": [
+    "saqueo"
+   ],
+   "alfa": "pharaoh",
+   "rar": "L",
+   "text": "Saqueo. Alfa: al nacer el rival descarta 2 cartas al azar.",
+   "n": 2
+  },
+  {
+   "id": "tormentaarena",
+   "name": "Tormenta de Arena",
+   "clan": "dunas",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "El rival descarta una carta al azar y tú robas 1.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "oasis",
+   "name": "Oasis",
+   "clan": "dunas",
+   "type": "hechizo",
+   "cost": 1,
+   "rar": "C",
+   "text": "Recuperas 4 de vida.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "simun",
+   "name": "Simún",
+   "clan": "dunas",
+   "type": "hechizo",
+   "cost": 3,
+   "rar": "R",
+   "text": "3 de daño a un monstruo enemigo y el rival descarta una carta al azar.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "trampaarena",
+   "name": "Trampa de Arena",
+   "clan": "dunas",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "C",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 3 de daño.",
+   "n": 3,
+   "kw": []
+  },
+  {
+   "id": "emboscada",
+   "name": "Emboscada Nómada",
+   "clan": "dunas",
+   "type": "trampa",
+   "cost": 0,
+   "rar": "R",
+   "text": "Cuando el rival pone un huevo, vuelve a su mano.",
+   "n": 2,
+   "kw": []
+  },
+  {
+   "id": "escarabeo",
+   "name": "Escarabeo Dorado",
+   "clan": "dunas",
+   "type": "reliquia",
+   "cost": 1,
+   "rar": "C",
+   "text": "+1 de ataque y Saqueo.",
+   "n": 2,
+   "kw": [],
+   "rl": {
+    "atk": 1,
+    "kw": "saqueo"
+   }
+  },
+  {
+   "id": "grifillo",
+   "name": "Grifillo Dorado",
+   "clan": "cielo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "kw": [
+    "vuelo"
+   ],
+   "alfa": null,
+   "rar": "C",
+   "text": "Vuelo. Exclusiva del Pase.",
+   "n": 2,
+   "pass": 1
+  },
+  {
+   "id": "sapoambar",
+   "name": "Sapo de Ámbar",
+   "clan": "pantano",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "kw": [],
+   "alfa": null,
+   "rar": "R",
+   "text": "Al nacer: roba 1 carta. Exclusiva del Pase.",
+   "n": 2,
+   "pass": 1,
+   "hfx": "draw1"
+  },
+  {
+   "id": "loborunico",
+   "name": "Lobo Rúnico de Obsidiana",
+   "clan": "volcan",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "kw": [
+    "prisa",
+    "furia"
+   ],
+   "alfa": null,
+   "rar": "R",
+   "text": "Prisa, Furia. Exclusiva del Pase.",
+   "n": 2,
+   "pass": 1
+  },
+  {
+   "id": "driadelunar",
+   "name": "Dríade Lunar",
+   "clan": "bosque",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     1,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     6
+    ]
+   ],
+   "kw": [
+    "crecer"
+   ],
+   "alfa": null,
+   "rar": "E",
+   "text": "Crecer. Al nacer: tus otros monstruos +1/+1. Exclusiva del Pase.",
+   "n": 2,
+   "pass": 1,
+   "hfx": "buffall"
+  },
+  {
+   "id": "kraken",
+   "name": "Kraken del Nido",
+   "clan": "abismo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "kw": [
+    "tentaculos",
+    "devorar"
+   ],
+   "alfa": null,
+   "rar": "E",
+   "text": "Tentáculos, Devorar. Exclusiva del Pase.",
+   "n": 2,
+   "pass": 1
+  },
+  {
+   "id": "esfingedorada",
+   "name": "Esfinge Dorada",
+   "clan": "dunas",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     5
+    ]
+   ],
+   "kw": [
+    "saqueo"
+   ],
+   "alfa": null,
+   "rar": "E",
+   "text": "Saqueo. Al nacer: el rival descarta una carta al azar. Exclusiva del Pase.",
+   "n": 2,
+   "pass": 1,
+   "hfx": "discard1"
+  },
+  {
+   "id": "avaurora",
+   "name": "Ave Aurora, Guardiana del Nido",
+   "clan": "cielo",
+   "type": "monstruo",
+   "cost": 1,
+   "forms": [
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "kw": [
+    "vuelo",
+    "esquiva"
+   ],
+   "alfa": "draw2",
+   "rar": "L",
+   "text": "Vuelo, Esquiva. Alfa: al nacer roba 2 cartas. Exclusiva del Pase.",
+   "n": 1,
+   "pass": 1
+  }
+ ],
+ "clans": [
+  "volcan",
+  "pantano",
+  "cielo",
+  "abismo",
+  "glaciar",
+  "bosque",
+  "cripta",
+  "dunas"
+ ],
+ "clan_names": {
+  "volcan": "Volcán",
+  "pantano": "Pantano",
+  "cielo": "Cielo",
+  "abismo": "Abismo",
+  "glaciar": "Glaciar",
+  "bosque": "Bosque Ancestral",
+  "cripta": "Cripta",
+  "dunas": "Dunas"
+ },
+ "clan_styles": {
+  "volcan": "Agresivo: Prisa, daño directo y eclosión rápida.",
+  "pantano": "Tramposo: trampas baratas y Veneno.",
+  "cielo": "Hechicero: Vuelo, robo de cartas y hechizos.",
+  "abismo": "Paciente: Coraza y Alfas enormes.",
+  "glaciar": "Control: Congelar y monstruos muy resistentes.",
+  "bosque": "Crecimiento: monstruos que se fortalecen cada turno.",
+  "cripta": "Persistencia: Revivir y recuperar del cementerio.",
+  "dunas": "Saqueo: robar cartas y vaciar la mano rival."
+ },
+ "bonds": {
+  "volcan": "Tus monstruos Volcán +1 de ataque.",
+  "pantano": "Robas 1 cuando se activa una trampa tuya.",
+  "cielo": "Tus hechizos cuestan 1 menos.",
+  "abismo": "Tus monstruos Abismo regeneran 1 de vida por turno.",
+  "glaciar": "Tus monstruos Glaciar reciben 1 de daño menos en combate.",
+  "bosque": "Tus monstruos Bosque ganan +1 de vida cada turno (hasta 2 por encima de su máximo).",
+  "cripta": "Cuando muere un monstruo Cripta tuyo, el rival recibe 1 de daño.",
+  "dunas": "Cuando un monstruo Dunas ataca al rival, este descarta una carta al azar."
+ },
+ "rarity_names": {
+  "C": "Común",
+  "R": "Rara",
+  "E": "Épica",
+  "L": "Legendaria"
+ },
+ "type_names": {
+  "monstruo": "Monstruo",
+  "hechizo": "Hechizo",
+  "trampa": "Trampa",
+  "reliquia": "Reliquia"
+ },
+ "keyword_names": {
+  "prisa": "Prisa",
+  "coraza": "Coraza",
+  "vuelo": "Vuelo",
+  "veneno": "Veneno",
+  "tentaculos": "Tentáculos",
+  "furia": "Furia",
+  "regenera": "Regenera",
+  "esquiva": "Esquiva",
+  "devorar": "Devorar",
+  "congelar": "Congelar",
+  "crecer": "Crecer",
+  "revivir": "Revivir",
+  "saqueo": "Saqueo"
+ },
+ "form_names": [
+  "Cría",
+  "Adulto",
+  "Alfa"
+ ],
+ "config": {
+  "hp": 20,
+  "handFirst": 4,
+  "handSecond": 5,
+  "maxHand": 6,
+  "maxRunas": 5,
+  "maxMana": 5,
+  "eggHp": 3,
+  "corazaEggHp": 4,
+  "eggGrow": 1,
+  "draw": 1,
+  "vinc": 2,
+  "deckSize": 30,
+  "maxCopies": 3,
+  "maxClans": 2
+ },
+ "palette": {
+  "volcan": {
+   "body": "#2a0d07",
+   "mid": "#d9381e",
+   "acc": "#ff8c00",
+   "dark": "#0a0a0a",
+   "css": [
+    "#3a0f06",
+    "#D9381E"
+   ]
+  },
+  "pantano": {
+   "body": "#2c3a24",
+   "mid": "#47583a",
+   "acc": "#39ff14",
+   "dark": "#1c2419",
+   "css": [
+    "#141b11",
+    "#47583A"
+   ]
+  },
+  "cielo": {
+   "body": "#dcd8ce",
+   "mid": "#1e3a8a",
+   "acc": "#d4af37",
+   "dark": "#f7f5f0",
+   "css": [
+    "#0f1f52",
+    "#3557b8"
+   ]
+  },
+  "abismo": {
+   "body": "#0f2d3c",
+   "mid": "#0f2d3c",
+   "acc": "#00e5ff",
+   "dark": "#050b14",
+   "css": [
+    "#050B14",
+    "#13506a"
+   ]
+  },
+  "glaciar": {
+   "body": "#cfe8f5",
+   "mid": "#5fa8d3",
+   "acc": "#b8f1ff",
+   "dark": "#0a1f2e",
+   "css": [
+    "#0a1f2e",
+    "#3d8fbf"
+   ]
+  },
+  "bosque": {
+   "body": "#2f3b1d",
+   "mid": "#5b7a2e",
+   "acc": "#f0a830",
+   "dark": "#0d140a",
+   "css": [
+    "#18220f",
+    "#5b7a2e"
+   ]
+  },
+  "cripta": {
+   "body": "#2a2433",
+   "mid": "#6b5b7b",
+   "acc": "#c8b6ff",
+   "dark": "#0c0a10",
+   "css": [
+    "#120e18",
+    "#5b4a73"
+   ]
+  },
+  "dunas": {
+   "body": "#8a5a2b",
+   "mid": "#c98a3c",
+   "acc": "#ffd27a",
+   "dark": "#24160a",
+   "css": [
+    "#3a240f",
+    "#b07a34"
+   ]
+  }
+ }
+}
