@@ -8,6 +8,7 @@
 - Colección con filtro por facción y vista ampliada.
 - Huevos (gacha) con probabilidades, pity, reverso y volteo de cartas.
 - Duelo jugable contra el bot (primera versión 2D).
+- Tablero 3D del duelo: mesa de piedra con borde de oro, zonas rúnicas por terreno, braseros, huevos 3D que se agrietan, monstruos como cartas acostadas, mazo y runas en pila, embestida al atacar y destello al recibir daño.
 
 ## Siguiente
 1. **Duelo con mejor calidad:** animaciones de ataque, eclosión con grietas, partículas por facción, mano en abanico con arrastrar y soltar, orbe de fase, orbes de vida y cristales de maná (ver `DISENO.md`).

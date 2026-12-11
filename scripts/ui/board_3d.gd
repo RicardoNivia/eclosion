@@ -1,0 +1,766 @@
+## Tablero 3D del duelo sobre la ilustración assets/ui/tablero.png.
+## La ilustración se dibuja tal cual en la pantalla (sin deformarse) sobre un plano que recibe luz y sombras;
+## los huevos 3D y las cartas se colocan encima de las casillas pintadas, como en una mesa de Yu-Gi-Oh!:
+## fila central = monstruos (3 columnas), fila de atrás = runas (trampas), y el mazo en su casilla.
+## Se dibuja en un SubViewport a la resolución real de la pantalla y se muestra como textura detrás de la UI 2D.
+## No aplica reglas: DuelScreen le pasa el estado con sync() y le avisa de ataques y golpes.
+class_name Board3D
+extends TextureRect
+
+const BOARD_TEX := preload("res://assets/ui/tablero.png")
+const BOARD_SHADER := preload("res://shaders/board_image.gdshader")
+const ZONE_SHADER := preload("res://shaders/board_zone.gdshader")
+const EGG_SHADER := preload("res://shaders/egg3d.gdshader")
+const FONDO := preload("res://assets/ui/fondo.jpg")
+const REVERSO := preload("res://assets/ui/reverso.jpg")
+
+## Colocación de la ilustración en pantalla, en "alturas de pantalla" (no cambia con el ancho de la ventana):
+## IMG_H = qué parte del alto ocupa; IMG_CENTER = desplazamiento de su centro respecto al centro de la pantalla.
+## Las casillas se miden sobre la imagen a 1344x756 (IMG_SIZE); si tablero.png tiene otro tamaño con la
+## misma proporción, todo sigue cuadrando porque se trabaja en coordenadas relativas.
+const IMG_SIZE := Vector2(1344, 756)
+const IMG_H := 0.79
+const IMG_CENTER := Vector2(0.0, -0.1)
+
+## Casillas pintadas en la ilustración (píxeles sobre 1344x756). Lado 0 = tú (abajo), lado 1 = bot (arriba).
+## Monstruos: las 3 casillas centrales de la fila más cercana al centro de cada lado.
+const MON_PX := {
+	0: [Rect2(512, 400, 88, 100), Rect2(630, 400, 87, 100), Rect2(745, 400, 87, 100)],
+	1: [Rect2(530, 180, 77, 75), Rect2(635, 180, 77, 75), Rect2(730, 180, 78, 75)],
+}
+## Runas: la fila de atrás de cada lado (5 casillas).
+const RUNA_PX := {
+	0: [Rect2(385, 513, 87, 107), Rect2(505, 513, 90, 107), Rect2(625, 513, 92, 107), Rect2(745, 513, 92, 107), Rect2(865, 513, 92, 107)],
+	1: [Rect2(445, 100, 77, 70), Rect2(540, 100, 75, 70), Rect2(637, 100, 75, 70), Rect2(730, 100, 76, 70), Rect2(822, 100, 78, 70)],
+}
+## Mazo: la carta con el sol de cada lado.
+const DECK_PX := {0: Rect2(250, 510, 107, 118), 1: Rect2(347, 95, 78, 75)}
+
+const CARD_ASPECT := 320.0 / 460.0
+const REF_W := 1.75                     ## ancho de zona con el que se diseñaron huevos y fichas (menor = piezas más grandes)
+
+## Diseños de huevo (assets/eggs/): textura, dónde está el huevo en la imagen y color original de sus grietas.
+const EGG_STYLES := {
+	"piedra": {"tex": preload("res://assets/eggs/huevo_piedra.png"), "rect": Vector4(0.226, 0.135, 0.545, 0.736), "glow": Color(1.0, 0.5, 0.12), "hue_w": 0.07, "val_min": 0.4},
+	"runico": {"tex": preload("res://assets/eggs/huevo_runico.png"), "rect": Vector4(0.256, 0.128, 0.485, 0.645), "glow": Color(0.35, 0.85, 1.0), "hue_w": 0.04, "val_min": 0.68},
+	"dorado": {"tex": preload("res://assets/eggs/huevo_dorado.png"), "rect": Vector4(0.22, 0.145, 0.562, 0.715), "glow": Color(0.2, 0.95, 0.95), "hue_w": 0.06, "val_min": 0.5},
+}
+## Diseño y tinte de cáscara por facción: [estilo, cuánto se tiñe la cáscara con el color de la facción].
+const CLAN_EGG := {
+	"volcan": ["piedra", 0.0], "cripta": ["piedra", 0.25], "glaciar": ["piedra", 0.3],
+	"abismo": ["runico", 0.0], "pantano": ["runico", 0.6], "bosque": ["runico", 0.55],
+	"dunas": ["dorado", 0.0], "cielo": ["dorado", 0.2],
+}
+
+var vp: SubViewport
+var cam: Camera3D
+var world: Node3D
+var geo := {}            ## casilla de monstruo -> {pos: Vector3, size: Vector2} en el mundo
+var runa_geo := {}       ## lado -> [{pos, size}] x5
+var deck_geo := {}       ## lado -> {pos, size}
+var zones := {}          ## casilla -> ShaderMaterial de la zona
+var zone_labels := {}    ## casilla -> Label3D del terreno
+var pieces := {}         ## casilla -> {sig, node, ...}
+var piles := {}          ## lado -> {deck, deck_l, deck_n, runas, runas_n}
+var _hover := -1
+var _shake := 0.0
+
+
+static func key(side: int, col: int) -> int:
+	return side * 3 + col
+
+
+func _ready() -> void:
+	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stretch_mode = TextureRect.STRETCH_SCALE
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vp = SubViewport.new()
+	vp.own_world_3d = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.size = Vector2i(1600, 900)
+	add_child(vp)
+	texture = vp.get_texture()
+	_build_world()
+	resized.connect(_fit)
+	_fit()
+
+
+## La textura se renderiza a los píxeles reales de la pantalla para que se vea nítida.
+func _fit() -> void:
+	var s := Vector2.ONE
+	if is_inside_tree():
+		s = get_viewport().get_final_transform().get_scale()
+	s = s.clamp(Vector2(0.5, 0.5), Vector2(2.0, 2.0))
+	vp.size = Vector2i(maxi(64, int(size.x * s.x)), maxi(64, int(size.y * s.y)))
+
+
+# ------------------------------------------------------------------ geometría
+## Punto de la ilustración (en píxeles de tablero.png) → punto del suelo 3D (y = 0) que cae justo encima.
+func _img_to_world(px: Vector2) -> Vector3:
+	var W := float(vp.size.x)
+	var H := float(vp.size.y)
+	var u := (px.x / IMG_SIZE.x - 0.5) * IMG_H * IMG_SIZE.x / IMG_SIZE.y + IMG_CENTER.x
+	var v := (px.y / IMG_SIZE.y - 0.5) * IMG_H + IMG_CENTER.y
+	var sp := Vector2(W / 2.0 + u * H, H / 2.0 + v * H)
+	var o := cam.project_ray_origin(sp)
+	var n := cam.project_ray_normal(sp)
+	return o + n * (-o.y / n.y)
+
+
+func _rect_to_world(r: Rect2) -> Dictionary:
+	var c := r.get_center()
+	var w := _img_to_world(Vector2(r.end.x, c.y)).distance_to(_img_to_world(Vector2(r.position.x, c.y)))
+	var d := _img_to_world(Vector2(c.x, r.end.y)).distance_to(_img_to_world(Vector2(c.x, r.position.y)))
+	return {"pos": _img_to_world(c), "size": Vector2(w, d)}
+
+
+## Tamaño de carta que cabe en una zona respetando la proporción 320x460.
+static func _fit_card(zone: Vector2, margin := 0.92) -> Vector2:
+	var w := minf(zone.x, zone.y * CARD_ASPECT) * margin
+	return Vector2(w, w / CARD_ASPECT)
+
+
+# ------------------------------------------------------------------ proyección (3D → coordenadas de este control)
+func to_2d(p: Vector3) -> Vector2:
+	if size.x <= 0.0:
+		return Vector2.ZERO
+	return cam.unproject_position(p) / Vector2(vp.size) * size
+
+
+func zone_rect(side: int, col: int) -> Rect2:
+	var gz: Dictionary = geo[key(side, col)]
+	var c: Vector3 = gz.pos
+	var hx: float = gz.size.x / 2.0
+	var hz: float = gz.size.y / 2.0
+	var r := Rect2(to_2d(c + Vector3(-hx, 0, -hz)), Vector2.ZERO)
+	for d in [Vector3(hx, 0, -hz), Vector3(-hx, 0, hz), Vector3(hx, 0, hz)]:
+		r = r.expand(to_2d(c + d))
+	return r
+
+
+func zone_point(side: int, col: int, h := 0.6) -> Vector2:
+	return to_2d(geo[key(side, col)].pos + Vector3(0, h, 0))
+
+
+## Punto en pantalla de la pieza de una entidad (aunque ya haya muerto en el motor).
+func ent_point(ent_id: int) -> Variant:
+	for k in pieces:
+		if pieces[k].id == ent_id:
+			return to_2d(pieces[k].node.global_position + Vector3(0, 0.6, 0))
+	return null
+
+
+# ------------------------------------------------------------------ construcción de la escena
+func _build_world() -> void:
+	world = Node3D.new()
+	vp.add_child(world)
+
+	var env := Environment.new()
+	var sky := Sky.new()
+	var pano := PanoramaSkyMaterial.new()
+	pano.panorama = FONDO
+	pano.energy_multiplier = 0.6
+	sky.sky_material = pano
+	env.sky = sky
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.016, 0.014, 0.024)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.5, 0.5, 0.62)
+	env.ambient_light_energy = 0.5
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.glow_enabled = true
+	env.glow_intensity = 0.6
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.0
+	var we := WorldEnvironment.new()
+	we.environment = env
+	world.add_child(we)
+
+	cam = Camera3D.new()
+	cam.fov = 40.0
+	world.add_child(cam)
+	cam.look_at_from_position(Vector3(0, 12.5, 9.5), Vector3(0, 0, 0.0))
+	cam.current = true
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-62, -28, 0)
+	sun.light_color = Color(1.0, 0.93, 0.82)
+	sun.light_energy = 0.75
+	sun.shadow_enabled = true
+	sun.shadow_opacity = 0.75
+	sun.directional_shadow_max_distance = 40.0
+	world.add_child(sun)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-35, 150, 0)
+	fill.light_color = Color(0.55, 0.75, 1.0)
+	fill.light_energy = 0.3
+	world.add_child(fill)
+
+	# el suelo con la ilustración (grande: lo que queda fuera de la imagen se pinta oscuro)
+	var ground := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(120, 120)
+	ground.mesh = pm
+	var gm := ShaderMaterial.new()
+	gm.shader = BOARD_SHADER
+	gm.set_shader_parameter("tex", BOARD_TEX)
+	gm.set_shader_parameter("img_h", IMG_H)
+	gm.set_shader_parameter("img_aspect", float(BOARD_TEX.get_width()) / float(BOARD_TEX.get_height()))
+	gm.set_shader_parameter("img_center", IMG_CENTER)
+	ground.material_override = gm
+	world.add_child(ground)
+
+	for side in 2:
+		for col in 3:
+			geo[key(side, col)] = _rect_to_world(MON_PX[side][col])
+			_build_zone(side, col)
+		runa_geo[side] = (RUNA_PX[side] as Array).map(func(r): return _rect_to_world(r))
+		deck_geo[side] = _rect_to_world(DECK_PX[side])
+		_build_piles(side)
+	_build_embers()
+
+
+func _build_zone(side: int, col: int) -> void:
+	var gz: Dictionary = geo[key(side, col)]
+	var glow := MeshInstance3D.new()
+	var gm := PlaneMesh.new()
+	gm.size = gz.size * 1.04
+	glow.mesh = gm
+	glow.position = gz.pos + Vector3(0, 0.01, 0)
+	var m := ShaderMaterial.new()
+	m.shader = ZONE_SHADER
+	m.set_shader_parameter("aspect", gz.size.x / gz.size.y)
+	m.set_shader_parameter("color", Color(0.7, 0.65, 0.55))
+	m.set_shader_parameter("base", 0.35)
+	glow.material_override = m
+	world.add_child(glow)
+	zones[key(side, col)] = m
+	# nombre del terreno, en el borde que mira al centro del tablero
+	var lbl := _label3d("", 30, Color(1, 1, 1, 0.6), false)
+	lbl.rotation_degrees.x = -90
+	var dz: float = gz.size.y / 2.0 + 0.16
+	lbl.position = gz.pos + Vector3(0, 0.02, -dz if side == 0 else dz)
+	world.add_child(lbl)
+	zone_labels[key(side, col)] = lbl
+
+
+func _build_piles(side: int) -> void:
+	var holder := Node3D.new()
+	world.add_child(holder)
+	var runas := Node3D.new()
+	world.add_child(runas)
+	var dg: Dictionary = deck_geo[side]
+	var l := _label3d("", 34, UiKit.INK)
+	var dz: float = dg.size.y / 2.0 + 0.3
+	l.position = dg.pos + Vector3(0, 0.3, dz if side == 0 else -dz)
+	world.add_child(l)
+	piles[side] = {"deck": holder, "deck_l": l, "deck_n": -1, "runas": runas, "runas_n": -1}
+
+
+func _build_embers() -> void:
+	var p := CPUParticles3D.new()
+	p.amount = 60
+	p.lifetime = 7.0
+	p.preprocess = 7.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(9.0, 0.1, 5.5)
+	p.direction = Vector3.UP
+	p.spread = 25.0
+	p.gravity = Vector3(0.05, 0.12, 0)
+	p.initial_velocity_min = 0.1
+	p.initial_velocity_max = 0.35
+	p.scale_amount_min = 0.3
+	p.scale_amount_max = 0.8
+	p.mesh = _spark_mesh(0.1)
+	var g := Gradient.new()
+	g.set_color(0, Color(0.7, 0.9, 1.0, 0.0))
+	g.set_color(1, Color(0.6, 0.8, 1.0, 0.0))
+	g.add_point(0.2, Color(0.8, 0.95, 1.0, 0.8))
+	p.color_ramp = g
+	world.add_child(p)
+
+
+func _spark_mesh(s: float) -> QuadMesh:
+	var q := QuadMesh.new()
+	q.size = Vector2(s, s)
+	var tex := GradientTexture2D.new()
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	tex.gradient = g
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = tex
+	q.material = m
+	return q
+
+
+# ------------------------------------------------------------------ materiales y textos
+func _mat(albedo: Color, rough := 0.6, metal := 0.0, emis := Color.BLACK, e_en := 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = albedo
+	m.roughness = rough
+	m.metallic = metal
+	if emis != Color.BLACK:
+		m.emission_enabled = true
+		m.emission = emis
+		m.emission_energy_multiplier = e_en
+	return m
+
+
+var _gold_mat: StandardMaterial3D
+func _gold() -> StandardMaterial3D:
+	if _gold_mat == null:
+		_gold_mat = _mat(Color(0.86, 0.66, 0.3), 0.3, 0.85, Color(0.45, 0.3, 0.08), 0.35)
+	return _gold_mat
+
+
+func _label3d(text: String, font_size := 48, col := Color.WHITE, billboard := true) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = font_size
+	l.pixel_size = 0.0055
+	l.outline_size = 12
+	l.modulate = col
+	l.outline_modulate = Color(0, 0, 0, 0.85)
+	l.shaded = false
+	l.double_sided = true
+	if billboard:
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.no_depth_test = true
+		l.render_priority = 10
+		l.outline_render_priority = 9
+	return l
+
+
+# ------------------------------------------------------------------ estado
+## Terrenos de las columnas (tiñen el borde de cada zona y su nombre).
+func setup(terrain: Array, _my_clan: String, _bot_clan: String) -> void:
+	for side in 2:
+		for col in 3:
+			var clan: String = terrain[col]
+			zones[key(side, col)].set_shader_parameter("color", Data.clan_color(clan, "acc"))
+			var lbl: Label3D = zone_labels[key(side, col)]
+			lbl.text = Data.clan_names[clan].to_upper()
+			lbl.modulate = Color(Data.clan_color(clan, "acc").lightened(0.35), 0.85)
+
+
+## Sincroniza las piezas con el estado del juego. marks: casilla -> 1 (objetivo/puede actuar).
+func sync(g: Game, marks: Dictionary) -> void:
+	for side in 2:
+		var q: PlayerState = g.p[side]
+		for col in 3:
+			var k := key(side, col)
+			var e = q.cols[col]
+			var sig := ""
+			if e != null:
+				sig = ("egg:%d" if e.egg else "card:%d") % e.id
+			var old = pieces.get(k)
+			if old == null or old.sig != sig:
+				var hatched: bool = old != null and e != null and old.id == e.id and old.sig.begins_with("egg") and not e.egg
+				if old != null:
+					_remove_piece(old, hatched)
+					pieces.erase(k)
+				if e != null:
+					pieces[k] = _make_egg(e, side, col) if e.egg else _make_card(e, side, col, hatched)
+			if e != null:
+				_update_piece(pieces[k], e, g)
+			zones[k].set_shader_parameter("active", 1.0 if marks.get(k, 0) > 0 else 0.0)
+		_update_deck(side, q.deck.size())
+		_update_runas(side, q.runas.size())
+
+
+func set_hover(k: int) -> void:
+	if _hover >= 0:
+		zones[_hover].set_shader_parameter("hover", 0.0)
+	_hover = k
+	if k >= 0:
+		zones[k].set_shader_parameter("hover", 1.0)
+
+
+# ------------------------------------------------------------------ piezas
+func _make_egg(e: Ent, side: int, col: int) -> Dictionary:
+	var gz: Dictionary = geo[key(side, col)]
+	var s: float = gz.size.x / REF_W
+	var n := Node3D.new()
+	n.position = gz.pos + Vector3(0, 0.04, 0)
+	world.add_child(n)
+	var body := Node3D.new()
+	body.scale = Vector3.ONE * s
+	n.add_child(body)
+	var nest := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.42
+	tm.outer_radius = 0.7
+	nest.mesh = tm
+	nest.position.y = 0.06
+	nest.scale.y = 0.6
+	nest.material_override = _mat(Color(0.16, 0.13, 0.1), 0.6, 0.5)
+	body.add_child(nest)
+	var egg := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.6
+	sm.height = 1.5
+	sm.radial_segments = 48
+	sm.rings = 24
+	egg.mesh = sm
+	egg.position.y = 0.78
+	# reclinado hacia atrás para que la cámara (que mira desde arriba) vea su silueta de huevo
+	egg.rotation.x = deg_to_rad(-32)
+	var style: Array = CLAN_EGG.get(e.card.clan, ["piedra", 0.0])
+	var st: Dictionary = EGG_STYLES[style[0]]
+	var m := ShaderMaterial.new()
+	m.shader = EGG_SHADER
+	m.set_shader_parameter("tex", st.tex)
+	m.set_shader_parameter("rect", st.rect)
+	m.set_shader_parameter("glow_src", st.glow)
+	m.set_shader_parameter("acc", Data.clan_color(e.card.clan, "acc"))
+	m.set_shader_parameter("tint", Data.clan_color(e.card.clan, "mid"))
+	m.set_shader_parameter("tint_mix", style[1])
+	m.set_shader_parameter("hue_w", st.hue_w)
+	m.set_shader_parameter("val_min", st.val_min)
+	m.set_shader_parameter("seed", float(e.id % 17) * 3.7)
+	m.set_shader_parameter("half_h", 0.75)
+	m.set_shader_parameter("half_w", 0.62)
+	egg.material_override = m
+	body.add_child(egg)
+	var halo := OmniLight3D.new()
+	halo.light_color = Data.clan_color(e.card.clan, "acc")
+	halo.light_energy = 0.6
+	halo.omni_range = 1.8
+	halo.position.y = 0.8
+	body.add_child(halo)
+	# tres marcas de incubación delante del huevo
+	var pips: Array = []
+	for i in 3:
+		var pip := MeshInstance3D.new()
+		var ps := SphereMesh.new()
+		ps.radius = 0.08
+		ps.height = 0.16
+		pip.mesh = ps
+		pip.position = Vector3((i - 1) * 0.28, 0.06, 1.1)
+		body.add_child(pip)
+		pips.append(pip)
+	var shield := MeshInstance3D.new()
+	var shm := SphereMesh.new()
+	shm.radius = 0.92
+	shm.height = 1.84
+	shield.mesh = shm
+	shield.position.y = 0.78
+	var smat := _mat(Color(0.5, 0.85, 1.0, 0.12), 0.1, 0.0, Color(0.3, 0.6, 1.0), 0.5)
+	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smat.rim_enabled = true
+	smat.rim = 1.0
+	shield.material_override = smat
+	body.add_child(shield)
+	var hp := _coin(Color("4ade80") if side == 0 else Color("ff5a5a"))
+	hp.node.position = Vector3(0.85, 0.05, 0.95)
+	body.add_child(hp.node)
+	n.scale = Vector3.ONE * 0.01
+	n.create_tween().tween_property(n, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_burst(n.position + Vector3(0, 0.4, 0), Data.clan_color(e.card.clan, "acc"), 18)
+	return {"sig": "egg:%d" % e.id, "id": e.id, "node": n, "egg": egg, "mat": m, "pips": pips,
+		"shield": shield, "hp": hp, "acc": Data.clan_color(e.card.clan, "acc"), "t0": randf() * 6.0}
+
+
+func _make_card(e: Ent, side: int, col: int, hatched: bool) -> Dictionary:
+	var gz: Dictionary = geo[key(side, col)]
+	var csize := _fit_card(gz.size)
+	var s: float = gz.size.x / REF_W
+	var n := Node3D.new()
+	n.position = gz.pos + Vector3(0, 0.05, 0)
+	world.add_child(n)
+	# la carta se dibuja con CardView en su propio SubViewport (al doble de resolución)
+	var sv := SubViewport.new()
+	sv.size = Vector2i(int(CardView.W * 2), int(CardView.H * 2))
+	sv.transparent_bg = true
+	sv.disable_3d = true
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var cv := CardView.new().setup(e.card)
+	cv.pivot_offset = Vector2.ZERO
+	cv.scale = Vector2(2, 2)
+	sv.add_child(cv)
+	n.add_child(sv)
+	var flip := Node3D.new()
+	n.add_child(flip)
+	var face := MeshInstance3D.new()
+	var fq := QuadMesh.new()
+	fq.size = csize
+	face.mesh = fq
+	face.rotation_degrees.x = -90
+	face.position.y = 0.012
+	var fm := StandardMaterial3D.new()
+	fm.albedo_texture = sv.get_texture()
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	fm.roughness = 0.45
+	fm.emission_enabled = true
+	fm.emission = Color(0.3, 0.3, 0.3)
+	fm.emission_texture = sv.get_texture()
+	face.material_override = fm
+	flip.add_child(face)
+	var back := MeshInstance3D.new()
+	var bq := QuadMesh.new()
+	bq.size = csize
+	back.mesh = bq
+	back.rotation_degrees.x = 90
+	back.position.y = -0.012
+	var bmat := StandardMaterial3D.new()
+	bmat.albedo_texture = REVERSO
+	bmat.roughness = 0.5
+	back.material_override = bmat
+	flip.add_child(back)
+	var edge := MeshInstance3D.new()
+	var eb := BoxMesh.new()
+	eb.size = Vector3(csize.x - 0.03, 0.018, csize.y - 0.03)
+	edge.mesh = eb
+	edge.material_override = _mat(Color(0.08, 0.06, 0.05), 0.6)
+	flip.add_child(edge)
+	var frost := MeshInstance3D.new()
+	var frq := QuadMesh.new()
+	frq.size = csize
+	frost.mesh = frq
+	frost.rotation_degrees.x = -90
+	frost.position.y = 0.03
+	var frm := _mat(Color(0.6, 0.9, 1.0, 0.35), 0.1, 0.0, Color(0.4, 0.8, 1.0), 0.6)
+	frm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	frost.material_override = frm
+	flip.add_child(frost)
+
+	var atk := _coin(Color("ff5a2a"))
+	atk.node.scale = Vector3.ONE * s
+	atk.node.position = Vector3(-csize.x / 2.0 + 0.05, 0.05, csize.y / 2.0 - 0.1 * s)
+	n.add_child(atk.node)
+	var hp := _coin(Color("4ade80") if side == 0 else Color("ff5a5a"))
+	hp.node.scale = Vector3.ONE * s
+	hp.node.position = Vector3(csize.x / 2.0 - 0.05, 0.05, csize.y / 2.0 - 0.1 * s)
+	n.add_child(hp.node)
+	var info := _label3d("", 30, UiKit.GOLD)
+	info.position = Vector3(0, 0.3, csize.y / 2.0 + 0.1)
+	n.add_child(info)
+
+	# entrada: la carta cae boca abajo y se voltea
+	flip.rotation.z = PI
+	flip.position.y = 0.9
+	var tw := n.create_tween()
+	tw.tween_interval(0.25 if hatched else 0.0)
+	tw.tween_property(flip, "rotation:z", 0.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(flip, "position:y", 0.0, 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	return {"sig": "card:%d" % e.id, "id": e.id, "node": n, "flip": flip, "face": fm, "frost": frost,
+		"atk": atk, "hp": hp, "info": info, "sv": sv}
+
+
+func _coin(col: Color) -> Dictionary:
+	var n := Node3D.new()
+	var rim := MeshInstance3D.new()
+	var rc := CylinderMesh.new()
+	rc.top_radius = 0.3
+	rc.bottom_radius = 0.3
+	rc.height = 0.06
+	rc.radial_segments = 28
+	rim.mesh = rc
+	rim.material_override = _gold()
+	n.add_child(rim)
+	var disc := MeshInstance3D.new()
+	var dc := CylinderMesh.new()
+	dc.top_radius = 0.25
+	dc.bottom_radius = 0.25
+	dc.height = 0.08
+	dc.radial_segments = 28
+	disc.mesh = dc
+	disc.material_override = _mat(col.darkened(0.35), 0.35, 0.2, col, 0.9)
+	n.add_child(disc)
+	var l := _label3d("", 54, Color.WHITE)
+	l.position.y = 0.12
+	l.outline_size = 16
+	n.add_child(l)
+	return {"node": n, "label": l}
+
+
+func _update_piece(pc: Dictionary, e: Ent, g: Game) -> void:
+	if e.egg:
+		var c: int = mini(e.counter, 3)
+		pc.mat.set_shader_parameter("crack", c / 3.0)
+		for i in 3:
+			pc.pips[i].material_override = _mat(Color(0.1, 0.1, 0.1), 0.4, 0.0, pc.acc if i < c else Color(0.05, 0.05, 0.06), 2.0 if i < c else 0.2)
+		pc.shield.visible = e.shield
+		pc.hp.label.text = str(e.hp)
+		return
+	pc.atk.label.text = str(g.atk_of(e))
+	pc.hp.label.text = str(e.hp)
+	pc.info.text = Data.FORM_NAMES[e.form - 1] + (" · Congelado" if e.frozen else "")
+	pc.frost.visible = e.frozen
+	var dim: bool = e.owner == 0 and e.atk_done
+	pc.face.albedo_color = Color(0.6, 0.6, 0.66) if dim else Color.WHITE
+	pc.face.emission_energy_multiplier = 0.3 if dim else 1.0
+
+
+func _remove_piece(pc: Dictionary, hatched: bool) -> void:
+	var n: Node3D = pc.node
+	pc.sig = "x"
+	var tw := n.create_tween()
+	if hatched:
+		_burst(n.position + Vector3(0, 0.7, 0), pc.acc, 46)
+		tw.tween_property(n, "scale", Vector3(1.35, 1.35, 1.35), 0.12)
+		tw.tween_property(n, "scale", Vector3(0.01, 0.01, 0.01), 0.15)
+	else:
+		_burst(n.position + Vector3(0, 0.3, 0), Color(1.0, 0.35, 0.25), 30)
+		tw.tween_property(n, "position:y", n.position.y - 0.3, 0.35)
+		tw.parallel().tween_property(n, "scale", Vector3(0.01, 0.01, 0.01), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.tween_callback(n.queue_free)
+
+
+## Mazo: pila de cartas boca abajo sobre su casilla pintada; su altura baja con las cartas que quedan.
+func _update_deck(side: int, count: int) -> void:
+	var info: Dictionary = piles[side]
+	if info.deck_n == count:
+		return
+	info.deck_n = count
+	var holder: Node3D = info.deck
+	for ch in holder.get_children():
+		ch.queue_free()
+	info.deck_l.text = "Mazo %d" % count
+	if count <= 0:
+		return
+	var dg: Dictionary = deck_geo[side]
+	var cs := _fit_card(dg.size, 0.95)
+	var h := 0.02 + count * 0.01
+	var stack := MeshInstance3D.new()
+	var sb := BoxMesh.new()
+	sb.size = Vector3(cs.x, h, cs.y)
+	stack.mesh = sb
+	stack.position = dg.pos + Vector3(0, h / 2.0, 0)
+	stack.material_override = _mat(Color(0.75, 0.68, 0.55), 0.8)
+	holder.add_child(stack)
+	holder.add_child(_card_back(dg.pos + Vector3(0, h + 0.003, 0), cs, false))
+
+
+## Runas (trampas puestas): una carta boca abajo por casilla de la fila de atrás.
+func _update_runas(side: int, count: int) -> void:
+	var info: Dictionary = piles[side]
+	if info.runas_n == count:
+		return
+	var before: int = info.runas_n
+	info.runas_n = count
+	var holder: Node3D = info.runas
+	for ch in holder.get_children():
+		ch.queue_free()
+	var slots: Array = runa_geo[side]
+	for i in mini(count, slots.size()):
+		var rg: Dictionary = slots[i]
+		var cb := _card_back(rg.pos + Vector3(0, 0.02, 0), _fit_card(rg.size), true)
+		holder.add_child(cb)
+		if i >= before:
+			cb.position.y += 0.8
+			cb.create_tween().tween_property(cb, "position:y", rg.pos.y + 0.02, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+
+func _card_back(pos: Vector3, csize: Vector2, glow: bool) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = csize
+	m.mesh = q
+	m.rotation_degrees = Vector3(-90, 0, 0)
+	m.position = pos
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = REVERSO
+	mat.roughness = 0.5
+	mat.emission_enabled = true
+	mat.emission_texture = REVERSO
+	mat.emission = Color(0.9, 0.45, 0.8) if glow else Color(0.25, 0.25, 0.25)
+	mat.emission_energy_multiplier = 0.45 if glow else 1.0
+	m.material_override = mat
+	return m
+
+
+# ------------------------------------------------------------------ efectos
+func _burst(pos: Vector3, col: Color, amount: int) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.amount = amount
+	p.lifetime = 0.9
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.3
+	p.direction = Vector3.UP
+	p.spread = 80.0
+	p.initial_velocity_min = 1.5
+	p.initial_velocity_max = 3.5
+	p.gravity = Vector3(0, -4.0, 0)
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.2
+	p.mesh = _spark_mesh(0.22)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 0.9, 1))
+	g.set_color(1, Color(col, 0))
+	g.add_point(0.3, col.lightened(0.2))
+	p.color_ramp = g
+	p.position = pos
+	world.add_child(p)
+	p.emitting = true
+	get_tree().create_timer(1.5).timeout.connect(p.queue_free)
+
+
+## El atacante se lanza hacia la casilla rival de su columna y vuelve.
+func lunge(ent_id: int) -> void:
+	for k in pieces:
+		var pc: Dictionary = pieces[k]
+		if pc.id != ent_id or not pc.sig.begins_with("card"):
+			continue
+		var n: Node3D = pc.node
+		var side: int = k / 3
+		var col: int = k % 3
+		var home: Vector3 = geo[k].pos + Vector3(0, 0.05, 0)
+		var foe: Vector3 = geo[key(1 - side, col)].pos
+		var dir := (foe - home).normalized()
+		var tw := n.create_tween()
+		tw.tween_property(n, "position", home + Vector3(0, 0.6, 0) - dir * 0.3, 0.12).set_ease(Tween.EASE_OUT)
+		tw.tween_property(n, "position", home + Vector3(0, 0.3, 0) + dir * home.distance_to(foe) * 0.45, 0.1).set_ease(Tween.EASE_IN)
+		tw.tween_property(n, "position", home, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## Destello rojo en la zona y temblor de la pieza de una entidad que recibe daño.
+func hit(ent_id: int) -> void:
+	for k in pieces:
+		var pc: Dictionary = pieces[k]
+		if pc.id != ent_id:
+			continue
+		var m: ShaderMaterial = zones[k]
+		var tw := create_tween()
+		tw.tween_method(func(v): m.set_shader_parameter("hit", v), 1.0, 0.0, 0.5)
+		var n: Node3D = pc.node
+		var x0 := n.position.x
+		var st := n.create_tween()
+		for i in 4:
+			st.tween_property(n, "position:x", x0 + (0.09 if i % 2 == 0 else -0.09), 0.04)
+		st.tween_property(n, "position:x", x0, 0.04)
+
+
+## Sacude todo el tablero (imagen y piezas a la vez).
+func shake_camera(strength := 0.18) -> void:
+	_shake = maxf(_shake, strength)
+
+
+func _process(delta: float) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	for k in pieces:
+		var pc: Dictionary = pieces[k]
+		if pc.has("egg"):
+			var c: float = pc.mat.get_shader_parameter("crack")
+			var egg: MeshInstance3D = pc.egg
+			var s := 1.0 + sin(t * (2.2 + c * 2.0) + pc.t0) * 0.03
+			egg.scale = Vector3(s, 1.0 / s, s)
+			egg.rotation.z = sin(t * (1.3 + c * 5.0) + pc.t0) * (0.03 + c * 0.07)
+	if _shake > 0.0:
+		_shake = maxf(0.0, _shake - delta * 0.8)
+		position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * 40.0
+	elif position != Vector2.ZERO:
+		position = Vector2.ZERO
