@@ -20,12 +20,13 @@ var xkw: Array = []       ## palabras clave extra (reliquias)
 var tkw: Array = []       ## palabras clave de este turno
 var tmp := 0              ## ataque temporal de este turno
 var frozen := false
+var frozen_now := false   ## no ataca este turno por estar congelado (solo para mostrarlo)
 var dodge := true         ## Esquiva disponible
 var grow := 0
 var revived := false
 var dot := 0              ## daño por turno (Esporas)
 var hp_bonus := 0
-var bosque := 0            ## +1/+1 acumulado por el Vínculo Bosque (máx. 2)
+var bosque := 0            ## +1/+1 acumulado por el Vínculo Bosque (máx. 1)
 var shield := false       ## huevo recién puesto: protegido hasta el siguiente turno de su dueño
 
 

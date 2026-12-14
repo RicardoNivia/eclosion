@@ -334,7 +334,10 @@ func _build_framed(fr: Dictionary, mid: Color, acc: Color, rar_col: Color) -> vo
 			if not compact:
 				hb.add_child(_label(Data.FORM_NAMES[i], 10, acc.lightened(0.35)))
 			# en compacto solo los números, grandes (el orden ya dice Cría · Adulto · Alfa)
-			hb.add_child(_label("%d/%d" % [f[0], f[1]], 32 if compact else 14, Color("ffd27a") if compact and i == 2 else Color.WHITE))
+			# el Alfa se muestra con su premio por esperar (GameConfig.ALFA_ATK/ALFA_HP), igual que nace en la mesa
+			var fa: int = f[0] + (GameConfig.ALFA_ATK if i == 2 else 0)
+			var fh: int = f[1] + (GameConfig.ALFA_HP if i == 2 else 0)
+			hb.add_child(_label("%d/%d" % [fa, fh], 32 if compact else 14, Color("ffd27a") if i == 2 and (compact or GameConfig.ALFA_ATK + GameConfig.ALFA_HP > 0) else Color.WHITE))
 			pill.add_child(hb)
 			strip.add_child(pill)
 

@@ -20,7 +20,7 @@ const COACH := {
 const HOW_TO := """[b]Objetivo:[/b] deja al rival en 0 de vida (empiezan con 24; 27 con una baraja de una sola facción).
 [b]Mano inicial:[/b] antes de empezar puedes devolver al mazo las cartas que no quieras y robar otras tantas.
 
-[b]1 · Eclosión.[/b] Cada huevo suma 1 turno. Con 1 turno puede nacer como Cría; con 2, como Cría o Adulto. Si esperas, al tercer turno nace solo como [color=#ffd27a]Alfa[/color], su forma más fuerte, con +1/+1 de premio por esperar.
+[b]1 · Eclosión.[/b] Cada huevo suma 1 turno. Con 1 turno puede nacer como Cría; con 2, como Cría o Adulto. Si esperas, al tercer turno nace solo como [color=#ffd27a]Alfa[/color], su forma más fuerte, con +1 de ataque de premio por esperar.
 [b]2 · Robo.[/b] Robas 1 carta y tu maná sube 1 (hasta 5).
 [b]3 · Principal.[/b] Juega cartas pagando maná:
   · [b]Monstruo[/b]: va como huevo a una columna vacía. Común y Rara cuestan 1, Épica y Legendaria 2 (algunas 3). El huevo queda protegido hasta tu siguiente turno.
@@ -572,6 +572,10 @@ func _mull_fill(row: HBoxContainer, cards: Array, pick: bool, fresh: Array) -> v
 		x.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		x.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		x.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		x.anchor_top = 0.12      # sobre la ilustración: no tapa el nombre ni el texto de la carta
+		x.anchor_bottom = 0.48
+		x.offset_top = 0
+		x.offset_bottom = 0
 		mark.add_child(x)
 		holder.add_child(mark)
 		if fresh.has(i):
@@ -1766,7 +1770,9 @@ func _inspect_slot(side: int, col: int) -> void:
 		t = "[b]%s[/b] · ⚔ Ataque %d%s · ♥ Vida %d" % [Data.FORM_NAMES[e.form - 1].to_upper(), g.atk_of(e), _atk_parts(e), e.hp]
 		if e.frozen:
 			t += "\n[color=#9fd8ff]Congelado: no ataca en su próximo turno.[/color]"
-		if side == 0 and e.atk_done:
+		elif e.frozen_now:
+			t += "\n[color=#9fd8ff]Congelado: no puede atacar este turno.[/color]"
+		elif side == 0 and e.atk_done:
 			t += "\n[color=#aaaaaa]Ya atacó este turno.[/color]"
 		if not e.relics.is_empty():
 			t += "\n[color=#e9c46a]Reliquias:[/color] " + ", ".join(e.relics.map(func(r): return r.name if r is Dictionary else str(r)))

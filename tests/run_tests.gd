@@ -22,6 +22,7 @@ func _init() -> void:
 	test_rules2()
 	test_mulligan()
 	test_tutorial()
+	test_rules3()
 	test_balance_qa()
 	test_simulation()
 	print("\n%d pruebas OK, %d fallas" % [passes, fails])
@@ -233,6 +234,84 @@ func test_rules2() -> void:
 	var thp: int = t.hp
 	g3.attack_one(p0, 0, 1)
 	check(not p1.cols.has(t) or t.hp < thp, "el ataque lateral golpea a la columna vecina")
+
+
+## Errores de reglas que encontró el agente veterano (revisión de e011fb9).
+func _duel(a: String, b: String) -> Game:
+	var g := Game.new(Rules.auto_deck([a]), Rules.auto_deck([b]), {"seed": 3})
+	for q in g.p:
+		q.runas.clear()
+		q.cols = [null, null, null]
+	return g
+
+
+func _born(g: Game, side: int, id: String, form: int, col: int) -> Ent:
+	var e := Ent.new(Data.card(id), side)
+	g.p[side].cols[col] = e
+	g.hatch(g.p[side], e, form)
+	return e
+
+
+func test_rules3() -> void:
+	# vida máxima del Alfa incluye su premio: Regenera lo devuelve a su tope
+	var g := _duel("pantano", "volcan")
+	var tor := _born(g, 0, "tortuga", 3, 0)
+	var full: int = tor.hp
+	check(g.max_hp_of(tor) == full, "vida máxima del Alfa incluye el +%d de premio" % GameConfig.ALFA_HP)
+	tor.hp -= 3
+	g.start_turn(g.p[0])
+	check(tor.hp == full, "Regenera devuelve al Alfa a toda su vida")
+	# Cráneo Maldito: revive aunque el monstruo ya haya revivido
+	g = _duel("cripta", "volcan")
+	var esq := _born(g, 0, "esqueleto", 2, 1)
+	esq.revived = true
+	g.p[0].mana = 5
+	g.play(g.p[0], Data.card("craneo"), esq)
+	g.kill(esq)
+	check(g.p[0].cols[1] != null and g.p[0].cols[1].egg, "Cráneo Maldito revive a un monstruo que ya revivió")
+	g.kill(g.p[0].cols[1])
+	check(g.p[0].cols[1] == null, "sin la reliquia ya no vuelve a revivir")
+	# Veneno contra un Alfa de Glaciar con Vínculo: al menos 3
+	g = _duel("pantano", "glaciar")
+	var ser := _born(g, 0, "serpiente", 2, 0)
+	var yeti := _born(g, 1, "yeti", 3, 0)
+	_born(g, 1, "mamut", 1, 1)
+	var y0: int = yeti.hp
+	g.attack_one(g.p[0], 0)
+	check(y0 - yeti.hp >= 3 or not g.p[1].cols.has(yeti), "Veneno hace al menos 3 a un Alfa aunque Glaciar reduzca el daño")
+	# congelado visible el turno que no ataca
+	g = _duel("volcan", "glaciar")
+	var lob := _born(g, 0, "lobo", 2, 0)
+	g.freeze(lob)
+	g.start_turn(g.p[0])
+	check(lob.frozen_now and lob.atk_done, "el congelado se ve en el turno en que no ataca")
+	g.end_turn()
+	g.end_turn()
+	g.start_turn(g.p[0])
+	check(not lob.frozen_now and not lob.atk_done, "al turno siguiente ya ataca y no se ve congelado")
+	# Batirreina Alfa ignora Corriente Abisal
+	g = _duel("abismo", "abismo")
+	var bat := _born(g, 0, "batirreina", 3, 0)
+	g.p[1].runas = [Data.card("corrienteab")]
+	g.p[0].mana = 5
+	g.play(g.p[0], Data.card("colmillo"), bat)
+	check(bat.relics.size() == 1 and g.p[1].runas.size() == 1, "Batirreina Alfa conserva su reliquia contra Corriente Abisal")
+	# Búho cuenta el hechizo aunque Espejo lo cancele
+	g = _duel("cielo", "cielo")
+	var buho := _born(g, 0, "buho", 2, 0)
+	var a0: int = g.atk_of(buho)
+	_born(g, 1, "lobo", 1, 1)
+	g.p[1].runas = [Data.card("espejo")]
+	g.p[0].mana = 5
+	g.play(g.p[0], Data.card("llamarada"), g.p[1].cols[1])
+	check(g.atk_of(buho) == a0 + 1, "Búho gana ataque aunque Espejo cancele el hechizo")
+	# Semilla: la vida que da se conserva si el huevo nace Alfa
+	g = _duel("bosque", "volcan")
+	var egg := Ent.new(Data.card("oso"), 0)
+	egg.counter = 2
+	g.p[0].cols[0] = egg
+	Spells.run("semilla", g, g.p[0], g.p[1], egg)
+	check(not egg.egg and egg.hp == egg.card.forms[2][1] + GameConfig.ALFA_HP + 2, "Semilla: el Alfa nace con los +2 de vida")
 
 
 func test_simulation() -> void:

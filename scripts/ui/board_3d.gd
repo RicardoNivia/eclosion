@@ -731,8 +731,8 @@ func _update_piece(pc: Dictionary, e: Ent, g: Game) -> void:
 		return
 	pc.atk.label.text = str(g.atk_of(e))
 	pc.hp.label.text = str(e.hp)
-	pc.info.text = Data.FORM_NAMES[e.form - 1] + (" · Congelado" if e.frozen else "")
-	pc.frost.visible = e.frozen
+	pc.info.text = Data.FORM_NAMES[e.form - 1] + (" · Congelado" if e.frozen or e.frozen_now else "")
+	pc.frost.visible = e.frozen or e.frozen_now
 	var dim: bool = e.owner == 0 and e.atk_done
 	pc.face.albedo_color = Color(0.6, 0.6, 0.66) if dim else Color.WHITE
 	pc.face.emission_energy_multiplier = 0.3 if dim else 1.0

@@ -49,13 +49,13 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 ## Pantano
 
 **Estilo:** Tramposo: trampas baratas y Veneno.  
-**Vínculo:** Robas 1 cuando se activa una trampa tuya.
+**Vínculo:** Cuando se activa una trampa tuya, robas 1 y el rival recibe 2 de daño.
 
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|
 | `rana` | Rana Ácida | Monstruo | Común | 1/3 · 2/4 · 3/5 | Veneno, Prisa. |
 | `cocodrilo` | Cocodrilo de Lodo | Monstruo | Común | 2/4 · 4/5 · 5/6 | — |
-| `serpiente` | Serpiente de Ciénaga | Monstruo | Rara | 2/3 · 3/4 · 4/5 | Veneno. |
+| `serpiente` | Serpiente de Ciénaga | Monstruo | Rara | 2/3 · 3/4 · 5/5 | Veneno. |
 | `saporey` | Sapo Rey | Monstruo | Épica | 2/4 · 3/5 · 5/7 | Alfa: al nacer roba 2 cartas. |
 | `niebla` | Niebla | Hechizo | Común | 0 maná | Roba 1 carta. |
 | `cienaga` | Ciénaga | Hechizo | Común | 1 maná | Un monstruo enemigo pierde 2 de ataque para siempre y queda congelado. |
@@ -64,9 +64,9 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `raices` | Raíces | Trampa | Común | — | Cuando un monstruo enemigo sin Vuelo ataca directo, cancela el ataque. |
 | `concha` | Concha de Lodo | Reliquia | Común | 1 maná | +1/+2 al monstruo equipado. |
 | `hidra` | Hidra del Fango | Monstruo | Legendaria | 2/3 · 4/5 · 6/7 | Regenera. Alfa: al atacar golpea también las columnas vecinas. |
-| `mantis` | Mantis Pantanosa | Monstruo | Rara | 1/2 · 2/3 · 4/3 | Veneno, Prisa. |
-| `tortuga` | Tortuga Musgo | Monstruo | Común | 1/5 · 2/6 · 3/8 | Regenera. |
-| `luciernaga` | Luciérnaga Fétida | Monstruo | Común | 1/3 · 2/4 · 3/4 | Al nacer: roba 1 carta. |
+| `mantis` | Mantis Pantanosa | Monstruo | Rara | 1/3 · 2/4 · 4/4 | Veneno, Prisa. |
+| `tortuga` | Tortuga Musgo | Monstruo | Común | 2/5 · 2/6 · 3/8 | Regenera. |
+| `luciernaga` | Luciérnaga Fétida | Monstruo | Común | 2/3 · 2/4 · 3/5 | Al nacer: roba 1 carta. |
 | `esporas` | Esporas | Hechizo | Común | 1 maná | Un monstruo enemigo pierde 2 de vida al inicio de cada turno de su dueño. |
 | `cieno` | Cieno Profundo | Hechizo | Épica | 3 maná | Devuelve un monstruo enemigo a la mano de su dueño. |
 | `arenas` | Arenas Movedizas | Trampa | Rara | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, su ataque se cancela y no podrá atacar en su próximo turno. |
@@ -84,7 +84,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `plumantide` | Plumántide de Plata | Monstruo | Rara | 1/2 · 3/4 · 5/4 | Alfa: al nacer roba 2 cartas. |
 | `buho` | Búho Arcano | Monstruo | Común | 1/3 · 2/4 · 3/5 | Cada vez que lances un hechizo, gana +1 de ataque. |
 | `cetonimbo` | Cetonimbo | Monstruo | Legendaria | 3/3 · 4/4 · 6/6 | Vuelo. |
-| `aerotestudo` | Aerotestudo | Monstruo | Común | 1/3 · 3/4 · 4/6 | — |
+| `aerotestudo` | Aerotestudo | Monstruo | Común | 2/3 · 3/4 · 4/6 | — |
 | `oraculo` | Ojo del Oráculo | Hechizo | Común | 1 maná | Roba 1 carta y mira una runa del rival. |
 | `rafaga` | Ráfaga | Hechizo | Común | 2 maná | Devuelve a la mano un huevo enemigo con 1 turno de incubación como máximo. |
 | `rayo` | Rayo | Hechizo | Rara | 3 maná | Inflige 4 de daño a un monstruo, huevo o al rival. |
@@ -93,8 +93,8 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `pluma` | Pluma de Tormenta | Reliquia | Común | 1 maná | +1 de ataque y roba 1 carta. |
 | `grifo` | Grifo Solar | Monstruo | Legendaria | 2/3 · 4/4 · 6/5 | Vuelo. Alfa: tus otros monstruos con Vuelo tienen +1 de ataque. |
 | `kirin` | Kirin Nimbo | Monstruo | Épica | 1/3 · 3/4 · 5/5 | Esquiva. Al nacer: roba 1 carta. |
-| `polilla` | Polilla Lunar | Monstruo | Rara | 1/2 · 2/3 · 3/4 | Vuelo, Esquiva. |
-| `colibri` | Colibrí Relámpago | Monstruo | Común | 1/1 · 2/1 · 3/2 | Vuelo, Prisa. |
+| `polilla` | Polilla Lunar | Monstruo | Rara | 1/3 · 2/4 · 3/4 | Vuelo, Esquiva. |
+| `colibri` | Colibrí Relámpago | Monstruo | Común | 1/2 · 2/2 · 3/3 | Vuelo, Prisa. |
 | `corriente` | Corriente Ascendente | Hechizo | Común | 1 maná | Un monstruo tuyo gana Vuelo este turno. Roba 1. |
 | `tormenta` | Tormenta Eléctrica | Hechizo | Épica | 3 maná | 2 de daño a dos objetivos enemigos al azar (monstruos o huevos). |
 | `nube` | Nube Cegadora | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, pierde 2 de ataque este turno y robas 1 carta. |
@@ -137,9 +137,9 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|
 | `loboescarcha` | Lobo Escarcha | Monstruo | Común | 2/3 · 3/4 · 4/5 | Congelar. |
-| `yeti` | Yeti Glacial | Monstruo | Común | 1/4 · 3/6 · 4/8 | — |
+| `yeti` | Yeti Glacial | Monstruo | Común | 2/4 · 3/6 · 4/8 | — |
 | `pinguino` | Pingüino Témpano | Monstruo | Común | 2/3 · 3/4 · 3/5 | Al nacer: congela al monstruo enemigo más fuerte. |
-| `foca` | Foca Polar | Monstruo | Común | 2/3 · 3/4 · 3/5 | Al nacer: roba 1 carta. |
+| `foca` | Foca Polar | Monstruo | Común | 2/3 · 3/4 · 4/5 | Al nacer: roba 1 carta. |
 | `mamut` | Mamut de Escarcha | Monstruo | Rara | 2/4 · 3/5 · 5/6 | Coraza. |
 | `sierpe` | Sierpe de Cristal | Monstruo | Épica | 2/4 · 3/5 · 5/6 | Congelar. Alfa: al nacer congela a todos los monstruos enemigos. |
 | `reinahielo` | Reina del Glaciar | Monstruo | Legendaria | 2/3 · 4/5 · 6/7 | Congelar, Coraza. Alfa: al nacer congela a todos los monstruos enemigos y destruye a los que ya estaban congelados o tienen 3 de vida o menos. |
@@ -153,7 +153,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 ## Bosque Ancestral
 
 **Estilo:** Crecimiento: monstruos que se fortalecen cada turno.  
-**Vínculo:** Tus monstruos Bosque ganan +1/+1 al inicio de tu turno (hasta +2/+2).
+**Vínculo:** Tus monstruos Bosque ganan +1/+1 una vez, al inicio de tu turno.
 
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|
@@ -161,7 +161,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `jabali` | Jabalí Raíz | Monstruo | Común | 2/2 · 3/3 · 4/3 | Crecer, Prisa. |
 | `arana` | Araña de Corteza | Monstruo | Común | 1/3 · 2/4 · 3/4 | Al nacer: tu huevo más avanzado avanza 1 turno. |
 | `hongo` | Hongo Luminoso | Monstruo | Común | 1/3 · 2/4 · 3/5 | Crecer. Al nacer: roba 1 carta. |
-| `oso` | Oso Ancestral | Monstruo | Rara | 3/4 · 4/6 · 5/7 | Crecer. |
+| `oso` | Oso Ancestral | Monstruo | Rara | 2/4 · 4/6 · 5/7 | Crecer. |
 | `driade` | Dríade del Roble | Monstruo | Rara | 2/3 · 3/4 · 3/6 | Al nacer: tus otros monstruos +1/+1. |
 | `guardianent` | Guardián Ent | Monstruo | Épica | 1/5 · 3/6 · 4/8 | Crecer, Regenera. |
 | `arbolmadre` | Árbol Madre | Monstruo | Legendaria | 2/6 · 3/7 · 5/9 | Crecer. Alfa: al nacer tus otros monstruos +2/+2. |
@@ -196,7 +196,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 ## Dunas
 
 **Estilo:** Saqueo: robar cartas y vaciar la mano rival.  
-**Vínculo:** Cuando un monstruo Dunas ataca al rival, este descarta una carta al azar.
+**Vínculo:** Cuando un monstruo Dunas ataca al rival, este descarta una carta al azar y recibe 1 de daño.
 
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|

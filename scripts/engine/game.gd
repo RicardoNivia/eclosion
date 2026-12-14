@@ -167,7 +167,16 @@ func atk_of(e: Ent) -> int:
 
 
 func max_hp_of(e: Ent) -> int:
-	return e.card.forms[e.form - 1][1] + e.hp_bonus
+	return e.card.forms[e.form - 1][1] + e.hp_bonus + (alfa_hp() if e.form == 3 else 0)
+
+
+## Premio por esperar al Alfa (GameConfig; las simulaciones lo cambian con opts).
+func alfa_atk() -> int:
+	return int(opts.get("alfa_atk", GameConfig.ALFA_ATK))
+
+
+func alfa_hp() -> int:
+	return int(opts.get("alfa_hp", GameConfig.ALFA_HP))
 
 
 func discard_rand(o: PlayerState, n: int, src: String) -> void:
@@ -215,7 +224,8 @@ func kill(e: Ent, why := "") -> void:
 	var kn: String = e.display_name()
 	L(("%s destruido %s" % [kn.substr(0, 1).to_upper() + kn.substr(1), why]).strip_edges(), e.owner)
 	q.grave.append_array(e.relics)
-	if was_mon and not e.revived and (e.has_kw("revivir") or (e.form == 3 and e.card.get("alfa") == "reborn")):
+	# Revivir propio: una sola vez; Revivir de una reliquia (Cráneo Maldito): siempre (la reliquia se gasta)
+	if was_mon and ((not e.revived and (e.has_kw("revivir") or (e.form == 3 and e.card.get("alfa") == "reborn"))) or e.xkw.has("revivir")):
 		var n = Ent.new(e.card, q.idx)
 		n.revived = true
 		n.counter = 2 if e.card.get("alfa") == "reborn" else 1
@@ -244,8 +254,8 @@ func kill(e: Ent, why := "") -> void:
 					g.bonus += 1
 
 
-func hurt(e: Ent, n: int, src: String, combat := false) -> void:
-	if n <= 0:
+func hurt(e: Ent, n: int, src: String, combat := false, floor_n := 0) -> void:
+	if n <= 0 and floor_n <= 0:
 		return
 	if not e.egg and e.dodge and e.has_kw("esquiva"):
 		e.dodge = false
@@ -254,6 +264,7 @@ func hurt(e: Ent, n: int, src: String, combat := false) -> void:
 	var q: PlayerState = p[e.owner]
 	if combat and not e.egg and e.card.clan == "glaciar" and q.vinc("glaciar"):
 		n = maxi(0, n - 1)
+	n = maxi(n, floor_n)   # Veneno contra un Alfa: al menos 3, aun después de reducciones
 	if n <= 0:
 		return
 	e.hp -= n
@@ -290,6 +301,7 @@ func fire(o: PlayerState, r: Dictionary, what: String) -> void:
 	if o.vinc("pantano"):
 		draw(o)
 		L("Vínculo Pantano: roba 1 carta.", o.idx)
+		dmg_p(opp(o), 2, "Vínculo Pantano")
 
 
 func trap_egg(q: PlayerState, e: Ent) -> bool:
@@ -334,8 +346,10 @@ func trap_hatch(q: PlayerState, e: Ent) -> void:
 		hurt(e, 3, "Grieta")
 
 
-func trap_relic(q: PlayerState, c: Dictionary) -> bool:
+func trap_relic(q: PlayerState, c: Dictionary, t = null) -> bool:
 	var o = opp(q)
+	if t is Ent and t.form == 3 and t.card.get("alfa") == "immune":
+		return false   # Alfa inmune a trampas (Batirreina)
 	var r = find_trap(o, ["corrienteab"])
 	if r:
 		fire(o, r, "Destruye %s." % c.name)
@@ -397,9 +411,11 @@ func start_turn(q: PlayerState) -> void:
 	for e in q.cols:
 		if e:
 			e.atk_done = false
+			e.frozen_now = false
 			if e.frozen and not e.egg:
 				e.atk_done = true
 				e.frozen = false
+				e.frozen_now = true   # para la interfaz: este turno no ataca por estar congelado
 				L("%s está congelado: no ataca este turno." % e.display_name(), q.idx)
 	for e in q.cols:
 		if e and e.egg:
@@ -418,7 +434,7 @@ func start_turn(q: PlayerState) -> void:
 			e.hp = mx
 		if e.card.clan == "abismo" and abi and e.hp < mx:
 			e.hp += 1
-		if e.card.clan == "bosque" and bos and e.bosque < 2:
+		if e.card.clan == "bosque" and bos and e.bosque < 1:
 			e.bosque += 1
 			e.bonus += 1
 			e.hp += 1
@@ -529,8 +545,8 @@ func hatch(q: PlayerState, e: Ent, form: int) -> void:
 	e.hp = e.card.forms[form - 1][1] + e.hp_bonus   # hp_bonus: vida que conserva del huevo (Abrazo Abisal)
 	if form == 3:
 		# premio por esperar: el Alfa nace algo más fuerte (GameConfig o opts para simular)
-		e.atk += int(opts.get("alfa_atk", GameConfig.ALFA_ATK))
-		e.hp += int(opts.get("alfa_hp", GameConfig.ALFA_HP))
+		e.atk += alfa_atk()
+		e.hp += alfa_hp()
 	e.dodge = true
 	if form == 1:
 		e.tmp += int(opts.get("cria_rush", GameConfig.CRIA_RUSH))   # la Cría pega más fuerte el turno en que nace
@@ -679,7 +695,7 @@ func play(q: PlayerState, c: Dictionary, t) -> void:
 		trap_egg(q, e)
 		return
 	if c.type == "reliquia":
-		if trap_relic(q, c):
+		if trap_relic(q, c, t):
 			return
 		E("relic", {"e": t, "card": c})
 		L("%s %s a %s." % ["Equipas" if q.idx == 0 else "El rival equipa", c.name, t.display_name()], q.idx)
@@ -696,11 +712,11 @@ func play(q: PlayerState, c: Dictionary, t) -> void:
 	E("spell", {"p": q.idx, "card": c})
 	q.grave.append(c)
 	L("%s %s." % ["Lanzas" if q.idx == 0 else "El rival lanza", c.name], q.idx)
-	if trap_spell(q, c):
-		return
 	for b in q.mons():
 		if b.card.id == "buho":
-			b.bonus += 1
+			b.bonus += 1   # «cada vez que lances un hechizo»: cuenta aunque una trampa lo cancele
+	if trap_spell(q, c):
+		return
 	Spells.run(c.id, self, q, o, t)
 
 
@@ -758,6 +774,7 @@ func attack_one(q: PlayerState, col: int, tcol := -1) -> void:
 			draw(q)
 		if e.card.clan == "dunas" and q.vinc("dunas"):
 			discard_rand(o, 1, "Vínculo Dunas")
+			dmg_p(o, 1, "Vínculo Dunas")
 		if e.form == 3 and e.card.get("alfa") == "cleave":
 			cleave(q, tcol, a)
 		return
@@ -767,20 +784,21 @@ func attack_one(q: PlayerState, col: int, tcol := -1) -> void:
 	if e.has_kw("veneno") and not f.egg and f.form < 3:
 		poison(f)
 	else:
-		hurt(f, maxi(a, 3) if (e.has_kw("veneno") and not f.egg) else a, e.card.name, true)
+		hurt(f, a, e.card.name, true, 3 if (e.has_kw("veneno") and not f.egg) else 0)
 	var fdead: bool = not o.cols.has(f)
 	if not fdead and e.has_kw("congelar") and f.hp < fhp0:   # solo si de verdad lo dañó
 		freeze(f)
 	if e.form == 3 and e.card.get("alfa") == "cleave":
 		cleave(q, tcol, a)
+	var ehp0: int = e.hp
 	if ta > 0 and q.cols.has(e):
-		var ehp0: int = e.hp
 		if f.has_kw("veneno") and e.form < 3:
 			poison(e)
 		else:
-			hurt(e, maxi(ta, 3) if f.has_kw("veneno") else ta, "contraataque", true)
-		if q.cols.has(e) and not e.egg and f.has_kw("congelar") and e.hp < ehp0:
-			freeze(e)
+			hurt(e, ta, "contraataque", true, 3 if f.has_kw("veneno") else 0)
+	# Congelar del defensor: congela al que lo dañó (o al que dañó él en el contraataque)
+	if q.cols.has(e) and not e.egg and f.has_kw("congelar") and (f.hp < fhp0 or fdead or e.hp < ehp0):
+		freeze(e)
 	if fdead and not f.egg and q.cols.has(e) and not e.egg and e.has_kw("devorar"):
 		e.bonus += 1
 		e.hp += 1
@@ -812,7 +830,8 @@ func threat(q: PlayerState, col: int) -> int:
 	if t and not t.egg and not t.has_kw("vuelo"):
 		return atk_of(t)
 	if t and t.egg and t.counter >= 1:
-		return t.card.forms[mini(t.counter + 1, 3) - 1][0]
+		var nf := mini(t.counter + 1, 3)
+		return t.card.forms[nf - 1][0] + (alfa_atk() if nf == 3 else 0)
 	return 0
 
 
@@ -830,6 +849,8 @@ func bot_hatch(q: PlayerState, i: int, e: Ent) -> bool:
 		want = 3   # su efecto especial está en el Alfa
 	if q.hp <= 8:
 		want = mini(want, 2)
+	if q.idx == 0 and opts.has("want0"):
+		want = int(opts.want0)   # simulaciones: política fija de eclosión para el jugador 0 (tests/qa/alfa.gd)
 	return form >= want
 
 

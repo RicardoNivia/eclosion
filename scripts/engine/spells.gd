@@ -107,6 +107,7 @@ static func run(id: String, g: Game, q: PlayerState, o: PlayerState, t) -> void:
 				g.freeze(x)
 		"semilla":
 			t.hp += 2
+			t.hp_bonus += 2   # conserva la vida al nacer (también si nace Alfa en el acto)
 			g.advance_egg(q, t, 1)
 		"furiasalvaje":
 			t.bonus += 2
@@ -230,7 +231,7 @@ static func bot_options(id: String, g: Game, q: PlayerState, o: PlayerState, en:
 		"tormentaarena":
 			if o.hand.size() >= 2: out.append(["none", 5])
 		"oasis":
-			if q.hp <= 15: out.append(["none", 4 + (20 - q.hp) / 2.0])
+			if q.hp <= 15: out.append(["none", 4 + (q.max_hp - q.hp) / 2.0])
 		"simun":
 			for t in em: out.append([t, 9 + t.form if t.hp <= 3 else 4])
 	return out

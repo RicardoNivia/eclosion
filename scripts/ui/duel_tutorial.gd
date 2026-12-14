@@ -171,7 +171,7 @@ func _tip() -> Dictionary:
 	if alfa != null and _alfa_turn < 0:
 		_alfa_turn = g.turn_no
 	if alfa != null and _alfa_turn == g.turn_no and d.phase in ["eclosion", "robo"]:
-		return {"head": "¡Nació un Alfa!", "text": "Tu %s esperó 3 turnos y nació como Alfa: su forma más fuerte, con +1/+1 de premio por esperar. Pulsa «Robar carta»." % alfa.card.name, "at": [_btn(d.btn_next)]}
+		return {"head": "¡Nació un Alfa!", "text": "Tu %s esperó 3 turnos y nació como Alfa: su forma más fuerte, con +1 de ataque de premio por esperar. Pulsa «Robar carta»." % alfa.card.name, "at": [_btn(d.btn_next)]}
 	match d.phase:
 		"eclosion":
 			if d.choice_box.get_child_count() > 0 and d._offer_e != null:
