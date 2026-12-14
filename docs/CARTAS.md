@@ -59,7 +59,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `saporey` | Sapo Rey | Monstruo | Épica | 2/3 · 3/5 · 5/7 | Alfa: al nacer roba 1 carta. |
 | `niebla` | Niebla | Hechizo | Común | 0 maná | Roba 1 carta. |
 | `cienaga` | Ciénaga | Hechizo | Común | 2 maná | Un monstruo enemigo pierde 2 de ataque. |
-| `fauces` | Fauces del Pantano | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 3 de daño. |
+| `fauces` | Fauces del Pantano | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño. |
 | `pisoton` | Pisotón | Trampa | Común | — | Cuando el rival pone un huevo, destrúyelo. |
 | `raices` | Raíces | Trampa | Común | — | Cuando un monstruo enemigo sin Vuelo ataca directo, cancela el ataque. |
 | `concha` | Concha de Lodo | Reliquia | Común | 1 maná | +2 de vida al monstruo equipado. |
@@ -136,7 +136,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|
-| `loboescarcha` | Lobo Escarcha | Monstruo | Común | 2/3 · 3/3 · 4/4 | Congelar. |
+| `loboescarcha` | Lobo Escarcha | Monstruo | Común | 2/3 · 3/4 · 4/5 | Congelar. |
 | `yeti` | Yeti Glacial | Monstruo | Común | 1/4 · 3/6 · 3/8 | — |
 | `pinguino` | Pingüino Témpano | Monstruo | Común | 2/3 · 3/4 · 3/5 | Al nacer: congela al monstruo enemigo más fuerte. |
 | `foca` | Foca Polar | Monstruo | Común | 2/3 · 2/4 · 3/5 | Al nacer: roba 1 carta. |
@@ -144,8 +144,8 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `sierpe` | Sierpe de Cristal | Monstruo | Épica | 2/4 · 3/5 · 5/6 | Congelar. Alfa: al nacer congela a todos los monstruos enemigos. |
 | `reinahielo` | Reina del Glaciar | Monstruo | Legendaria | 2/3 · 4/5 · 6/7 | Congelar, Coraza. Alfa: al nacer congela a todos los monstruos enemigos y destruye a los que ya estaban congelados o tienen 3 de vida o menos. |
 | `ventisca` | Ventisca | Hechizo | Común | 1 maná | Congela un monstruo enemigo y roba 1 carta. |
-| `lanzahielo` | Lanza de Hielo | Hechizo | Común | 2 maná | 2 de daño a un monstruo o huevo enemigo y lo congela. |
-| `eraglacial` | Era Glacial | Hechizo | Épica | 4 maná | Congela a todos los monstruos enemigos y hace 1 de daño a todos los enemigos. |
+| `lanzahielo` | Lanza de Hielo | Hechizo | Común | 1 maná | 2 de daño a un monstruo o huevo enemigo y lo congela. |
+| `eraglacial` | Era Glacial | Hechizo | Épica | 3 maná | Congela a todos los monstruos enemigos y hace 1 de daño a todos los enemigos. |
 | `escarcha` | Trampa de Escarcha | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño y queda congelado. |
 | `murohielo` | Muro de Hielo | Trampa | Rara | — | Cuando un monstruo enemigo ataca, cancela el ataque. |
 | `corazonhielo` | Corazón de Hielo | Reliquia | Común | 1 maná | +2 de vida y Congelar. |
@@ -157,8 +157,8 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|
-| `ciervo` | Ciervo Musgoso | Monstruo | Común | 2/3 · 2/4 · 3/5 | Crecer. |
-| `jabali` | Jabalí Raíz | Monstruo | Común | 2/1 · 3/2 · 3/3 | Crecer, Prisa. |
+| `ciervo` | Ciervo Musgoso | Monstruo | Común | 2/3 · 3/4 · 4/5 | Crecer. |
+| `jabali` | Jabalí Raíz | Monstruo | Común | 2/2 · 3/3 · 4/3 | Crecer, Prisa. |
 | `arana` | Araña de Corteza | Monstruo | Común | 1/3 · 2/4 · 3/4 | Al nacer: tu huevo más avanzado avanza 1 turno. |
 | `hongo` | Hongo Luminoso | Monstruo | Común | 1/3 · 1/4 · 2/5 | Crecer. Al nacer: roba 1 carta. |
 | `oso` | Oso Ancestral | Monstruo | Rara | 2/4 · 4/5 · 5/6 | Crecer. |
@@ -166,8 +166,8 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `guardianent` | Guardián Ent | Monstruo | Épica | 1/5 · 3/6 · 4/8 | Crecer, Regenera. |
 | `arbolmadre` | Árbol Madre | Monstruo | Legendaria | 2/6 · 3/7 · 5/9 | Crecer. Alfa: al nacer tus otros monstruos +2/+2. |
 | `semilla` | Semilla Ancestral | Hechizo | Común | 1 maná | Un huevo tuyo gana +2 de vida y avanza 1 turno. Si llega a 3, nace como Alfa en el acto. |
-| `furiasalvaje` | Furia Salvaje | Hechizo | Común | 3 maná | Un monstruo tuyo gana +2/+2. |
-| `estampida` | Estampida | Hechizo | Épica | 4 maná | Tus monstruos ganan +1/+1. |
+| `furiasalvaje` | Furia Salvaje | Hechizo | Común | 2 maná | Un monstruo tuyo gana +2/+2. |
+| `estampida` | Estampida | Hechizo | Épica | 3 maná | Tus monstruos ganan +1/+1. |
 | `zarzas` | Zarzas | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño. |
 | `coronahojas` | Corona de Hojas | Reliquia | Común | 1 maná | +1/+1 y Crecer. |
 | `driadelunar` | Dríade Lunar (pase) | Monstruo | Épica | 1/3 · 3/4 · 4/6 | Crecer. Al nacer: tus otros monstruos +1/+1. Exclusiva del Pase. |

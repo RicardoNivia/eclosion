@@ -16,10 +16,11 @@ const VINC := 2           ## monstruos de una facción para activar su Vínculo
 const DECK_SIZE := 30
 const MAX_COPIES := 3
 const MAX_CLANS := 2
-const MONO_HP := 2            ## vida extra para una baraja de una sola facción (el Vínculo de dos facciones es más fácil)
+const MONO_HP := 3            ## vida extra para una baraja de una sola facción (el Vínculo de dos facciones es más fácil)
 ## Reglas en estudio (fase 4): apagadas hasta validarlas. Se pueden encender por partida con opts.
 const RULE_INCUBAR := false   ## poder Incubar: por INCUBAR_COST de maná un huevo tuyo avanza 1 turno (1 vez por turno)
 const INCUBAR_COST := 2
+const INCUBAR_INSTANT := false ## true: si el huevo llega a 3 nace Alfa en el acto; false: nace al empezar tu próximo turno
 const RULE_LATERAL := false   ## ataque lateral: si enfrente no hay nadie, puede golpear una columna vecina
 const CRIA_RUSH := 0          ## ataque extra de la Cría el turno en que nace (propuesta: 1)
 ## Límites de composición para que toda baraja se pueda jugar.

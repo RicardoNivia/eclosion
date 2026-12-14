@@ -33,9 +33,9 @@ const HOW_TO := """[b]Objetivo:[/b] deja al rival en 0 de vida (empiezan con 20)
 [b]Consejo:[/b] mantén pulsada cualquier carta para leerla."""
 
 const DIFICULTAD := {
-	"facil": {"name": "Fácil", "bot": 1, "clans": 1, "info": "Se apura en eclosionar y a veces se equivoca.", "easy": ["hatch", "play", "trap"], "starter": true},
+	"facil": {"name": "Fácil", "bot": 1, "clans": 1, "info": "Se apura en eclosionar y a veces se equivoca.", "easy": ["hatch", "play", "trap"], "simple": true},
 	"normal": {"name": "Normal", "bot": 2, "clans": 1, "info": "Juega bien y elige sus ataques."},
-	"dificil": {"name": "Difícil", "bot": 3, "clans": 2, "info": "Dos facciones y una carta más · +200 gemas."},
+	"dificil": {"name": "Difícil", "bot": 3, "clans": 2, "bot_hp": 3, "info": "Dos facciones, una carta y 3 de vida más · +200 gemas."},
 }
 const HAND_HOVER_SCALE := 0.8           ## al pasar el mouse la carta crece para leer su texto
 const HAND_Y := 905.0                   ## línea inferior de la mano (un poco por debajo de la pantalla)
@@ -407,9 +407,9 @@ func _start_deck(mine: Array) -> void:
 	var enemy_clans: Array = others.slice(0, dif.clans)
 	var enemy: String = enemy_clans[0]
 	_apply_board()
-	# Fácil: el rival juega con una baraja inicial y comete errores (Game.easy)
-	var enemy_deck: Array = Rules.starter_deck(enemy) if dif.get("starter", false) else Rules.auto_deck(enemy_clans)
-	g = Game.new(mine, enemy_deck, {"bot": dif.bot, "easy": dif.get("easy", [])})
+	# Fácil: el rival arma su baraja sin pesos y comete errores (Game.easy); Difícil: más vida
+	var enemy_deck: Array = Rules.auto_deck_simple(enemy_clans) if dif.get("simple", false) else Rules.auto_deck(enemy_clans)
+	g = Game.new(mine, enemy_deck, {"bot": dif.bot, "easy": dif.get("easy", []), "bot_hp": dif.get("bot_hp", 0)})
 	me = g.p[0]
 	bot = g.p[1]
 	board3d.setup(g.terrain, clan, enemy)

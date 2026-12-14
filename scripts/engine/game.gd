@@ -28,6 +28,8 @@ func _init(deck_a: Array, deck_b: Array, options: Dictionary = {}) -> void:
 	p = [PlayerState.new(deck_a, 0, rng), PlayerState.new(deck_b, 1, rng)]
 	for i in 2:
 		var hp: int = opts.hp[i] if opts.has("hp") else GameConfig.HP + (GameConfig.MONO_HP if p[i].clans.size() == 1 else 0)
+		if i == 1:
+			hp += int(opts.get("bot_hp", 0))   # Difícil: el rival empieza con más vida
 		p[i].hp = hp
 		p[i].max_hp = hp
 	var pool: Array = []
@@ -308,9 +310,8 @@ func trap_atk(q: PlayerState, e: Ent, direct: bool) -> String:
 		if a < 2:
 			continue
 		if GameConfig.DMG3.has(id):
-			var td: int = 3 if id == "fauces" else GameConfig.TRAP_DMG   # Pantano, la facción de las trampas, muerde más
-			fire(o, r, "%d de daño a %s." % [td, e.display_name()])
-			hurt(e, td, r.name)
+			fire(o, r, "%d de daño a %s." % [GameConfig.TRAP_DMG, e.display_name()])
+			hurt(e, GameConfig.TRAP_DMG, r.name)
 			return "" if q.cols.has(e) else "dead"
 		if id == "escarcha":
 			fire(o, r, "2 de daño a %s y queda congelado." % e.display_name())
@@ -402,7 +403,10 @@ func incubar(q: PlayerState, e: Ent) -> void:
 	q.incubar_done = true
 	E("incubar", {"e": e})
 	L("%s un huevo: avanza 1 turno." % ("Incubas" if q.idx == 0 else "El rival incuba"), q.idx)
-	advance_egg(q, e, 1)
+	if opts.get("incubar_instant", GameConfig.INCUBAR_INSTANT):
+		advance_egg(q, e, 1)
+	else:
+		e.counter = mini(3, e.counter + 1)   # si llega a 3, nace Alfa al empezar tu próximo turno (el rival lo ve venir)
 
 
 ## Huevos que el jugador puede eclosionar ya (1 o 2 turnos de incubación).
@@ -902,7 +906,7 @@ func bot_main_step(q: PlayerState) -> bool:
 	return true
 
 
-## Usa Incubar si le sobra maná: el huevo más avanzado (si llega a 3 nace Alfa en el acto).
+## Usa Incubar si le sobra maná: el huevo más avanzado.
 func bot_incubar(q: PlayerState) -> bool:
 	var ts := incubar_targets(q)
 	if ts.is_empty() or bot_level == 0:

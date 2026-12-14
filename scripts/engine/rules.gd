@@ -14,7 +14,31 @@ static func shuffle(a: Array, rng: RandomNumberGenerator) -> Array:
 
 ## Baraja automática de 30 cartas para las facciones dadas.
 ## owned = colección del jugador (id -> copias) o vacío para usar todas.
+## Va carta por carta de mayor a menor `peso` y pone todas sus copias deseadas (peso/10)
+## antes de pasar a la siguiente; si faltan cartas, completa con las mejores restantes.
 static func auto_deck(clans: Array, owned: Dictionary = {}, allow_pass := false) -> Array:
+	Data.ensure_loaded()
+	var use_owned = not owned.is_empty()
+	var pool: Array = Data.cards.filter(func(c): return clans.has(c.clan) and (not c.get("pass", false) or (allow_pass and use_owned)) and (not use_owned or owned.get(c.id, 0) > 0))
+	pool.sort_custom(func(a, b):
+		if a.peso != b.peso: return a.peso > b.peso
+		return a.id < b.id)
+	var out: Array = []
+	var tc := {"monstruo": 0, "hechizo": 0, "trampa": 0, "reliquia": 0}
+	for p in [0, 1]:
+		for c in pool:
+			var lim: int = mini(copy_cap(c), owned.get(c.id, 0) if use_owned else GameConfig.MAX_COPIES)
+			var want: int = lim if p == 1 else mini(lim, roundi(c.peso / 10.0))
+			while out.count(c.id) < want and out.size() < GameConfig.DECK_SIZE:
+				if c.type != "monstruo" and (tc[c.type] >= type_cap(c.type) or GameConfig.DECK_SIZE - out.size() - 1 < GameConfig.MIN_MONSTERS - tc.monstruo):
+					break
+				out.append(c.id)
+				tc[c.type] += 1
+	return out
+
+
+## Constructor sencillo (sin pesos: unas 2 copias de todo). Lo usa el rival en Fácil.
+static func auto_deck_simple(clans: Array, owned: Dictionary = {}, allow_pass := false) -> Array:
 	Data.ensure_loaded()
 	var use_owned = not owned.is_empty()
 	var per: Array = []
@@ -61,8 +85,25 @@ static func auto_deck(clans: Array, owned: Dictionary = {}, allow_pass := false)
 	return out
 
 
-## Colección inicial por facción: comunes completas, raras hasta 2, épicas 1, legendarias 0.
+## Colección inicial por facción: las mejores cartas según `peso`, hasta 3 comunes, 2 raras, 1 épica y ninguna legendaria.
 static func starter_deck(clan: String) -> Array:
+	Data.ensure_loaded()
+	var cap = {"C": 3, "R": 2, "E": 1, "L": 0}
+	var pool: Array = Data.cards.filter(func(c): return c.clan == clan and not c.get("pass", false))
+	pool.sort_custom(func(a, b):
+		if a.peso != b.peso: return a.peso > b.peso
+		return a.id < b.id)
+	var out: Array = []
+	for p in [0, 1]:
+		for c in pool:
+			var lim: int = cap[c.rar] if p == 0 else mini(copy_cap(c), 1 if c.rar == "L" else 3)
+			while out.count(c.id) < lim and out.size() < GameConfig.DECK_SIZE and can_add(out, c.id) == "":
+				out.append(c.id)
+	return out
+
+
+## Colección inicial anterior (todas las comunes); solo para comparar en simulación.
+static func starter_deck_old(clan: String) -> Array:
 	Data.ensure_loaded()
 	var rk = {"C": 0, "R": 1, "E": 2, "L": 3}
 	var cap = {"C": 3, "R": 2, "E": 1, "L": 0}

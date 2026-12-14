@@ -1,7 +1,7 @@
 # ECLOSIÓN — Reglas del juego
 
 ## Objetivo
-Cada jugador empieza con **20 de vida** (**22** si su baraja es de una sola facción). Gana quien deje al rival en 0.
+Cada jugador empieza con **20 de vida** (**23** si su baraja es de una sola facción). Gana quien deje al rival en 0.
 
 ## Barajas
 - **30 cartas**, de **hasta 2 facciones**, con **máximo 3 copias** de cada carta (**2** si es Legendaria).

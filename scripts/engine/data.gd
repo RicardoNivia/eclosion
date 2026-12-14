@@ -32,6 +32,7 @@ static func ensure_loaded() -> void:
 		# JSON entrega números como float: los pasamos a int
 		c.cost = int(c.get("cost", 0))
 		c.n = int(c.get("n", 0))
+		c.peso = int(c.get("peso", c.n * 10))   # copias deseadas ×10 para auto_deck (medidas en simulación)
 		if c.has("forms"):
 			var fs: Array = []
 			for fm in c.forms:

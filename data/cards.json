@@ -24,7 +24,8 @@
    "alfa": "burst2",
    "rar": "R",
    "text": "Alfa: al nacer inflige 2 de daño a lo que tenga enfrente (o al rival).",
-   "n": 4
+   "n": 4,
+   "peso": 6
   },
   {
    "id": "lobo",
@@ -52,7 +53,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Prisa.",
-   "n": 4
+   "n": 4,
+   "peso": 26
   },
   {
    "id": "escarabrasa",
@@ -80,7 +82,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Prisa. Al nacer inflige 1 de daño al rival.",
-   "n": 3
+   "n": 3,
+   "peso": 16
   },
   {
    "id": "toro",
@@ -106,7 +109,8 @@
    "alfa": null,
    "rar": "E",
    "text": "",
-   "n": 3
+   "n": 3,
+   "peso": 6
   },
   {
    "id": "calor",
@@ -117,7 +121,8 @@
    "rar": "C",
    "text": "Un huevo tuyo avanza 1 turno de incubación. Si llega a 3, nace como Alfa en el acto.",
    "n": 4,
-   "kw": []
+   "kw": [],
+   "peso": 6
   },
   {
    "id": "llamarada",
@@ -128,7 +133,8 @@
    "rar": "C",
    "text": "Inflige 3 de daño a un monstruo o huevo.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 21
   },
   {
    "id": "erupcion",
@@ -139,7 +145,8 @@
    "rar": "E",
    "text": "Inflige 2 de daño a todos los monstruos y huevos enemigos.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 13
   },
   {
    "id": "brasa",
@@ -150,7 +157,8 @@
    "rar": "C",
    "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño.",
    "n": 4,
-   "kw": []
+   "kw": [],
+   "peso": 5
   },
   {
    "id": "colmillo",
@@ -164,7 +172,8 @@
    "kw": [],
    "rl": {
     "atk": 2
-   }
+   },
+   "peso": 3
   },
   {
    "id": "rana",
@@ -192,7 +201,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Veneno.",
-   "n": 4
+   "n": 4,
+   "peso": 4
   },
   {
    "id": "cocodrilo",
@@ -218,7 +228,8 @@
    "alfa": null,
    "rar": "C",
    "text": "",
-   "n": 4
+   "n": 4,
+   "peso": 11
   },
   {
    "id": "serpiente",
@@ -246,7 +257,8 @@
    "alfa": null,
    "rar": "R",
    "text": "Veneno.",
-   "n": 3
+   "n": 3,
+   "peso": 8
   },
   {
    "id": "saporey",
@@ -272,7 +284,8 @@
    "alfa": "runa",
    "rar": "E",
    "text": "Alfa: al nacer roba 1 carta.",
-   "n": 2
+   "n": 2,
+   "peso": 3
   },
   {
    "id": "niebla",
@@ -283,7 +296,8 @@
    "rar": "C",
    "text": "Roba 1 carta.",
    "n": 4,
-   "kw": []
+   "kw": [],
+   "peso": 10
   },
   {
    "id": "cienaga",
@@ -294,7 +308,8 @@
    "rar": "C",
    "text": "Un monstruo enemigo pierde 2 de ataque.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 0
   },
   {
    "id": "fauces",
@@ -303,9 +318,10 @@
    "type": "trampa",
    "cost": 0,
    "rar": "C",
-   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 3 de daño.",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 21
   },
   {
    "id": "pisoton",
@@ -316,7 +332,8 @@
    "rar": "C",
    "text": "Cuando el rival pone un huevo, destrúyelo.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 19
   },
   {
    "id": "raices",
@@ -327,7 +344,8 @@
    "rar": "C",
    "text": "Cuando un monstruo enemigo sin Vuelo ataca directo, cancela el ataque.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 5
   },
   {
    "id": "concha",
@@ -342,7 +360,8 @@
    "rl": {
     "atk": 1,
     "hp": 2
-   }
+   },
+   "peso": 8
   },
   {
    "id": "halcon",
@@ -370,7 +389,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Vuelo.",
-   "n": 3
+   "n": 3,
+   "peso": 4
   },
   {
    "id": "plumantide",
@@ -396,7 +416,8 @@
    "alfa": "draw2",
    "rar": "R",
    "text": "Alfa: al nacer roba 2 cartas.",
-   "n": 3
+   "n": 3,
+   "peso": 9
   },
   {
    "id": "buho",
@@ -422,7 +443,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Cada vez que lances un hechizo, gana +1 de ataque.",
-   "n": 3
+   "n": 3,
+   "peso": 10
   },
   {
    "id": "cetonimbo",
@@ -450,7 +472,8 @@
    "alfa": null,
    "rar": "L",
    "text": "Vuelo.",
-   "n": 2
+   "n": 2,
+   "peso": 15
   },
   {
    "id": "aerotestudo",
@@ -476,7 +499,8 @@
    "alfa": null,
    "rar": "C",
    "text": "",
-   "n": 3
+   "n": 3,
+   "peso": 5
   },
   {
    "id": "oraculo",
@@ -487,7 +511,8 @@
    "rar": "C",
    "text": "Roba 1 carta y mira una runa del rival.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 10
   },
   {
    "id": "rafaga",
@@ -498,7 +523,8 @@
    "rar": "C",
    "text": "Devuelve a la mano un huevo enemigo con 1 turno de incubación como máximo.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 16
   },
   {
    "id": "rayo",
@@ -509,7 +535,8 @@
    "rar": "R",
    "text": "Inflige 4 de daño a un monstruo, huevo o al rival.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 20
   },
   {
    "id": "espejo",
@@ -520,7 +547,8 @@
    "rar": "R",
    "text": "Cuando el rival lanza un hechizo de 2 o más de maná, cancélalo.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 15
   },
   {
    "id": "vendaval",
@@ -531,7 +559,8 @@
    "rar": "C",
    "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 6
   },
   {
    "id": "pluma",
@@ -546,7 +575,8 @@
    "rl": {
     "atk": 1,
     "draw": 1
-   }
+   },
+   "peso": 11
   },
   {
    "id": "batirreina",
@@ -574,7 +604,8 @@
    "alfa": "immune",
    "rar": "L",
    "text": "Coraza. Alfa: no puede ser afectada por trampas.",
-   "n": 2
+   "n": 2,
+   "peso": 5
   },
   {
    "id": "nautilarca",
@@ -603,7 +634,8 @@
    "alfa": null,
    "rar": "E",
    "text": "Coraza, Tentáculos.",
-   "n": 3
+   "n": 3,
+   "peso": 5
   },
   {
    "id": "sombra",
@@ -629,7 +661,8 @@
    "alfa": "killegg",
    "rar": "R",
    "text": "Alfa: al nacer destruye un huevo enemigo.",
-   "n": 4
+   "n": 4,
+   "peso": 20
   },
   {
    "id": "anguila",
@@ -655,7 +688,8 @@
    "alfa": null,
    "rar": "C",
    "text": "",
-   "n": 5
+   "n": 5,
+   "peso": 6
   },
   {
    "id": "medusa",
@@ -684,7 +718,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Coraza, Tentáculos.",
-   "n": 5
+   "n": 5,
+   "peso": 4
   },
   {
    "id": "abrazo",
@@ -695,7 +730,8 @@
    "rar": "C",
    "text": "Un huevo tuyo gana +3 de vida. Al nacer conserva +2 de vida.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 1
   },
   {
    "id": "marea",
@@ -706,7 +742,8 @@
    "rar": "E",
    "text": "Destruye un monstruo.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 26
   },
   {
    "id": "grieta",
@@ -717,7 +754,8 @@
    "rar": "C",
    "text": "Cuando el rival eclosiona un monstruo, recibe 3 de daño.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 16
   },
   {
    "id": "vacio",
@@ -728,7 +766,8 @@
    "rar": "C",
    "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 9
   },
   {
    "id": "caparazon",
@@ -743,7 +782,8 @@
    "rl": {
     "atk": 1,
     "hp": 3
-   }
+   },
+   "peso": 10
   },
   {
    "id": "fenix",
@@ -771,7 +811,8 @@
    "alfa": "reborn",
    "rar": "L",
    "text": "Vuelo. Alfa: la primera vez que muere vuelve como huevo con 2 turnos.",
-   "n": 2
+   "n": 2,
+   "peso": 13
   },
   {
    "id": "golem",
@@ -800,7 +841,8 @@
    "alfa": null,
    "rar": "E",
    "text": "Coraza, Furia.",
-   "n": 2
+   "n": 2,
+   "peso": 9
   },
   {
    "id": "ciempies",
@@ -828,7 +870,8 @@
    "alfa": null,
    "rar": "R",
    "text": "Furia.",
-   "n": 2
+   "n": 2,
+   "peso": 0
   },
   {
    "id": "zorro",
@@ -857,7 +900,8 @@
    "rar": "C",
    "text": "Prisa. Al nacer: 1 de daño al huevo enemigo más avanzado.",
    "n": 3,
-   "hfx": "eggdmg1"
+   "hfx": "eggdmg1",
+   "peso": 13
   },
   {
    "id": "ceniza",
@@ -868,7 +912,8 @@
    "rar": "R",
    "text": "1 de daño a todos los monstruos y huevos enemigos y al rival. Roba 1.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 14
   },
   {
    "id": "forja",
@@ -879,7 +924,8 @@
    "rar": "C",
    "text": "Un monstruo tuyo gana +2 de ataque este turno. Roba 1 carta.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 14
   },
   {
    "id": "geiser",
@@ -890,7 +936,8 @@
    "rar": "C",
    "text": "Cuando el rival pone un huevo, ese huevo recibe 2 de daño y el rival también.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 5
   },
   {
    "id": "corona",
@@ -906,7 +953,8 @@
     "atk": 1,
     "hp": 1,
     "burn": 1
-   }
+   },
+   "peso": 10
   },
   {
    "id": "hidra",
@@ -934,7 +982,8 @@
    "alfa": "cleave",
    "rar": "L",
    "text": "Regenera. Alfa: al atacar golpea también las columnas vecinas.",
-   "n": 2
+   "n": 2,
+   "peso": 14
   },
   {
    "id": "mantis",
@@ -963,7 +1012,8 @@
    "alfa": null,
    "rar": "R",
    "text": "Veneno, Prisa.",
-   "n": 2
+   "n": 2,
+   "peso": 25
   },
   {
    "id": "tortuga",
@@ -991,7 +1041,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Regenera.",
-   "n": 3
+   "n": 3,
+   "peso": 0
   },
   {
    "id": "luciernaga",
@@ -1018,7 +1069,8 @@
    "rar": "C",
    "text": "Al nacer: roba 1 carta.",
    "n": 3,
-   "hfx": "draw1"
+   "hfx": "draw1",
+   "peso": 9
   },
   {
    "id": "esporas",
@@ -1029,7 +1081,8 @@
    "rar": "C",
    "text": "Un monstruo enemigo pierde 2 de vida al inicio de cada turno de su dueño.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 3
   },
   {
    "id": "cieno",
@@ -1040,7 +1093,8 @@
    "rar": "E",
    "text": "Devuelve un monstruo enemigo a la mano de su dueño.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 28
   },
   {
    "id": "arenas",
@@ -1051,7 +1105,8 @@
    "rar": "R",
    "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, su ataque se cancela y no podrá atacar en su próximo turno.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 15
   },
   {
    "id": "amuletoraiz",
@@ -1066,7 +1121,8 @@
    "rl": {
     "hp": 2,
     "kw": "regenera"
-   }
+   },
+   "peso": 3
   },
   {
    "id": "grifo",
@@ -1094,7 +1150,8 @@
    "alfa": "flyAura",
    "rar": "L",
    "text": "Vuelo. Alfa: tus otros monstruos con Vuelo tienen +1 de ataque.",
-   "n": 2
+   "n": 2,
+   "peso": 14
   },
   {
    "id": "kirin",
@@ -1123,7 +1180,8 @@
    "rar": "E",
    "text": "Esquiva. Al nacer: roba 1 carta.",
    "n": 2,
-   "hfx": "draw1"
+   "hfx": "draw1",
+   "peso": 6
   },
   {
    "id": "polilla",
@@ -1152,7 +1210,8 @@
    "alfa": null,
    "rar": "R",
    "text": "Vuelo, Esquiva.",
-   "n": 2
+   "n": 2,
+   "peso": 16
   },
   {
    "id": "colibri",
@@ -1181,7 +1240,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Vuelo, Prisa.",
-   "n": 3
+   "n": 3,
+   "peso": 11
   },
   {
    "id": "corriente",
@@ -1192,7 +1252,8 @@
    "rar": "C",
    "text": "Un monstruo tuyo gana Vuelo este turno. Roba 1.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 5
   },
   {
    "id": "tormenta",
@@ -1203,7 +1264,8 @@
    "rar": "E",
    "text": "2 de daño a dos objetivos enemigos al azar (monstruos o huevos).",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 1
   },
   {
    "id": "nube",
@@ -1214,7 +1276,8 @@
    "rar": "C",
    "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, pierde 2 de ataque este turno y robas 1 carta.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 16
   },
   {
    "id": "alas",
@@ -1229,7 +1292,8 @@
    "rl": {
     "atk": 1,
     "kw": "vuelo"
-   }
+   },
+   "peso": 5
   },
   {
    "id": "leviatan",
@@ -1258,7 +1322,8 @@
    "alfa": null,
    "rar": "L",
    "text": "Coraza, Devorar.",
-   "n": 2
+   "n": 2,
+   "peso": 10
   },
   {
    "id": "tiburon",
@@ -1287,7 +1352,8 @@
    "alfa": null,
    "rar": "E",
    "text": "Prisa, Devorar.",
-   "n": 2
+   "n": 2,
+   "peso": 16
   },
   {
    "id": "rape",
@@ -1315,7 +1381,8 @@
    "alfa": "runa",
    "rar": "R",
    "text": "Devorar. Alfa: al nacer roba 1 carta.",
-   "n": 2
+   "n": 2,
+   "peso": 13
   },
   {
    "id": "pulpo",
@@ -1344,7 +1411,8 @@
    "rar": "C",
    "text": "Tentáculos. Al nacer: el monstruo enemigo más fuerte −2 de ataque.",
    "n": 3,
-   "hfx": "debuff2"
+   "hfx": "debuff2",
+   "peso": 4
   },
   {
    "id": "remolino",
@@ -1355,7 +1423,8 @@
    "rar": "C",
    "text": "Un monstruo enemigo en forma Cría o Adulto vuelve a ser huevo.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 6
   },
   {
    "id": "sirena",
@@ -1366,7 +1435,8 @@
    "rar": "R",
    "text": "Roba 2 cartas y pierdes 2 de vida.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 6
   },
   {
    "id": "corrienteab",
@@ -1377,7 +1447,8 @@
    "rar": "R",
    "text": "Cuando el rival equipa una reliquia, la destruye.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 1
   },
   {
    "id": "perla",
@@ -1393,7 +1464,8 @@
     "atk": 1,
     "hp": 2,
     "alfaKw": "devorar"
-   }
+   },
+   "peso": 10
   },
   {
    "id": "loboescarcha",
@@ -1408,11 +1480,11 @@
     ],
     [
      3,
-     3
+     4
     ],
     [
      4,
-     4
+     5
     ]
    ],
    "kw": [
@@ -1421,7 +1493,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Congelar.",
-   "n": 3
+   "n": 3,
+   "peso": 8
   },
   {
    "id": "yeti",
@@ -1447,7 +1520,8 @@
    "alfa": null,
    "rar": "C",
    "text": "",
-   "n": 3
+   "n": 3,
+   "peso": 14
   },
   {
    "id": "pinguino",
@@ -1474,7 +1548,8 @@
    "rar": "C",
    "text": "Al nacer: congela al monstruo enemigo más fuerte.",
    "n": 3,
-   "hfx": "freeze1"
+   "hfx": "freeze1",
+   "peso": 8
   },
   {
    "id": "foca",
@@ -1501,7 +1576,8 @@
    "rar": "C",
    "text": "Al nacer: roba 1 carta.",
    "n": 3,
-   "hfx": "draw1"
+   "hfx": "draw1",
+   "peso": 14
   },
   {
    "id": "mamut",
@@ -1529,7 +1605,8 @@
    "alfa": null,
    "rar": "R",
    "text": "Coraza.",
-   "n": 2
+   "n": 2,
+   "peso": 20
   },
   {
    "id": "sierpe",
@@ -1557,7 +1634,8 @@
    "alfa": "freezeall",
    "rar": "E",
    "text": "Congelar. Alfa: al nacer congela a todos los monstruos enemigos.",
-   "n": 2
+   "n": 2,
+   "peso": 10
   },
   {
    "id": "reinahielo",
@@ -1586,7 +1664,8 @@
    "alfa": "shatter",
    "rar": "L",
    "text": "Congelar, Coraza. Alfa: al nacer congela a todos los monstruos enemigos y destruye a los que ya estaban congelados o tienen 3 de vida o menos.",
-   "n": 2
+   "n": 2,
+   "peso": 11
   },
   {
    "id": "ventisca",
@@ -1597,29 +1676,32 @@
    "rar": "C",
    "text": "Congela un monstruo enemigo y roba 1 carta.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 20
   },
   {
    "id": "lanzahielo",
    "name": "Lanza de Hielo",
    "clan": "glaciar",
    "type": "hechizo",
-   "cost": 2,
+   "cost": 1,
    "rar": "C",
    "text": "2 de daño a un monstruo o huevo enemigo y lo congela.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 11
   },
   {
    "id": "eraglacial",
    "name": "Era Glacial",
    "clan": "glaciar",
    "type": "hechizo",
-   "cost": 4,
+   "cost": 3,
    "rar": "E",
    "text": "Congela a todos los monstruos enemigos y hace 1 de daño a todos los enemigos.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 10
   },
   {
    "id": "escarcha",
@@ -1630,7 +1712,8 @@
    "rar": "C",
    "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño y queda congelado.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 11
   },
   {
    "id": "murohielo",
@@ -1641,7 +1724,8 @@
    "rar": "R",
    "text": "Cuando un monstruo enemigo ataca, cancela el ataque.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 9
   },
   {
    "id": "corazonhielo",
@@ -1657,7 +1741,8 @@
     "atk": 1,
     "hp": 2,
     "kw": "congelar"
-   }
+   },
+   "peso": 15
   },
   {
    "id": "ciervo",
@@ -1671,11 +1756,11 @@
      3
     ],
     [
-     2,
+     3,
      4
     ],
     [
-     3,
+     4,
      5
     ]
    ],
@@ -1685,7 +1770,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Crecer.",
-   "n": 3
+   "n": 3,
+   "peso": 8
   },
   {
    "id": "jabali",
@@ -1696,14 +1782,14 @@
    "forms": [
     [
      2,
-     1
-    ],
-    [
-     3,
      2
     ],
     [
      3,
+     3
+    ],
+    [
+     4,
      3
     ]
    ],
@@ -1714,7 +1800,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Crecer, Prisa.",
-   "n": 3
+   "n": 3,
+   "peso": 20
   },
   {
    "id": "arana",
@@ -1741,7 +1828,8 @@
    "rar": "C",
    "text": "Al nacer: tu huevo más avanzado avanza 1 turno.",
    "n": 3,
-   "hfx": "growegg"
+   "hfx": "growegg",
+   "peso": 10
   },
   {
    "id": "hongo",
@@ -1770,7 +1858,8 @@
    "rar": "C",
    "text": "Crecer. Al nacer: roba 1 carta.",
    "n": 3,
-   "hfx": "draw1"
+   "hfx": "draw1",
+   "peso": 10
   },
   {
    "id": "oso",
@@ -1798,7 +1887,8 @@
    "alfa": null,
    "rar": "R",
    "text": "Crecer.",
-   "n": 2
+   "n": 2,
+   "peso": 24
   },
   {
    "id": "driade",
@@ -1825,7 +1915,8 @@
    "rar": "R",
    "text": "Al nacer: tus otros monstruos +1/+1.",
    "n": 2,
-   "hfx": "buffall"
+   "hfx": "buffall",
+   "peso": 9
   },
   {
    "id": "guardianent",
@@ -1854,7 +1945,8 @@
    "alfa": null,
    "rar": "E",
    "text": "Crecer, Regenera.",
-   "n": 2
+   "n": 2,
+   "peso": 8
   },
   {
    "id": "arbolmadre",
@@ -1882,7 +1974,8 @@
    "alfa": "buffall2",
    "rar": "L",
    "text": "Crecer. Alfa: al nacer tus otros monstruos +2/+2.",
-   "n": 2
+   "n": 2,
+   "peso": 4
   },
   {
    "id": "semilla",
@@ -1893,29 +1986,32 @@
    "rar": "C",
    "text": "Un huevo tuyo gana +2 de vida y avanza 1 turno. Si llega a 3, nace como Alfa en el acto.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 10
   },
   {
    "id": "furiasalvaje",
    "name": "Furia Salvaje",
    "clan": "bosque",
    "type": "hechizo",
-   "cost": 3,
+   "cost": 2,
    "rar": "C",
    "text": "Un monstruo tuyo gana +2/+2.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 11
   },
   {
    "id": "estampida",
    "name": "Estampida",
    "clan": "bosque",
    "type": "hechizo",
-   "cost": 4,
+   "cost": 3,
    "rar": "E",
    "text": "Tus monstruos ganan +1/+1.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 9
   },
   {
    "id": "zarzas",
@@ -1926,7 +2022,8 @@
    "rar": "C",
    "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 15
   },
   {
    "id": "coronahojas",
@@ -1942,7 +2039,8 @@
     "atk": 1,
     "hp": 1,
     "kw": "crecer"
-   }
+   },
+   "peso": 13
   },
   {
    "id": "esqueleto",
@@ -1970,7 +2068,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Revivir.",
-   "n": 3
+   "n": 3,
+   "peso": 16
   },
   {
    "id": "murcielago",
@@ -1999,7 +2098,8 @@
    "rar": "C",
    "text": "Vuelo. Al morir: 1 de daño al rival.",
    "n": 3,
-   "death": "face1"
+   "death": "face1",
+   "peso": 9
   },
   {
    "id": "gul",
@@ -2025,7 +2125,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Gana +1 de ataque cada vez que muere un monstruo.",
-   "n": 3
+   "n": 3,
+   "peso": 3
   },
   {
    "id": "espectro",
@@ -2052,7 +2153,8 @@
    "rar": "R",
    "text": "Al nacer: el monstruo enemigo más fuerte −2 de ataque.",
    "n": 2,
-   "hfx": "debuff2"
+   "hfx": "debuff2",
+   "peso": 14
   },
   {
    "id": "caballerohueso",
@@ -2080,7 +2182,8 @@
    "alfa": null,
    "rar": "R",
    "text": "Revivir.",
-   "n": 2
+   "n": 2,
+   "peso": 28
   },
   {
    "id": "liche",
@@ -2106,7 +2209,8 @@
    "alfa": "raise",
    "rar": "E",
    "text": "Alfa: al nacer devuelve a tu mano 2 monstruos de tu cementerio.",
-   "n": 2
+   "n": 2,
+   "peso": 4
   },
   {
    "id": "dragonhueso",
@@ -2135,7 +2239,8 @@
    "alfa": null,
    "rar": "L",
    "text": "Vuelo, Revivir.",
-   "n": 2
+   "n": 2,
+   "peso": 16
   },
   {
    "id": "exhumar",
@@ -2146,7 +2251,8 @@
    "rar": "C",
    "text": "El mejor monstruo de tu cementerio vuelve como huevo con 1 turno a una columna libre.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 9
   },
   {
    "id": "plaga",
@@ -2157,7 +2263,8 @@
    "rar": "R",
    "text": "2 de daño a TODOS los monstruos y huevos (también los tuyos).",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 3
   },
   {
    "id": "pacto",
@@ -2168,7 +2275,8 @@
    "rar": "C",
    "text": "Pierdes 3 de vida y robas 2 cartas.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 11
   },
   {
    "id": "tumba",
@@ -2179,7 +2287,8 @@
    "rar": "C",
    "text": "Cuando un monstruo tuyo es destruido, vuelve como huevo a su columna.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 10
   },
   {
    "id": "maldicion",
@@ -2190,7 +2299,8 @@
    "rar": "R",
    "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, pierde 2 de ataque para siempre.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 18
   },
   {
    "id": "craneo",
@@ -2205,7 +2315,8 @@
    "rl": {
     "atk": 1,
     "kw": "revivir"
-   }
+   },
+   "peso": 16
   },
   {
    "id": "escarabajosol",
@@ -2233,7 +2344,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Saqueo.",
-   "n": 3
+   "n": 3,
+   "peso": 8
   },
   {
    "id": "escorpion",
@@ -2261,7 +2373,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Veneno.",
-   "n": 3
+   "n": 3,
+   "peso": 6
   },
   {
    "id": "chacal",
@@ -2290,7 +2403,8 @@
    "alfa": null,
    "rar": "C",
    "text": "Prisa, Saqueo.",
-   "n": 3
+   "n": 3,
+   "peso": 19
   },
   {
    "id": "gusano",
@@ -2317,7 +2431,8 @@
    "rar": "R",
    "text": "Al nacer: el rival descarta una carta al azar.",
    "n": 2,
-   "hfx": "discard1"
+   "hfx": "discard1",
+   "peso": 16
   },
   {
    "id": "djinn",
@@ -2346,7 +2461,8 @@
    "alfa": null,
    "rar": "R",
    "text": "Vuelo, Saqueo.",
-   "n": 2
+   "n": 2,
+   "peso": 26
   },
   {
    "id": "esfinge",
@@ -2372,7 +2488,8 @@
    "alfa": "sphinx",
    "rar": "E",
    "text": "Alfa: al nacer robas 2 y el rival descarta 1 al azar.",
-   "n": 2
+   "n": 2,
+   "peso": 8
   },
   {
    "id": "faraon",
@@ -2400,7 +2517,8 @@
    "alfa": "pharaoh",
    "rar": "L",
    "text": "Saqueo. Alfa: al nacer el rival descarta 2 cartas al azar.",
-   "n": 2
+   "n": 2,
+   "peso": 6
   },
   {
    "id": "tormentaarena",
@@ -2411,7 +2529,8 @@
    "rar": "C",
    "text": "El rival descarta una carta al azar y tú robas 1.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 14
   },
   {
    "id": "oasis",
@@ -2422,7 +2541,8 @@
    "rar": "C",
    "text": "Recuperas 4 de vida.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 6
   },
   {
    "id": "simun",
@@ -2433,7 +2553,8 @@
    "rar": "R",
    "text": "3 de daño a un monstruo enemigo y el rival descarta una carta al azar.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 18
   },
   {
    "id": "trampaarena",
@@ -2444,7 +2565,8 @@
    "rar": "C",
    "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño.",
    "n": 3,
-   "kw": []
+   "kw": [],
+   "peso": 11
   },
   {
    "id": "emboscada",
@@ -2455,7 +2577,8 @@
    "rar": "R",
    "text": "Cuando el rival pone un huevo, vuelve a su mano.",
    "n": 2,
-   "kw": []
+   "kw": [],
+   "peso": 13
   },
   {
    "id": "escarabeo",
@@ -2470,7 +2593,8 @@
    "rl": {
     "atk": 1,
     "kw": "saqueo"
-   }
+   },
+   "peso": 10
   },
   {
    "id": "grifillo",
