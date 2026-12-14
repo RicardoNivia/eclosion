@@ -447,11 +447,6 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
-func _draw() -> void:
-	if _hover:
-		draw_rect(Rect2(Vector2(4, 4), size - Vector2(8, 8)), Color(1, 0.85, 0.4, 0.9), false, 4.0)
-
-
 func _box(pos: Vector2, sz: Vector2, fill: Color, border: Color, radius := 8) -> Panel:
 	var p := Panel.new()
 	p.position = pos
