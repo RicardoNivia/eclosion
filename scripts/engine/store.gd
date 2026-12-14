@@ -151,15 +151,32 @@ static func choose_start(clans: Array) -> void:
 
 ## Regalo diario: si es un día nuevo y quedan facciones bloqueadas, desbloquea una al azar.
 ## Devuelve la facción desbloqueada o "".
-static func daily_gift() -> String:
-	if needs_start() or unlocked.size() >= Data.clans.size() or gift_day == _today():
+## ¿Hay regalo de hoy por reclamar? (una facción nueva por día, que el jugador elige)
+static func gift_ready() -> bool:
+	return not needs_start() and unlocked.size() < Data.clans.size() and gift_day != _today()
+
+
+## Facciones que aún no tiene.
+static func locked_clans() -> Array:
+	return Data.clans.filter(func(k): return not unlocked.has(k))
+
+
+## Reclama el regalo de hoy desbloqueando la facción k (o una al azar si k no vale). Devuelve la facción.
+static func claim_gift(k := "") -> String:
+	if not gift_ready():
 		return ""
-	var locked: Array = Data.clans.filter(func(k): return not unlocked.has(k))
-	var k: String = locked[randi() % locked.size()]
+	var locked := locked_clans()
+	if not locked.has(k):
+		k = locked[randi() % locked.size()]
 	_unlock(k)
 	gift_day = _today()
 	save()
 	return k
+
+
+## Compatibilidad: regalo al azar.
+static func daily_gift() -> String:
+	return claim_gift()
 
 
 ## Cartas que se pueden conseguir en huevos (las del Pase no).

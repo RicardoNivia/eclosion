@@ -102,6 +102,11 @@ func _ready() -> void:
 	_show_setup()
 
 
+## Dificultad elegida. Quien nunca eligió una (jugador nuevo) empieza en Fácil.
+func _dif_key() -> String:
+	return Store.settings.get("dificultad", "facil")
+
+
 ## Ancho y alto lógicos reales: en 4:3 o 20:9 no son 1600×900 (stretch "expand").
 func _vw() -> float:
 	return size.x if size.x > 0 else 1600.0
@@ -332,7 +337,7 @@ func _show_setup() -> void:
 	var dif_info := DS.text("", 15, DS.TEXT_3, "body")
 	var dif_btns: Array = []
 	for k in DIFICULTAD:
-		var b := DS.chip(DIFICULTAD[k].name, Store.settings.get("dificultad", "normal") == k, 16)
+		var b := DS.chip(DIFICULTAD[k].name, _dif_key() == k, 16)
 		b.custom_minimum_size = Vector2(96, 40)
 		b.pressed.connect(func():
 			Store.settings["dificultad"] = k
@@ -342,7 +347,7 @@ func _show_setup() -> void:
 			dif_info.text = DIFICULTAD[k].info)
 		dif_btns.append(b)
 		drow.add_child(b)
-	dif_info.text = DIFICULTAD[Store.settings.get("dificultad", "normal")].info
+	dif_info.text = DIFICULTAD[_dif_key()].info
 	drow.add_child(dif_info)
 	box.add_child(drow)
 	DS.pop_in(card, 0.05)
@@ -418,7 +423,7 @@ func _start_deck(mine: Array) -> void:
 	var clan: String = my_clans[0]
 	var others: Array = Data.clans.filter(func(k): return not my_clans.has(k))
 	others.shuffle()
-	var dif: Dictionary = DIFICULTAD.get(Store.settings.get("dificultad", "normal"), DIFICULTAD.normal)
+	var dif: Dictionary = DIFICULTAD.get(_dif_key(), DIFICULTAD.normal)
 	var enemy_clans: Array = others.slice(0, dif.clans)
 	var enemy: String = enemy_clans[0]
 	_apply_board()
@@ -781,7 +786,7 @@ func _check_end() -> bool:
 	Sfx.music("")
 	Sfx.play("victoria" if won else "derrota", 0.0, 1.0, 0.0)
 	# gemas con tope diario (Store.duel_prize las suma y guarda); Difícil paga más al ganar
-	var prize := Store.duel_prize(won, Store.settings.get("dificultad", "normal") == "dificil")
+	var prize := Store.duel_prize(won, _dif_key() == "dificil")
 	btn_next.visible = false
 	btn_attack_all.visible = false
 	_clear_choices()
@@ -830,6 +835,16 @@ func _check_end() -> bool:
 	reward.add_child(DS.text("+%d gemas" % prize.gems, 30, DS.TEXT, "display"))
 	reward.add_child(DS.text("   ·   %d rondas" % (g.turn_no / 2 + 1), 18, DS.TEXT_3, "body"))
 	box.add_child(reward)
+	var resumen := DS.text("Daño al rival %d  ·  Monstruos nacidos %d (Alfas %d)  ·  Piezas rivales destruidas %d" % [_stats.dmg, _stats.hatch, _stats.alfa, _stats.kills], 16, DS.TEXT_2, "body")
+	resumen.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(resumen)
+	var uso := DS.text("Las gemas sirven para abrir huevos en el Nido y conseguir cartas nuevas.", 15, DS.TEXT_3, "body")
+	uso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(uso)
+	if won and _dif_key() == "facil":
+		var up := DS.text("¿Listo para más? Prueba la dificultad Normal: paga lo mismo y el rival juega mejor.", 16, DS.AMBER_300, "body_bold")
+		up.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(up)
 	var note := ""
 	if prize.first:
 		note = "Incluye +%d por tu primera victoria del día." % Store.FIRST_WIN_BONUS
@@ -1065,6 +1080,24 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 # ------------------------------------------------------------------ eventos, registro y avisos
 ## Reproduce en orden los eventos del motor. Es una corrutina: los ataques y eclosiones esperan a su animación.
+var _stats := {"dmg": 0, "hatch": 0, "alfa": 0, "kills": 0}   ## resumen del duelo para la pantalla final
+
+
+func _count_stat(e: Dictionary) -> void:
+	match e.t:
+		"dmgp":
+			if e.p == 1:
+				_stats.dmg += int(e.n)
+		"hatch":
+			if e.e.owner == 0:
+				_stats.hatch += 1
+				if e.e.form == 3:
+					_stats.alfa += 1
+		"kill":
+			if e.e.owner == 1:
+				_stats.kills += 1
+
+
 func _flush() -> void:
 	if g == null:
 		return
@@ -1073,6 +1106,7 @@ func _flush() -> void:
 	for e in evs:
 		if not is_inside_tree():
 			return
+		_count_stat(e)
 		match e.t:
 			"log":
 				var col := "#f4ecd8"

@@ -3,7 +3,7 @@
 class_name CollectionScreen
 extends Control
 
-var SCALE := 0.62 if DS.touch else 0.5   ## cartas más grandes en pantallas táctiles
+var SCALE := 0.7 if DS.touch else 0.58   ## cartas más grandes en pantallas táctiles
 var filter := "todas"
 var only_missing := false
 var prog_l: Label
@@ -185,6 +185,9 @@ func _zoom(cv: CardView) -> void:
 		vb.add_child(mk)
 		var why := DS.text(err, 15, DS.DANGER if err != "" else DS.TEXT_3)
 		vb.add_child(why)
+		var oro := DS.text("El oro sale de las copias que pasan de %d: cada carta repetida de más se convierte en oro." % GameConfig.MAX_COPIES, 15, DS.TEXT_3)
+		oro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		vb.add_child(oro)
 		mk.pressed.connect(func():
 			if Store.craft(c.id):
 				Sfx.play("eclosion", -4.0)

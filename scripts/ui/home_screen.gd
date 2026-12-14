@@ -30,9 +30,8 @@ func _ready() -> void:
 	if Store.needs_start():
 		_welcome.call_deferred()
 	else:
-		var k := Store.daily_gift()
-		if k != "":
-			_gift.call_deferred(k)
+		if Store.gift_ready():
+			_pick_gift.call_deferred()
 
 
 # ------------------------------------------------------------------ bienvenida y regalo diario
@@ -41,7 +40,7 @@ func _welcome() -> void:
 	var layer := _modal()
 	var p := DS.glass("glass", 28)
 	p.custom_minimum_size = Vector2(820, 0)
-	p.position = Vector2(get_viewport_rect().size.x / 2.0 - 410, 90)
+	p.position = Vector2(get_viewport_rect().size.x / 2.0 - 410, 30 if get_viewport_rect().size.y < 860 else 60)
 	layer.add_child(p)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 14)
@@ -54,7 +53,7 @@ func _welcome() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
+	grid.add_theme_constant_override("v_separation", 10)
 	vb.add_child(grid)
 	var picked: Array = []
 	var go := DS.btn("Elige 2 facciones", "play", "swords", 22)
@@ -66,6 +65,14 @@ func _welcome() -> void:
 		b.icon = DS.icon_tex("dot", 14, Data.clan_color(k, "acc"))
 		b.custom_minimum_size = Vector2(375, 64)
 		b.tooltip_text = Data.clan_styles[k]
+		# la descripción va a la vista bajo el botón (en táctil no hay tooltips)
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 4)
+		cell.add_child(b)
+		var desc := DS.text(Data.clan_styles[k], 15, DS.TEXT_2)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.custom_minimum_size = Vector2(375, 0)
+		cell.add_child(desc)
 		b.pressed.connect(func():
 			if picked.has(k):
 				picked.erase(k)
@@ -73,16 +80,59 @@ func _welcome() -> void:
 				picked.append(k)
 			for kk in btns:
 				btns[kk].set_variant("primary" if picked.has(kk) else "secondary")
+				for st in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color"]:
+					btns[kk].add_theme_color_override(st, Color.WHITE)   # el punto conserva el color de la facción
 			go.disabled = picked.size() < 2
 			go.text = "Empezar con %s" % " y ".join(picked.map(func(x): return Data.clan_names[x])) if picked.size() == 2 else "Elige 2 facciones")
 		btns[k] = b
-		grid.add_child(b)
+		grid.add_child(cell)
 	vb.add_child(go)
 	go.pressed.connect(func():
 		Store.choose_start(picked)
 		Sfx.play("eclosion", -2.0)
 		layer.queue_free()
 		get_meta("main").go("home"))
+	DS.pop_in(p, 0.1)
+
+
+## Regalo de hoy: el jugador elige qué facción desbloquear (con su descripción a la vista).
+func _pick_gift() -> void:
+	var layer := _modal()
+	var p := DS.glass("glass", 28)
+	p.surf.apply({"glow_col": Color(DS.AMBER, 0.6), "glow": 0.8})
+	p.custom_minimum_size = Vector2(820, 0)
+	p.position = Vector2(get_viewport_rect().size.x / 2.0 - 410, 30 if get_viewport_rect().size.y < 860 else 70)
+	layer.add_child(p)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	p.add_child(vb)
+	vb.add_child(DS.overline("Regalo de hoy"))
+	vb.add_child(DS.text("Elige una facción nueva", 34, DS.TEXT, "display"))
+	var sub := DS.text("Recibes su baraja inicial. Mañana podrás elegir otra.", 18, DS.TEXT_2)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(sub)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 10)
+	vb.add_child(grid)
+	for k in Store.locked_clans():
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 4)
+		var b := DS.btn(Data.clan_names[k], "secondary", "", 19)
+		b.icon = DS.icon_tex("dot", 14, Data.clan_color(k, "acc"))
+		b.custom_minimum_size = Vector2(375, 60)
+		b.pressed.connect(func():
+			var got := Store.claim_gift(k)
+			layer.queue_free()
+			if got != "":
+				_gift(got))
+		cell.add_child(b)
+		var desc := DS.text(Data.clan_styles[k], 15, DS.TEXT_2)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.custom_minimum_size = Vector2(375, 0)
+		cell.add_child(desc)
+		grid.add_child(cell)
 	DS.pop_in(p, 0.1)
 
 

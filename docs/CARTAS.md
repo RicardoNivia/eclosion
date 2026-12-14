@@ -64,7 +64,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `raices` | Raíces | Trampa | Común | — | Cuando un monstruo enemigo sin Vuelo ataca directo, cancela el ataque. |
 | `concha` | Concha de Lodo | Reliquia | Común | 1 maná | +1/+2 al monstruo equipado. |
 | `hidra` | Hidra del Fango | Monstruo | Legendaria | 2/3 · 4/5 · 6/7 | Regenera. Alfa: al atacar golpea también las columnas vecinas. |
-| `mantis` | Mantis Pantanosa | Monstruo | Rara | 2/2 · 3/3 · 4/3 | Veneno, Prisa. |
+| `mantis` | Mantis Pantanosa | Monstruo | Rara | 1/2 · 2/3 · 4/3 | Veneno, Prisa. |
 | `tortuga` | Tortuga Musgo | Monstruo | Común | 1/5 · 2/6 · 3/8 | Regenera. |
 | `luciernaga` | Luciérnaga Fétida | Monstruo | Común | 1/3 · 2/4 · 3/4 | Al nacer: roba 1 carta. |
 | `esporas` | Esporas | Hechizo | Común | 1 maná | Un monstruo enemigo pierde 2 de vida al inicio de cada turno de su dueño. |

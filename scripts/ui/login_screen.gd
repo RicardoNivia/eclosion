@@ -22,7 +22,7 @@ func _ready() -> void:
 	var logo := DS.logo(1.13)
 	logo.position = Vector2(120, 190)
 	add_child(logo)
-	var pitch := DS.text("Ocho facciones. Ciento treinta y una criaturas.\nTú decides cuándo nacen.", 22, Color(DS.PEARL, 0.85), "body")
+	var pitch := DS.text("Ocho facciones. Ciento treinta y una cartas.\nTú decides cuándo nacen.", 22, Color(DS.PEARL, 0.85), "body")
 	pitch.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pitch.position = Vector2(120, 590)
 	pitch.size = Vector2(640, 70)
@@ -97,7 +97,7 @@ func _build_form() -> void:
 			line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			sep.add_child(line)
 	body.add_child(sep)
-	var guest := DS.btn("Jugar sin cuenta", "ghost", "user", 18)
+	var guest := DS.btn("Jugar sin cuenta", "secondary", "user", 18)   # bien visible: es la forma más rápida de empezar
 	guest.tooltip_text = "Tu progreso se guarda solo en este equipo. Puedes crear una cuenta después."
 	guest.custom_minimum_size = Vector2(0, 50)
 	guest.pressed.connect(func():
@@ -105,6 +105,10 @@ func _build_form() -> void:
 		Store.save()
 		get_meta("main").go("home"))
 	body.add_child(guest)
+	var gnote := DS.text("Tu progreso se guarda en este equipo; puedes crear una cuenta después.", 14, DS.TEXT_3)
+	gnote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gnote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(gnote)
 	# servidor (para probar en otro equipo o en el celular)
 	var srv := HBoxContainer.new()
 	srv.add_theme_constant_override("separation", 8)
@@ -124,7 +128,8 @@ func _build_form() -> void:
 	body.add_child(adv)
 	body.add_child(srv)
 	DS.stagger(body.get_children(), 0.05, 0.04)
-	(name_in if name_in else email_in).grab_focus.call_deferred()
+	if not DS.touch:   # en el teléfono el foco abre el teclado y tapa «Jugar sin cuenta»
+		(name_in if name_in else email_in).grab_focus.call_deferred()
 
 
 func _field(parent: Control, icn: String, ph: String, secret: bool) -> LineEdit:

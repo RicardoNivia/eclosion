@@ -513,10 +513,43 @@ func _show_results(res: Array, n: int) -> void:
 			it.aura.visible = true
 		_tag_chip(it.slot, it.r, 0.0)
 	st.done = true
+	# ya reveladas: tocar una carta la muestra en grande (en la tanda de 10 son pequeñas)
+	for it in items:
+		it.slot.mouse_filter = Control.MOUSE_FILTER_STOP
+		it.slot.gui_input.connect(func(ev):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				_zoom_card(reveal, it.r.c, it.r.fin))
 	_summary(res)
+	if n > 1:
+		var tip := DS.text("Toca una carta para verla en grande.", 16, DS.TEXT_3)
+		tip.position = Vector2(0, 84)
+		tip.size = Vector2(1600, 20)
+		tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		reveal.add_child(tip)
 	close.text = "Continuar"
 	close.set_variant("primary")
 	DS.pop(close)
+
+
+## Muestra una carta en grande sobre el revelado; un toque en cualquier lado la cierra.
+func _zoom_card(parent: Control, c: Dictionary, fin) -> void:
+	var layer := Control.new()
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(layer)
+	var shade := ColorRect.new()
+	shade.color = Color(DS.INK_900, 0.85)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: layer.queue_free())
+	layer.add_child(shade)
+	var big := CardView.new().setup(c, fin)
+	var vs := get_viewport_rect().size
+	var k := minf(1.35, (vs.y - 120.0) / CardView.H)
+	big.position = vs / 2.0 - Vector2(CardView.W, CardView.H) / 2.0
+	big.scale = Vector2(k * 0.85, k * 0.85)
+	big.pressed.connect(func(_c): layer.queue_free())
+	layer.add_child(big)
+	big.create_tween().tween_property(big, "scale", Vector2(k, k), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Sfx.play("carta", -6.0)
 
 
 ## Voltea un grupo de cartas en oleada (cada una un poco después de la anterior) con su efecto.

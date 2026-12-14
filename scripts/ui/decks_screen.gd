@@ -6,7 +6,7 @@
 class_name DecksScreen
 extends Control
 
-var SCALE := 0.46 if DS.touch else 0.36   ## cartas más grandes en pantallas táctiles
+var SCALE := 0.5 if DS.touch else 0.42   ## cartas más grandes en pantallas táctiles
 const TYPES := [["todos", "Todo"], ["monstruo", "Monstruos"], ["hechizo", "Hechizos"], ["trampa", "Trampas"], ["reliquia", "Reliquias"]]
 const OK_COL := Color("9dffb0")
 const BAD_COL := Color("ff9d8a")
