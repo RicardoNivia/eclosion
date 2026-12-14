@@ -515,6 +515,10 @@ func hatch(q: PlayerState, e: Ent, form: int) -> void:
 	e.form = form
 	e.atk = e.card.forms[form - 1][0]
 	e.hp = e.card.forms[form - 1][1] + e.hp_bonus   # hp_bonus: vida que conserva del huevo (Abrazo Abisal)
+	if form == 3:
+		# premio por esperar: el Alfa nace algo más fuerte (GameConfig o opts para simular)
+		e.atk += int(opts.get("alfa_atk", GameConfig.ALFA_ATK))
+		e.hp += int(opts.get("alfa_hp", GameConfig.ALFA_HP))
 	e.dodge = true
 	if form == 1:
 		e.tmp += int(opts.get("cria_rush", GameConfig.CRIA_RUSH))   # la Cría pega más fuerte el turno en que nace

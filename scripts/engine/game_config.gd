@@ -2,7 +2,7 @@
 class_name GameConfig
 extends RefCounted
 
-const HP := 20
+const HP := 24
 const HAND_FIRST := 4
 const HAND_SECOND := 5
 const MAX_HAND := 6
@@ -11,6 +11,8 @@ const MAX_MANA := 5
 const EGG_HP := 3
 const CORAZA_EGG_HP := 4
 const EGG_GROW := 1
+const ALFA_ATK := 1          ## ataque extra de todo monstruo que nace como Alfa
+const ALFA_HP := 1           ## vida extra de todo monstruo que nace como Alfa
 const DRAW := 1
 const VINC := 2           ## monstruos de una facción para activar su Vínculo
 const DECK_SIZE := 30

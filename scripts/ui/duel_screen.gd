@@ -17,10 +17,10 @@ const COACH := {
 	"batalla": ["Batalla", "Cada monstruo ataca lo que tiene justo enfrente; si la columna del rival está vacía, golpea al rival. Toca los que brillan o usa «Atacar con todos»."],
 	"descarte": ["Mano llena", "Solo puedes tener 6 cartas. Toca la que quieras soltar para poder robar."],
 }
-const HOW_TO := """[b]Objetivo:[/b] deja al rival en 0 de vida (empiezan con 20; 23 con una baraja de una sola facción).
+const HOW_TO := """[b]Objetivo:[/b] deja al rival en 0 de vida (empiezan con 24; 27 con una baraja de una sola facción).
 [b]Mano inicial:[/b] antes de empezar puedes devolver al mazo las cartas que no quieras y robar otras tantas.
 
-[b]1 · Eclosión.[/b] Cada huevo suma 1 turno. Con 1 turno puede nacer como Cría; con 2, como Cría o Adulto. Si esperas, al tercer turno nace solo como [color=#ffd27a]Alfa[/color], su forma más fuerte.
+[b]1 · Eclosión.[/b] Cada huevo suma 1 turno. Con 1 turno puede nacer como Cría; con 2, como Cría o Adulto. Si esperas, al tercer turno nace solo como [color=#ffd27a]Alfa[/color], su forma más fuerte, con +1/+1 de premio por esperar.
 [b]2 · Robo.[/b] Robas 1 carta y tu maná sube 1 (hasta 5).
 [b]3 · Principal.[/b] Juega cartas pagando maná:
   · [b]Monstruo[/b]: va como huevo a una columna vacía. Común y Rara cuestan 1, Épica y Legendaria 2 (algunas 3). El huevo queda protegido hasta tu siguiente turno.
@@ -938,10 +938,12 @@ func _offer_hatch(e: Ent) -> void:
 				safe = form
 	var title := "¿Cómo nace %s?" % e.card.name
 	if danger:
-		title = ("¡Peligro! Si esperas, el rival destruye este huevo. ¿Cómo nace %s?" % e.card.name) if safe > 0 else ("¡Peligro! El rival puede destruir este huevo y ninguna forma aguanta su golpe. ¿Cómo nace %s?" % e.card.name)
+		title = ("¡Peligro! Si esperas, el rival destruye este huevo. ¿Cómo nace %s?" % e.card.name) if safe > 0 else ("¡Peligro! Ninguna forma aguanta el golpe del rival: que nazca lo más fuerte posible para devolver el daño. ¿Cómo nace %s?" % e.card.name)
+		if safe == 0:
+			safe = mini(e.counter, 2)   # si nada aguanta, la forma más fuerte al menos pega más
 	_show_prompt(title)
 	# primero la opción recomendada, con lo que se gana escrito en el botón (en táctil no hay tooltips)
-	var a: Array = e.card.forms[2]
+	var a: Array = [e.card.forms[2][0] + GameConfig.ALFA_ATK, e.card.forms[2][1] + GameConfig.ALFA_HP]   # con el premio del Alfa
 	var faltan: int = maxi(3 - e.counter, 1)
 	var no := DS.btn("Esperar → Alfa ⚔ %d ♥ %d en %d turno%s" % [a[0], a[1], faltan, "" if faltan == 1 else "s"], "secondary" if danger else "primary", "", 17)
 	no.custom_minimum_size = Vector2(0, 54)
@@ -974,6 +976,11 @@ func _offer_hatch(e: Ent) -> void:
 		choice_box.add_child(b)
 	if danger:
 		choice_box.move_child(no, -1)   # con peligro, esperar va al final
+		# la recomendada va primera (un novato toca lo primero que ve)
+		for ch in choice_box.get_children():
+			if ch is DS.Btn and ch.variant == "primary":
+				choice_box.move_child(ch, 0)
+				break
 	_place_prompt()
 
 
@@ -1093,10 +1100,17 @@ func _show_prompt(title: String) -> void:
 func _sync_next_variant() -> void:
 	if btn_next == null or g == null:
 		return
-	var wait := prompt.visible or (phase == "principal" and g.cur == 0 and me.hand.any(_playable))
-	var nv := "secondary" if wait else "primary"
+	var cards_left: bool = phase == "principal" and g.cur == 0 and me.hand.any(_playable)
+	# sin cartas por jugar pero con maná para Incubar: Incubar es la acción recomendada
+	var inc: bool = phase == "principal" and g.cur == 0 and not cards_left and not prompt.visible and btn_incubar.visible and not g.incubar_targets(me).is_empty()
+	# en batalla, mientras alguien pueda atacar, la acción es «Atacar con todos», no terminar el turno
+	var atk: bool = phase == "batalla" and btn_attack_all.visible and not btn_attack_all.disabled
+	var nv := "secondary" if (prompt.visible or cards_left or inc or atk) else "primary"
 	if btn_next.variant != nv:
 		btn_next.set_variant(nv)
+	var iv := "primary" if inc else "secondary"
+	if btn_incubar.variant != iv:
+		btn_incubar.set_variant(iv)
 
 
 func _place_prompt() -> void:
@@ -1473,7 +1487,6 @@ func _refresh(sync_board := true) -> void:
 	hint_l.text = _hint()
 	btn_next.text = {"eclosion": "Ir a Robo", "robo": "Robar carta", "descarte": "Descartar la peor", "principal": "Ir a Batalla", "batalla": "Terminar turno", "bot": "Turno del rival"}.get(phase, "…")
 	btn_next.disabled = _locked() or not ["eclosion", "robo", "descarte", "principal", "batalla"].has(phase)
-	_sync_next_variant()
 	btn_attack_all.visible = phase == "batalla"
 	if phase == "batalla":
 		var can_any := false
@@ -1485,6 +1498,7 @@ func _refresh(sync_board := true) -> void:
 		btn_attack_all.disabled = true
 	btn_incubar.visible = phase == "principal" and g.opts.get("incubar", GameConfig.RULE_INCUBAR)
 	btn_incubar.disabled = _locked() or g.incubar_targets(me).is_empty()
+	_sync_next_variant()
 	if not sync_board:
 		_draw_hand()
 		return
@@ -1622,7 +1636,7 @@ func _inspect_slot(side: int, col: int) -> void:
 		t = "[b]HUEVO[/b] · Incubación %d/3 · Vida %d" % [mini(e.counter, 3), e.hp]
 		if e.counter >= 2:
 			t += "\n[color=#ffd27a]Nace como Alfa al empezar tu próximo turno (no hace falta incubarlo).[/color]"
-		t += "\nNace como: Cría %d/%d (1) · Adulto %d/%d (2) · Alfa %d/%d (3)" % [f[0][0], f[0][1], f[1][0], f[1][1], f[2][0], f[2][1]]
+		t += "\nNace como: Cría %d/%d (1) · Adulto %d/%d (2) · Alfa %d/%d (3)" % [f[0][0], f[0][1], f[1][0], f[1][1], f[2][0] + GameConfig.ALFA_ATK, f[2][1] + GameConfig.ALFA_HP]
 		if e.shield:
 			t += "\n[color=#9fd8ff]Protegido hasta tu próximo turno.[/color]"
 	else:
@@ -1643,7 +1657,7 @@ func _inspect_hand(c: Dictionary) -> void:
 	var t := "[b]%s[/b] · Coste [color=#5ee7ff]%d[/color] de maná\n[color=#cccccc]%s[/color]" % [Data.type_names[c.type].to_upper(), cost, what.get(c.type, "")]
 	if c.type == "monstruo":
 		var f: Array = c.forms
-		t += "\nCría %d/%d · Adulto %d/%d · Alfa %d/%d" % [f[0][0], f[0][1], f[1][0], f[1][1], f[2][0], f[2][1]]
+		t += "\nCría %d/%d · Adulto %d/%d · Alfa %d/%d (con su +%d/+%d de Alfa)" % [f[0][0], f[0][1], f[1][0], f[1][1], f[2][0] + GameConfig.ALFA_ATK, f[2][1] + GameConfig.ALFA_HP, GameConfig.ALFA_ATK, GameConfig.ALFA_HP]
 	t += _kw_lines(c.kw)
 	if g != null and phase == "principal":
 		if c.type == "trampa" and not g.can_runa(me, c):

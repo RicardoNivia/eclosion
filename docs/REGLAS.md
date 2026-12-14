@@ -1,7 +1,7 @@
 # ECLOSIÓN — Reglas del juego
 
 ## Objetivo
-Cada jugador empieza con **20 de vida** (**23** si su baraja es de una sola facción). Gana quien deje al rival en 0.
+Cada jugador empieza con **24 de vida** (**27** si su baraja es de una sola facción). Gana quien deje al rival en 0.
 
 ## Barajas
 - **30 cartas**, de **hasta 2 facciones**, con **máximo 3 copias** de cada carta (**2** si es Legendaria).
@@ -14,7 +14,7 @@ Cada jugador empieza con **20 de vida** (**23** si su baraja es de una sola facc
 - Hasta 5 **runas** (trampas boca abajo) por jugador.
 
 ## Turno
-1. **Eclosión:** cada huevo suma 1 turno de incubación y +1 de vida. Con 1 o 2 turnos puedes hacerlo nacer como **Cría** (1) o **Adulto** (2). Con 3 turnos nace solo como **Alfa**. Si un efecto (Calor del Nido, Semilla, Araña…) lleva un huevo a 3 turnos, nace como Alfa en el acto.
+1. **Eclosión:** cada huevo suma 1 turno de incubación y +1 de vida. Con 1 o 2 turnos puedes hacerlo nacer como **Cría** (1) o **Adulto** (2). Con 3 turnos nace solo como **Alfa**, con **+1/+1** extra sobre lo que dice la carta (premio por esperar). Si un efecto (Calor del Nido, Semilla, Araña…) lleva un huevo a 3 turnos, nace como Alfa en el acto.
 2. **Robo:** robas 1 carta (no en el primer turno de la partida). El maná sube 1 por turno, hasta 5.
 3. **Principal:** juega cartas pagando maná.
    - **Monstruo** (cuesta según su rareza: Común y Rara 1 maná, Épica y Legendaria 2; Dragón Osario, Reina del Glaciar, Hidra y Ave Aurora 3): se pone como huevo en una columna vacía. El huevo tiene 3 de vida (4 con Coraza) y queda **protegido** hasta tu siguiente turno: los ataques a esa columna pasan directo al jugador.
