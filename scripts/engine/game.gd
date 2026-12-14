@@ -88,6 +88,39 @@ func draw(q: PlayerState, silent := false) -> void:
 		dmg_p(q, q.fat, "mazo vacío")
 
 
+## Cambio de mano inicial (antes del primer turno): las cartas elegidas vuelven al mazo
+## y se roban otras tantas. Las devueltas no pueden salir en el reemplazo. Devuelve cuántas cambió.
+func mulligan(q: PlayerState, cards: Array) -> int:
+	var back: Array = []
+	for c in cards:
+		var i: int = q.hand.find(c)
+		if i >= 0:
+			q.hand.remove_at(i)
+			back.append(c)
+	for c in back:
+		draw(q, true)
+	for c in back:
+		q.deck.append(c)
+	if not back.is_empty():
+		Rules.shuffle(q.deck, rng)
+	return back.size()
+
+
+## Qué cartas cambia el bot: las caras (coste 3 o más) y, si no tiene monstruos, todo menos una trampa.
+func bot_mulligan(q: PlayerState) -> Array:
+	var out: Array = []
+	var has_mon := q.hand.any(func(c): return c.type == "monstruo" and int(c.cost) <= 2)
+	var traps := 0
+	for c in q.hand:
+		if c.type == "trampa":
+			traps += 1
+			if traps > (2 if has_mon else 1):
+				out.append(c)
+		elif int(c.cost) >= 3 or not has_mon:
+			out.append(c)
+	return out
+
+
 func dmg_p(q: PlayerState, n: int, src: String) -> void:
 	if n <= 0:
 		return
@@ -957,6 +990,9 @@ func bot_attack_step(q: PlayerState, c: int) -> bool:
 ## Simula una partida bot contra bot. Devuelve la partida terminada.
 static func simulate(deck_a: Array, deck_b: Array, options: Dictionary = {}) -> Game:
 	var g = Game.new(deck_a, deck_b, options)
+	if options.get("mulligan", true):
+		for q in g.p:
+			g.mulligan(q, g.bot_mulligan(q))
 	var guard = 0
 	while g.winner == -1 and guard < 120:
 		guard += 1

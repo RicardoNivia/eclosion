@@ -18,6 +18,7 @@ const COACH := {
 	"descarte": ["Mano llena", "Solo puedes tener 6 cartas. Toca la que quieras soltar para poder robar."],
 }
 const HOW_TO := """[b]Objetivo:[/b] deja al rival en 0 de vida (empiezan con 20; 23 con una baraja de una sola facción).
+[b]Mano inicial:[/b] antes de empezar puedes devolver al mazo las cartas que no quieras y robar otras tantas.
 
 [b]1 · Eclosión.[/b] Cada huevo suma 1 turno. Con 1 o 2 turnos puede nacer como Cría o Adulto; con 3 nace solo como [color=#ffd27a]Alfa[/color], su forma más fuerte.
 [b]2 · Robo.[/b] Robas 1 carta y tu maná sube 1 (hasta 5).
@@ -429,6 +430,147 @@ func _start_deck(mine: Array) -> void:
 	hud_bot.set_clan(enemy)
 	_log("[color=#e9c46a]Duelo: %s contra %s.[/color] Terrenos: %s." % [" + ".join(my_clans.map(func(k): return Data.clan_names[k])), " + ".join(enemy_clans.map(func(k): return Data.clan_names[k])), ", ".join(g.terrain.map(func(k): return Data.clan_names[k]))])
 	_log("Empiezas tú." if g.first == 0 else "Empieza el rival.")
+	_show_mulligan()
+
+
+# ------------------------------------------------------------------ mano inicial
+var _mull_marked: Array = []   ## índices de las cartas de la mano inicial que se van a cambiar
+
+
+## Mano inicial: el jugador toca las cartas que quiere devolver al mazo y roba otras tantas.
+func _show_mulligan() -> void:
+	phase = "mulligan"
+	_mull_marked.clear()
+	for ch in setup_layer.get_children():
+		ch.queue_free()
+	var shade := ColorRect.new()
+	shade.color = Color(DS.INK_900, 0.78)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	setup_layer.add_child(shade)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 18)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	setup_layer.add_child(box)
+	var ov := DS.overline("Empiezas tú" if g.first == 0 else "Empieza el rival · robas una carta más", DS.AMBER_300, 16)
+	ov.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(ov)
+	var t := DS.brand_text("MANO INICIAL", 54)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(t)
+	var sub := DS.text("Toca las cartas que quieras devolver al mazo: robarás otras tantas. Solo puedes hacerlo ahora.", 19, DS.TEXT_2, "body")
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(sub)
+	var row := HBoxContainer.new()
+	row.name = "MullRow"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	box.add_child(row)
+	var ok := DS.btn("Mantener mano", "play", "check", 22)
+	ok.name = "MullOk"
+	ok.custom_minimum_size = Vector2(300, 64)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ok.pressed.connect(_confirm_mulligan)
+	box.add_child(ok)
+	_mull_fill(row, me.hand, true, [])
+	box.modulate.a = 0.0
+	box.create_tween().tween_property(box, "modulate:a", 1.0, 0.35)
+
+
+## Escala de las cartas del panel: que quepan todas a lo ancho y a lo alto de la pantalla.
+func _mull_scale(n: int) -> float:
+	var s := minf((_vw() - 120.0) / (maxf(n, 1) * (CardView.W + 18.0)), (_vh() * 0.5) / CardView.H)
+	return clampf(s, 0.35, 0.8 if DS.touch else 0.62)
+
+
+## Pone las cartas en la fila. Si `pick`, cada toque marca o desmarca la carta; `fresh` son los
+## índices de las cartas recién robadas (se resaltan).
+func _mull_fill(row: HBoxContainer, cards: Array, pick: bool, fresh: Array) -> void:
+	for ch in row.get_children():
+		ch.queue_free()
+	var sc := _mull_scale(cards.size())
+	for i in cards.size():
+		var holder := Control.new()
+		holder.custom_minimum_size = Vector2(CardView.W, CardView.H) * sc
+		holder.mouse_filter = Control.MOUSE_FILTER_STOP if pick else Control.MOUSE_FILTER_IGNORE
+		var cv := CardView.new().setup(cards[i])
+		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cv.pivot_offset = Vector2.ZERO   # escala desde la esquina: así la carta llena su hueco
+		cv.scale = Vector2(sc, sc)
+		holder.add_child(cv)
+		var mark := Control.new()
+		mark.name = "Mark"
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		mark.visible = false
+		var x := UiKit.label("✕\nCambiar", 30, Color("ff7a66"))
+		x.add_theme_constant_override("outline_size", 8)
+		x.add_theme_color_override("font_outline_color", Color.BLACK)
+		x.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		x.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		x.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		mark.add_child(x)
+		holder.add_child(mark)
+		if fresh.has(i):
+			var nl := UiKit.label("¡Nueva!", 24, DS.AMBER_300)
+			nl.add_theme_constant_override("outline_size", 8)
+			nl.add_theme_color_override("font_outline_color", Color.BLACK)
+			nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			nl.position = Vector2(0, holder.custom_minimum_size.y + 6)   # debajo de la carta
+			nl.size = Vector2(holder.custom_minimum_size.x, 30)
+			holder.add_child(nl)
+			DS.pop_in(holder, 0.1)
+		if pick:
+			holder.gui_input.connect(_mull_toggle.bind(i, holder))
+		row.add_child(holder)
+
+
+func _mull_toggle(ev: InputEvent, i: int, holder: Control) -> void:
+	if not (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if _mull_marked.has(i):
+		_mull_marked.erase(i)
+	else:
+		_mull_marked.append(i)
+	holder.get_node("Mark").visible = _mull_marked.has(i)
+	# la carta marcada se oscurece (el marco tiene bordes transparentes: un velo no calzaría)
+	holder.get_child(0).modulate = Color(0.4, 0.4, 0.4) if _mull_marked.has(i) else Color.WHITE
+	Sfx.play("carta")
+	var ok: Button = setup_layer.find_child("MullOk", true, false)
+	if ok:
+		ok.text = "Mantener mano" if _mull_marked.is_empty() else "Cambiar %d carta%s" % [_mull_marked.size(), "" if _mull_marked.size() == 1 else "s"]
+
+
+## Aplica el cambio del jugador y el del rival, muestra las cartas nuevas un momento y empieza.
+func _confirm_mulligan() -> void:
+	if phase != "mulligan":
+		return
+	phase = "mulligan_done"
+	var keep_cards: Array = []
+	var back: Array = []
+	for i in me.hand.size():
+		if _mull_marked.has(i):
+			back.append(me.hand[i])
+		else:
+			keep_cards.append(me.hand[i])
+	var n := g.mulligan(me, back)
+	var nb := g.mulligan(bot, g.bot_mulligan(bot))
+	if n > 0:
+		_log("Cambias %d carta%s de tu mano inicial." % [n, "" if n == 1 else "s"])
+	_log("El rival cambia %d carta%s." % [nb, "" if nb == 1 else "s"] if nb > 0 else "El rival mantiene su mano.")
+	if n > 0:
+		# g.mulligan quita las devueltas y añade las nuevas al final de la mano
+		var ok: Button = setup_layer.find_child("MullOk", true, false)
+		if ok:
+			ok.visible = false
+		var row: HBoxContainer = setup_layer.find_child("MullRow", true, false)
+		var fresh: Array = range(me.hand.size() - n, me.hand.size())
+		Sfx.play("carta")
+		_mull_fill(row, me.hand, false, fresh)
+		await get_tree().create_timer(1.4).timeout
+	for ch in setup_layer.get_children():
+		ch.queue_free()
 	_next_turn()
 
 
@@ -524,7 +666,7 @@ func _finish_draw() -> void:
 
 
 func _locked() -> bool:
-	return busy or anim or ended
+	return busy or anim or ended or phase.begins_with("mulligan")
 
 
 func _on_next() -> void:
@@ -904,7 +1046,10 @@ func _place_prompt() -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo:
-		if ev.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] and not _locked():
+		if ev.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] and phase == "mulligan":
+			_confirm_mulligan()
+			accept_event()
+		elif ev.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] and not _locked():
 			_on_next()
 			accept_event()
 		elif ev.keycode == KEY_ESCAPE and selected != null:
@@ -1437,21 +1582,8 @@ func _draw_hand() -> void:
 		cv.rotation_degrees = off * 3.5
 		cv.set_meta("foot", foot)
 		cv.set_meta("rot", cv.rotation_degrees)
-		if _playable(c):
-			var glow := Panel.new()
-			var sb := StyleBoxFlat.new()
-			sb.bg_color = Color(0, 0, 0, 0)
-			sb.border_color = Color(UiKit.GOLD, 0.95) if c != selected else Color("9dffb0")
-			sb.set_border_width_all(7)
-			sb.set_corner_radius_all(18)
-			sb.shadow_color = Color(UiKit.GOLD, 0.55)
-			sb.shadow_size = 22
-			glow.add_theme_stylebox_override("panel", sb)
-			glow.size = Vector2(CardView.W, CardView.H)
-			glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			cv.add_child(glow)
-			cv.move_child(glow, 0)
-		else:
+		# sin marco: las que no se pueden jugar se oscurecen
+		if not _playable(c):
 			cv.modulate = Color(0.6, 0.6, 0.66)
 		cv.pressed.connect(func(_v): _begin_drag(c, cv))
 		cv.mouse_entered.connect(_hand_hover.bind(cv, c, true))

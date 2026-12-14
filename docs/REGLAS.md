@@ -7,7 +7,7 @@ Cada jugador empieza con **20 de vida** (**23** si su baraja es de una sola facc
 - **30 cartas**, de **hasta 2 facciones**, con **máximo 3 copias** de cada carta (**2** si es Legendaria).
 - Para que toda baraja se pueda jugar: **al menos 12 monstruos**, y como máximo **12 hechizos**, **8 trampas** y **4 reliquias**. Los números están en `game_config.gd`.
 - Solo se usan cartas de la colección del jugador.
-- Mano inicial: 4 cartas quien empieza, 5 quien va segundo; además, el primer huevo de quien va segundo empieza con 1 turno de incubación. Mano máxima: 6 (con la mano llena eliges qué carta descartar antes de robar).
+- Mano inicial: 4 cartas quien empieza, 5 quien va segundo; además, el primer huevo de quien va segundo empieza con 1 turno de incubación. Cambio de mano inicial: antes del primer turno cada jugador puede devolver al mazo las cartas que quiera y robar otras tantas (las devueltas no pueden volver en ese robo). Mano máxima: 6 (con la mano llena eliges qué carta descartar antes de robar).
 
 ## Tablero
 - 3 columnas por jugador. Cada columna tiene un **terreno** de una facción: los monstruos de esa facción ganan +1 de ataque ahí. Para cada columna se sortea un jugador y luego una de sus facciones.

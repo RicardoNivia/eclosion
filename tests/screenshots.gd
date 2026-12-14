@@ -38,6 +38,9 @@ func _run() -> void:
 	main.current._start("volcan")
 	await create_timer(1.0).timeout
 	var d = main.current
+	if d.phase == "mulligan":
+		d._confirm_mulligan()   # mantiene la mano inicial
+		await create_timer(0.5).timeout
 	# juega unos turnos automáticos para ver el tablero lleno
 	for k in 6:
 		if d.g.winner != -1:

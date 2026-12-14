@@ -20,6 +20,7 @@ func _init() -> void:
 	test_decks()
 	test_rules()
 	test_rules2()
+	test_mulligan()
 	test_simulation()
 	print("\n%d pruebas OK, %d fallas" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -112,6 +113,24 @@ func test_rules() -> void:
 
 
 ## Reglas del análisis de jugabilidad: Alfa al instante, Tumba, Escarcha, Incubar, ataque lateral, Cría con ímpetu.
+## Cambio de mano inicial: mismo tamaño de mano y de mazo, y las cartas devueltas quedan en el mazo.
+func test_mulligan() -> void:
+	var g := Game.new(Rules.auto_deck(["volcan"]), Rules.auto_deck(["abismo"]), {"seed": 3})
+	var q: PlayerState = g.p[0]
+	var n_hand: int = q.hand.size()
+	var n_deck: int = q.deck.size()
+	var back: Array = q.hand.slice(0, 2)
+	var n := g.mulligan(q, back)
+	check(n == 2 and q.hand.size() == n_hand and q.deck.size() == n_deck, "cambio de mano: misma cantidad de cartas en mano y mazo")
+	check(back.all(func(c): return q.deck.has(c)), "cambio de mano: las cartas devueltas vuelven al mazo")
+	check(g.mulligan(q, []) == 0 and q.hand.size() == n_hand, "cambio de mano: mantener no cambia nada")
+	var b: PlayerState = g.p[1]
+	var out: Array = g.bot_mulligan(b)
+	check(out.all(func(c): return b.hand.has(c)), "el bot solo cambia cartas de su mano")
+	g.mulligan(b, out)
+	check(b.hand.size() + b.deck.size() == GameConfig.DECK_SIZE, "cambio de mano del bot: no se pierden cartas")
+
+
 func test_rules2() -> void:
 	var g := Game.new(Rules.auto_deck(["volcan"]), Rules.auto_deck(["abismo"]), {"seed": 11})
 	var me: PlayerState = g.p[0]
