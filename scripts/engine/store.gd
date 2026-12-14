@@ -20,6 +20,8 @@ static var pity := 0
 static var owned: Dictionary = {}
 static var finishes: Dictionary = {}  ## id -> acabados conseguidos ("brillante", "full", "alfa")
 static var daily: Dictionary = {}     ## {"day": "AAAA-MM-DD", "wins": n, "losses": n}
+static var unlocked: Array = []      ## facciones desbloqueadas (las partidas antiguas tienen las 8)
+static var gift_day := ""            ## último día en que se regaló una facción
 static var converted_gold := 0        ## oro que dieron las copias sobrantes al cargar (para avisar una vez)
 static var decks: Array = []
 static var active_deck := ""          ## id de la baraja elegida para jugar ("" = elegir facción)
@@ -40,19 +42,16 @@ static func ensure_loaded() -> void:
 		if d is Dictionary:
 			from_dict(d)
 			return
-	# Primera vez: colección inicial de las 8 facciones
-	for k in Data.clans:
-		var dk := Rules.starter_deck(k)
-		for id in dk:
-			owned[id] = owned.get(id, 0) + 1
-		decks.append({"id": "ini-" + k, "name": "Inicial " + Data.clan_names[k], "cards": dk})
+	# Primera vez: sin facciones; el jugador elige 2 al entrar (choose_start) y cada día se desbloquea otra.
+	unlocked = []
+	gift_day = _today()
 	save()
 
 
 ## Progreso del jugador (lo que se guarda en disco y en la nube). Los ajustes del equipo no viajan a la nube.
 static func to_dict(with_settings := true) -> Dictionary:
 	var d := {"gems": gems, "gold": gold, "pity": pity, "owned": owned, "decks": decks, "active_deck": active_deck,
-		"finishes": finishes, "daily": daily}
+		"finishes": finishes, "daily": daily, "unlocked": unlocked, "gift_day": gift_day}
 	if with_settings:
 		d.settings = settings
 		d.profile = profile
@@ -71,6 +70,10 @@ static func from_dict(d: Dictionary) -> void:
 	if fz is Dictionary:
 		for k in fz:
 			finishes[k] = Array(fz[k])
+	# partidas de antes de los desbloqueos: tenían las 8 facciones
+	var ul = d.get("unlocked", null)
+	unlocked = Array(ul) if ul is Array else Data.clans.duplicate()
+	gift_day = str(d.get("gift_day", ""))
 	var dy = d.get("daily", {})
 	daily = dy if dy is Dictionary else {}
 	_convert_extras()
@@ -118,6 +121,45 @@ static func _convert_extras() -> void:
 			gold += g
 			converted_gold += g
 			owned[id] = GameConfig.MAX_COPIES
+
+
+## ¿Falta elegir las facciones iniciales?
+static func needs_start() -> bool:
+	return unlocked.is_empty()
+
+
+## Da la baraja inicial de una facción (cartas a la colección y una baraja lista).
+static func _unlock(clan: String) -> void:
+	if unlocked.has(clan):
+		return
+	unlocked.append(clan)
+	var dk := Rules.starter_deck(clan)
+	for id in dk:
+		owned[id] = mini(owned.get(id, 0) + 1, GameConfig.MAX_COPIES)
+	decks.append({"id": "ini-" + clan, "name": "Inicial " + Data.clan_names[clan], "cards": dk})
+
+
+## Primera vez: las dos facciones que eligió el jugador.
+static func choose_start(clans: Array) -> void:
+	for k in clans:
+		_unlock(k)
+	if not decks.is_empty():
+		active_deck = decks[0].id
+	gift_day = _today()
+	save()
+
+
+## Regalo diario: si es un día nuevo y quedan facciones bloqueadas, desbloquea una al azar.
+## Devuelve la facción desbloqueada o "".
+static func daily_gift() -> String:
+	if needs_start() or unlocked.size() >= Data.clans.size() or gift_day == _today():
+		return ""
+	var locked: Array = Data.clans.filter(func(k): return not unlocked.has(k))
+	var k: String = locked[randi() % locked.size()]
+	_unlock(k)
+	gift_day = _today()
+	save()
+	return k
 
 
 ## Cartas que se pueden conseguir en huevos (las del Pase no).

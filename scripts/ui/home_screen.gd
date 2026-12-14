@@ -27,6 +27,103 @@ func _ready() -> void:
 	t.timeout.connect(_next)
 	add_child(t)
 	_show(false)
+	if Store.needs_start():
+		_welcome.call_deferred()
+	else:
+		var k := Store.daily_gift()
+		if k != "":
+			_gift.call_deferred(k)
+
+
+# ------------------------------------------------------------------ bienvenida y regalo diario
+## Primera vez: el jugador elige 2 facciones para empezar; el resto se desbloquea una por día.
+func _welcome() -> void:
+	var layer := _modal()
+	var p := DS.glass("glass", 28)
+	p.custom_minimum_size = Vector2(820, 0)
+	p.position = Vector2(get_viewport_rect().size.x / 2.0 - 410, 90)
+	layer.add_child(p)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	p.add_child(vb)
+	vb.add_child(DS.overline("Bienvenida al nido"))
+	vb.add_child(DS.text("Elige tus 2 primeras facciones", 34, DS.TEXT, "display"))
+	var sub := DS.text("Recibes la baraja inicial de cada una. Cada día que vuelvas se desbloquea otra facción.", 18, DS.TEXT_2)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(sub)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	vb.add_child(grid)
+	var picked: Array = []
+	var go := DS.btn("Elige 2 facciones", "play", "swords", 22)
+	go.custom_minimum_size = Vector2(0, 62)
+	go.disabled = true
+	var btns := {}
+	for k in Data.clans:
+		var b := DS.btn(Data.clan_names[k], "secondary", "", 19)
+		b.icon = DS.icon_tex("dot", 14, Data.clan_color(k, "acc"))
+		b.custom_minimum_size = Vector2(375, 64)
+		b.tooltip_text = Data.clan_styles[k]
+		b.pressed.connect(func():
+			if picked.has(k):
+				picked.erase(k)
+			elif picked.size() < 2:
+				picked.append(k)
+			for kk in btns:
+				btns[kk].set_variant("primary" if picked.has(kk) else "secondary")
+			go.disabled = picked.size() < 2
+			go.text = "Empezar con %s" % " y ".join(picked.map(func(x): return Data.clan_names[x])) if picked.size() == 2 else "Elige 2 facciones")
+		btns[k] = b
+		grid.add_child(b)
+	vb.add_child(go)
+	go.pressed.connect(func():
+		Store.choose_start(picked)
+		Sfx.play("eclosion", -2.0)
+		layer.queue_free()
+		get_meta("main").go("home"))
+	DS.pop_in(p, 0.1)
+
+
+## Aviso de la facción que se desbloqueó hoy.
+func _gift(k: String) -> void:
+	var layer := _modal()
+	var p := DS.glass("glass", 28)
+	p.surf.apply({"glow_col": Color(Data.clan_color(k, "acc"), 0.7), "glow": 0.8})
+	p.custom_minimum_size = Vector2(560, 0)
+	p.position = Vector2(get_viewport_rect().size.x / 2.0 - 280, 240)
+	layer.add_child(p)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	p.add_child(vb)
+	vb.add_child(DS.overline("Regalo de hoy"))
+	var t := DS.text("¡Nueva facción: %s!" % Data.clan_names[k], 34, Data.clan_color(k, "acc").lightened(0.3), "display")
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(t)
+	var sub := DS.text("Ya tienes su baraja inicial lista. Faltan %d facciones por desbloquear." % (Data.clans.size() - Store.unlocked.size()) if Store.unlocked.size() < Data.clans.size() else "¡Ya tienes las 8 facciones!", 18, DS.TEXT_2)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(sub)
+	var ok := DS.btn("¡Genial!", "primary", "", 20)
+	ok.custom_minimum_size = Vector2(0, 58)
+	ok.pressed.connect(layer.queue_free)
+	vb.add_child(ok)
+	Sfx.play("eclosion", -2.0)
+	DS.pop_in(p, 0.1)
+
+
+func _modal() -> Control:
+	var layer := Control.new()
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.z_index = 50
+	add_child(layer)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.72)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(shade)
+	return layer
 
 
 # ------------------------------------------------------------------ marca y acción principal
@@ -206,9 +303,10 @@ func _build_stats() -> void:
 	row.position = Vector2(90, 660)
 	row.add_theme_constant_override("separation", 14)
 	add_child(row)
-	var owned := Store.owned_count()
+	var owned := Store.owned_collectible()
+	var total := Store.collectible().size()   # sin las cartas del Pase
 	var ready := Store.decks.filter(func(d): return Rules.deck_error(d.cards) == "").size()
-	row.add_child(_tile_ring("Colección", "%d/%d" % [owned, Data.cards.size()], float(owned) / Data.cards.size()))
+	row.add_child(_tile_ring("Colección", "%d/%d" % [owned, total], float(owned) / total))
 	row.add_child(_tile_bar("Legendaria segura", "en %d huevos" % (40 - Store.pity), Store.pity / 40.0))
 	row.add_child(_tile_num("Barajas listas", str(ready), "layers"))
 	DS.stagger(row.get_children(), 0.45, 0.08)

@@ -381,6 +381,10 @@ func _show_setup() -> void:
 		b.custom_minimum_size = Vector2(345, 50)
 		b.tooltip_text = Data.clan_styles[k]
 		b.pressed.connect(_start.bind(k))
+		if not Store.unlocked.has(k):
+			# se desbloquea con el regalo diario
+			b.text = "%s  ·  bloqueada" % Data.clan_names[k]
+			b.disabled = true
 		gridc.add_child(b)
 
 
