@@ -19,11 +19,16 @@ var count := 0                 ## copias (colección); 0 = no mostrar
 var dim := false               ## carta no poseída
 var _back: TextureRect
 var _hover := false
+var compact := false           ## carta que se verá chica (mano, cuadrículas): letra grande y menos detalle
+
+## Por debajo de esta escala conviene el modo compacto (la letra normal queda en menos de 8 px).
+const COMPACT_BELOW := 0.75
 
 
-func setup(c: Dictionary, fin = null) -> CardView:
+func setup(c: Dictionary, fin = null, small := false) -> CardView:
 	card = c
 	finish = fin
+	compact = small
 	custom_minimum_size = Vector2(W, H)
 	size = Vector2(W, H)
 	pivot_offset = Vector2(W, H) / 2
@@ -302,7 +307,7 @@ func _build_framed(fr: Dictionary, mid: Color, acc: Color, rar_col: Color) -> vo
 
 	# estadísticas de las 3 formas, en una franja sobre el borde inferior del arte
 	if card.type == "monstruo":
-		var strip_h := 30.0
+		var strip_h := 54.0 if compact else 30.0
 		var strip := HBoxContainer.new()
 		strip.add_theme_constant_override("separation", 4)
 		strip.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -326,8 +331,10 @@ func _build_framed(fr: Dictionary, mid: Color, acc: Color, rar_col: Color) -> vo
 			var hb := HBoxContainer.new()
 			hb.alignment = BoxContainer.ALIGNMENT_CENTER
 			hb.add_theme_constant_override("separation", 4)
-			hb.add_child(_label(Data.FORM_NAMES[i], 10, acc.lightened(0.35)))
-			hb.add_child(_label("%d/%d" % [f[0], f[1]], 14, Color.WHITE))
+			if not compact:
+				hb.add_child(_label(Data.FORM_NAMES[i], 10, acc.lightened(0.35)))
+			# en compacto solo los números, grandes (el orden ya dice Cría · Adulto · Alfa)
+			hb.add_child(_label("%d/%d" % [f[0], f[1]], 32 if compact else 14, Color("ffd27a") if compact and i == 2 else Color.WHITE))
 			pill.add_child(hb)
 			strip.add_child(pill)
 
@@ -335,7 +342,9 @@ func _build_framed(fr: Dictionary, mid: Color, acc: Color, rar_col: Color) -> vo
 	var tr: Rect2 = fr.text
 	var type_txt := "%s %s · %s" % [Data.type_names[card.type], Data.rarity_names[card.rar], Data.clan_names[card.clan]]
 	var body_r := tr.grow(-4)
-	if fr.has("band"):
+	if compact:
+		pass   # sin línea de tipo: a tamaño chico no se leería
+	elif fr.has("band"):
 		var band: Rect2 = fr.band
 		var tl := _fit_label(type_txt, 12, Color("fff0bf"), band.size.x - 12)
 		tl.position = band.position
@@ -368,11 +377,17 @@ func _build_framed(fr: Dictionary, mid: Color, acc: Color, rar_col: Color) -> vo
 	add_child(plate)
 	var txt_s: String = card.text if card.text != "" else "Sin habilidad especial."
 	var f := DS.font("body")
-	var fs := 13
-	while fs > 9 and f.get_multiline_string_size(txt_s, HORIZONTAL_ALIGNMENT_CENTER, body_r.size.x - 10, fs).y > body_r.size.y - 2:
+	var fs := 34 if compact else 13
+	var fs_min := 26 if compact else 9
+	while fs > fs_min and f.get_multiline_string_size(txt_s, HORIZONTAL_ALIGNMENT_CENTER, body_r.size.x - 10, fs).y > body_r.size.y - 2:
 		fs -= 1
 	var txt := _label(txt_s, fs, Color(1, 1, 1, 0.96), HORIZONTAL_ALIGNMENT_CENTER)
 	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if compact:
+		# si no cabe, se corta con «…»: el texto completo está en la carta ampliada
+		txt.max_lines_visible = maxi(1, int((body_r.size.y - 4) / (f.get_height(fs) + 2)))
+		txt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		txt.add_theme_constant_override("outline_size", 6)
 	txt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	txt.position = body_r.position + Vector2(5, 0)
 	txt.size = body_r.size - Vector2(10, 0)
@@ -382,6 +397,7 @@ func _build_framed(fr: Dictionary, mid: Color, acc: Color, rar_col: Color) -> vo
 	var ov := FrameOverlay.new()
 	ov.setup(card)
 	ov.fr = fr
+	ov.big = compact
 	ov.size = Vector2(W, H)
 	add_child(ov)
 
@@ -389,14 +405,14 @@ func _build_framed(fr: Dictionary, mid: Color, acc: Color, rar_col: Color) -> vo
 ## Nombre y gemas sobre el marco ilustrado (reutiliza las gemas de CardHeader).
 class FrameOverlay extends CardHeader:
 	var fr: Dictionary
-
+	var big := false   ## modo compacto: nombre más grande
 	func _draw() -> void:
 		var nr: Rect2 = fr.name
 		if fr.plate:
 			draw_style_box(_plate(), nr)
 		var f := DS.font("display")
-		var fs := 20
-		while fs > 10 and f.get_string_size(card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > nr.size.x - 10:
+		var fs := 38 if big else 20
+		while fs > (16 if big else 10) and f.get_string_size(card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > nr.size.x - 10:
 			fs -= 1
 		var tw := f.get_string_size(card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var base := Vector2(nr.get_center().x - tw / 2.0, nr.get_center().y + fs * 0.36)
@@ -404,7 +420,7 @@ class FrameOverlay extends CardHeader:
 		draw_string_outline(f, base, card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.1, 0.05, 0.02, 0.95))
 		draw_string(f, base, card.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("fff6e0"))
 		var m: Vector3 = fr.mana
-		_mana_gem(Vector2(m.x, m.y), clampf(m.z * 0.85, 18.0, 24.0))
+		_mana_gem(Vector2(m.x, m.y), 30.0 if big else clampf(m.z * 0.85, 18.0, 24.0))
 		var r: Vector3 = fr.rar
 		_rarity_gem(Vector2(r.x, r.y), clampf(r.z * 0.75, 9.0, 13.0))
 

@@ -115,7 +115,7 @@ func _fill() -> void:
 		var cv := CardView.new()
 		cv.count = Store.owned.get(c.id, 0)
 		cv.dim = cv.count == 0
-		cv.setup(c, _best_finish(c.id) if cv.count > 0 else null)
+		cv.setup(c, _best_finish(c.id) if cv.count > 0 else null, SCALE < CardView.COMPACT_BELOW)
 		cv.pivot_offset = Vector2.ZERO
 		cv.scale = Vector2(SCALE, SCALE)
 		cv.pressed.connect(_zoom)

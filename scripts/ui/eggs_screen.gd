@@ -431,7 +431,7 @@ func _show_results(res: Array, n: int) -> void:
 		aura.size = slot.custom_minimum_size
 		aura.visible = false
 		slot.add_child(aura)
-		var cv := CardView.new().setup(r.c, r.fin)
+		var cv := CardView.new().setup(r.c, r.fin, s < CardView.COMPACT_BELOW)
 		cv.scale = Vector2(s, s)
 		cv.pivot_offset = Vector2(CardView.W / 2, CardView.H / 2)
 		# escala desde el centro: se corre para que la carta encogida llene su casilla

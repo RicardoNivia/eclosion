@@ -435,6 +435,8 @@ func _start_deck(mine: Array) -> void:
 	board3d.setup(g.terrain, clan, enemy)
 	hud_me.set_clan(clan)
 	hud_bot.set_clan(enemy)
+	hud_me.update(me, false)    # vida real (24 o 27) desde la mano inicial
+	hud_bot.update(bot, false)
 	_log("[color=#e9c46a]Duelo: %s contra %s.[/color] Terrenos: %s." % [" + ".join(my_clans.map(func(k): return Data.clan_names[k])), " + ".join(enemy_clans.map(func(k): return Data.clan_names[k])), ", ".join(g.terrain.map(func(k): return Data.clan_names[k]))])
 	_log("Empiezas tú." if g.first == 0 else "Empieza el rival.")
 	_show_mulligan()
@@ -517,7 +519,7 @@ func _mull_fill(row: HBoxContainer, cards: Array, pick: bool, fresh: Array) -> v
 		var holder := Control.new()
 		holder.custom_minimum_size = Vector2(CardView.W, CardView.H) * sc
 		holder.mouse_filter = Control.MOUSE_FILTER_STOP if pick else Control.MOUSE_FILTER_IGNORE
-		var cv := CardView.new().setup(cards[i])
+		var cv := CardView.new().setup(cards[i], null, true)
 		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cv.pivot_offset = Vector2.ZERO   # escala desde la esquina: así la carta llena su hueco
 		cv.scale = Vector2(sc, sc)
@@ -1695,7 +1697,7 @@ func _draw_hand() -> void:
 	var mid := (n - 1) / 2.0
 	for i in n:
 		var c: Dictionary = me.hand[i]
-		var cv := CardView.new().setup(c)
+		var cv := CardView.new().setup(c, null, true)
 		cv.pivot_offset = Vector2(CardView.W / 2.0, CardView.H)
 		var off := i - mid
 		var foot := Vector2(_vw() / 2.0 + off * spacing, _vh() + HAND_Y - 900.0 + off * off * 5.0)

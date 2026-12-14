@@ -347,7 +347,7 @@ func _fill_grid() -> void:
 		slot.custom_minimum_size = Vector2(CardView.W, CardView.H) * SCALE
 		var cv := CardView.new()
 		cv.count = Store.owned.get(c.id, 0)
-		cv.setup(c)
+		cv.setup(c, null, SCALE < CardView.COMPACT_BELOW)
 		cv.pivot_offset = Vector2.ZERO
 		cv.scale = Vector2(SCALE, SCALE)
 		cv.pressed.connect(func(_v): _add(c.id))
