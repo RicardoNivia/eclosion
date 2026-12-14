@@ -200,7 +200,8 @@ func kill(e: Ent, why := "") -> void:
 	var crip = was_mon and e.card.clan == "cripta" and q.vinc("cripta")
 	q.cols[i] = null
 	E("kill", {"e": e})
-	L("%s destruido %s" % [e.display_name(), why], e.owner)
+	var kn: String = e.display_name()
+	L(("%s destruido %s" % [kn.substr(0, 1).to_upper() + kn.substr(1), why]).strip_edges(), e.owner)
 	q.grave.append_array(e.relics)
 	if was_mon and not e.revived and (e.has_kw("revivir") or (e.form == 3 and e.card.get("alfa") == "reborn")):
 		var n = Ent.new(e.card, q.idx)
@@ -214,7 +215,7 @@ func kill(e: Ent, why := "") -> void:
 		if r:
 			fire(q, r, "%s vuelve como huevo." % e.card.name)
 			var n2 = Ent.new(e.card, q.idx)
-			n2.revived = true
+			n2.revived = e.revived
 			q.cols[i] = n2
 			E("egg", {"e": n2, "slot": i})
 		else:
@@ -284,8 +285,13 @@ func trap_egg(q: PlayerState, e: Ent) -> bool:
 	for r in o.runas.duplicate():
 		match r.id:
 			"pisoton":
-				fire(o, r, "Destruye el huevo.")
-				kill(e)
+				# destruye huevos Comunes y Raros; a los Épicos y Legendarios solo les hace 2 de daño
+				if e.card.rar in ["C", "R"]:
+					fire(o, r, "Destruye el huevo.")
+					kill(e)
+					return true
+				fire(o, r, "2 de daño al huevo.")
+				hurt(e, 2, "Pisotón")
 				return true
 			"geiser":
 				fire(o, r, "2 de daño al huevo y al rival.")
@@ -354,8 +360,8 @@ func trap_atk(q: PlayerState, e: Ent, direct: bool) -> String:
 				freeze(e)
 			return "" if q.cols.has(e) else "dead"
 		if id == "maldicion":
-			fire(o, r, "%s pierde 2 de ataque." % e.display_name())
-			e.debuff += 2
+			fire(o, r, "%s pierde 1 de ataque." % e.display_name())
+			e.debuff += 1
 			return "cancel" if atk_of(e) <= 0 else ""
 		if id == "nube":
 			fire(o, r, "%s −2 de ataque este turno." % e.display_name())
@@ -426,7 +432,7 @@ func advance_egg(q: PlayerState, e: Ent, n: int) -> void:
 func incubar_targets(q: PlayerState) -> Array:
 	if not opts.get("incubar", GameConfig.RULE_INCUBAR) or q.incubar_done or q.mana < GameConfig.INCUBAR_COST:
 		return []
-	return q.cols.filter(func(x): return x != null and x.egg and x.counter < 3)
+	return q.cols.filter(func(x): return x != null and x.egg and x.counter < 2)   # con 2 turnos ya nace Alfa al empezar tu turno: incubarlo no serviría
 
 
 func incubar(q: PlayerState, e: Ent) -> void:
@@ -505,6 +511,7 @@ func hatch_fx(q: PlayerState, e: Ent, fx: String) -> void:
 
 func hatch(q: PlayerState, e: Ent, form: int) -> void:
 	e.egg = false
+	e.shield = false
 	e.form = form
 	e.atk = e.card.forms[form - 1][0]
 	e.hp = e.card.forms[form - 1][1] + e.hp_bonus   # hp_bonus: vida que conserva del huevo (Abrazo Abisal)
@@ -596,7 +603,7 @@ func place_runa(q: PlayerState, c: Dictionary) -> void:
 
 
 func cost(q: PlayerState, c: Dictionary) -> int:
-	var k: int = int(c.cost)   # los monstruos cuestan según su rareza (C 1 · R 1 · E 2 · L 3, en data/cards.json)
+	var k: int = int(c.cost)   # los monstruos cuestan según su rareza (C 1 · R 1 · E 2 · L 2, algunas 3, en data/cards.json)
 	if c.type == "hechizo" and q.vinc("cielo"):
 		k = maxi(0, k - 1)
 	return k
@@ -642,7 +649,7 @@ func play(q: PlayerState, c: Dictionary, t) -> void:
 		if q.egg_bonus and e.counter == 0:
 			e.counter = 1
 			q.egg_bonus = false
-			L("Ventaja de segundo jugador: tu primer huevo empieza con 1 turno de incubación.", q.idx)
+			L("Ventaja de segundo jugador: tu primer huevo empieza con 1 turno de incubación." if q.idx == 0 else "Ventaja de segundo jugador del rival: su primer huevo empieza con 1 turno de incubación.", q.idx)
 		q.cols[t.slot] = e
 		E("egg", {"e": e, "slot": t.slot})
 		L("%s un huevo en la columna %d." % ["Pones" if q.idx == 0 else "El rival pone", t.slot + 1], q.idx)
@@ -722,14 +729,14 @@ func attack_one(q: PlayerState, col: int, tcol := -1) -> void:
 	if e.relics.any(func(r): return r.get("rl", {}).get("burn", false)):
 		dmg_p(o, 1, "Corona de Brasas")
 	if direct:
-		E("atk", {"e": e, "face": true})
+		E("atk", {"e": e, "face": true, "col": tcol})
 		dmg_p(o, a, e.card.name)
 		if e.has_kw("saqueo") and not q.deck.is_empty():
 			draw(q)
 		if e.card.clan == "dunas" and q.vinc("dunas"):
 			discard_rand(o, 1, "Vínculo Dunas")
 		if e.form == 3 and e.card.get("alfa") == "cleave":
-			cleave(q, col, a)
+			cleave(q, tcol, a)
 		return
 	E("atk", {"e": e, "target": f, "col": tcol})
 	var ta = atk_of(f)
@@ -742,7 +749,7 @@ func attack_one(q: PlayerState, col: int, tcol := -1) -> void:
 	if not fdead and e.has_kw("congelar") and f.hp < fhp0:   # solo si de verdad lo dañó
 		freeze(f)
 	if e.form == 3 and e.card.get("alfa") == "cleave":
-		cleave(q, col, a)
+		cleave(q, tcol, a)
 	if ta > 0 and q.cols.has(e):
 		var ehp0: int = e.hp
 		if f.has_kw("veneno") and e.form < 3:
@@ -922,7 +929,8 @@ func bot_prepare(q: PlayerState) -> void:
 				continue
 			if worst == null or val(c) < val(worst):
 				worst = c
-		discard(q, worst)
+		if worst != null:
+			discard(q, worst)
 	draw_phase(q)
 	if can_runa(q) and not q.hand.is_empty() and not (easy(q, "trap") and rng.randf() < 0.5):
 		var r = bot_runa(q)

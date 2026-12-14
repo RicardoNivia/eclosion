@@ -60,9 +60,9 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `niebla` | Niebla | Hechizo | Común | 0 maná | Roba 1 carta. |
 | `cienaga` | Ciénaga | Hechizo | Común | 2 maná | Un monstruo enemigo pierde 2 de ataque. |
 | `fauces` | Fauces del Pantano | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño. |
-| `pisoton` | Pisotón | Trampa | Común | — | Cuando el rival pone un huevo, destrúyelo. |
+| `pisoton` | Pisotón | Trampa | Común | — | Cuando el rival pone un huevo Común o Raro, destrúyelo; si es Épico o Legendario, recibe 2 de daño. |
 | `raices` | Raíces | Trampa | Común | — | Cuando un monstruo enemigo sin Vuelo ataca directo, cancela el ataque. |
-| `concha` | Concha de Lodo | Reliquia | Común | 1 maná | +2 de vida al monstruo equipado. |
+| `concha` | Concha de Lodo | Reliquia | Común | 1 maná | +1/+2 al monstruo equipado. |
 | `hidra` | Hidra del Fango | Monstruo | Legendaria | 2/3 · 4/5 · 6/7 | Regenera. Alfa: al atacar golpea también las columnas vecinas. |
 | `mantis` | Mantis Pantanosa | Monstruo | Rara | 2/2 · 3/3 · 4/3 | Veneno, Prisa. |
 | `tortuga` | Tortuga Musgo | Monstruo | Común | 1/5 · 2/6 · 3/8 | Regenera. |
@@ -70,7 +70,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `esporas` | Esporas | Hechizo | Común | 1 maná | Un monstruo enemigo pierde 2 de vida al inicio de cada turno de su dueño. |
 | `cieno` | Cieno Profundo | Hechizo | Épica | 3 maná | Devuelve un monstruo enemigo a la mano de su dueño. |
 | `arenas` | Arenas Movedizas | Trampa | Rara | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, su ataque se cancela y no podrá atacar en su próximo turno. |
-| `amuletoraiz` | Amuleto de Raíz | Reliquia | Común | 1 maná | El monstruo equipado gana Regenera. |
+| `amuletoraiz` | Amuleto de Raíz | Reliquia | Común | 1 maná | +2 de vida y Regenera. |
 | `sapoambar` | Sapo de Ámbar (pase) | Monstruo | Rara | 1/3 · 2/4 · 4/5 | Al nacer: roba 1 carta. Exclusiva del Pase. |
 
 ## Cielo
@@ -126,7 +126,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `remolino` | Remolino | Hechizo | Común | 1 maná | Un monstruo enemigo en forma Cría o Adulto vuelve a ser huevo. |
 | `sirena` | Canto de Sirena | Hechizo | Rara | 1 maná | Roba 2 cartas y pierdes 2 de vida. |
 | `corrienteab` | Corriente Abisal | Trampa | Rara | — | Cuando el rival equipa una reliquia, la destruye. |
-| `perla` | Perla Negra | Reliquia | Épica | 1 maná | +2 de vida. Si es Alfa, gana Devorar. |
+| `perla` | Perla Negra | Reliquia | Épica | 1 maná | +1/+2. Si es Alfa, gana Devorar. |
 | `kraken` | Kraken del Nido (pase) | Monstruo | Épica | 2/3 · 3/5 · 5/6 | Tentáculos, Devorar. Exclusiva del Pase. |
 
 ## Glaciar
@@ -137,18 +137,18 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|
 | `loboescarcha` | Lobo Escarcha | Monstruo | Común | 2/3 · 3/4 · 4/5 | Congelar. |
-| `yeti` | Yeti Glacial | Monstruo | Común | 1/4 · 3/6 · 3/8 | — |
+| `yeti` | Yeti Glacial | Monstruo | Común | 1/4 · 3/6 · 4/8 | — |
 | `pinguino` | Pingüino Témpano | Monstruo | Común | 2/3 · 3/4 · 3/5 | Al nacer: congela al monstruo enemigo más fuerte. |
-| `foca` | Foca Polar | Monstruo | Común | 2/3 · 2/4 · 3/5 | Al nacer: roba 1 carta. |
+| `foca` | Foca Polar | Monstruo | Común | 2/3 · 3/4 · 3/5 | Al nacer: roba 1 carta. |
 | `mamut` | Mamut de Escarcha | Monstruo | Rara | 2/4 · 3/5 · 5/6 | Coraza. |
-| `sierpe` | Sierpe de Cristal | Monstruo | Épica | 2/4 · 3/5 · 5/6 | Congelar. Alfa: al nacer congela a todos los monstruos enemigos. |
+| `sierpe` | Sierpe de Cristal | Monstruo | Épica | 2/4 · 3/5 · 5/7 | Congelar. Alfa: al nacer congela a todos los monstruos enemigos. |
 | `reinahielo` | Reina del Glaciar | Monstruo | Legendaria | 2/3 · 4/5 · 6/7 | Congelar, Coraza. Alfa: al nacer congela a todos los monstruos enemigos y destruye a los que ya estaban congelados o tienen 3 de vida o menos. |
 | `ventisca` | Ventisca | Hechizo | Común | 1 maná | Congela un monstruo enemigo y roba 1 carta. |
 | `lanzahielo` | Lanza de Hielo | Hechizo | Común | 1 maná | 2 de daño a un monstruo o huevo enemigo y lo congela. |
 | `eraglacial` | Era Glacial | Hechizo | Épica | 3 maná | Congela a todos los monstruos enemigos y hace 1 de daño a todos los enemigos. |
 | `escarcha` | Trampa de Escarcha | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño y queda congelado. |
 | `murohielo` | Muro de Hielo | Trampa | Rara | — | Cuando un monstruo enemigo ataca, cancela el ataque. |
-| `corazonhielo` | Corazón de Hielo | Reliquia | Común | 1 maná | +2 de vida y Congelar. |
+| `corazonhielo` | Corazón de Hielo | Reliquia | Común | 1 maná | +1/+2 y Congelar. |
 
 ## Bosque Ancestral
 
@@ -157,10 +157,10 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|
-| `ciervo` | Ciervo Musgoso | Monstruo | Común | 2/3 · 3/4 · 4/5 | Crecer. |
+| `ciervo` | Ciervo Musgoso | Monstruo | Común | 2/3 · 3/4 · 4/6 | Crecer. |
 | `jabali` | Jabalí Raíz | Monstruo | Común | 2/2 · 3/3 · 4/3 | Crecer, Prisa. |
 | `arana` | Araña de Corteza | Monstruo | Común | 1/3 · 2/4 · 3/4 | Al nacer: tu huevo más avanzado avanza 1 turno. |
-| `hongo` | Hongo Luminoso | Monstruo | Común | 1/3 · 1/4 · 2/5 | Crecer. Al nacer: roba 1 carta. |
+| `hongo` | Hongo Luminoso | Monstruo | Común | 1/3 · 2/4 · 3/5 | Crecer. Al nacer: roba 1 carta. |
 | `oso` | Oso Ancestral | Monstruo | Rara | 3/4 · 4/6 · 5/7 | Crecer. |
 | `driade` | Dríade del Roble | Monstruo | Rara | 2/3 · 3/4 · 3/6 | Al nacer: tus otros monstruos +1/+1. |
 | `guardianent` | Guardián Ent | Monstruo | Épica | 1/5 · 3/6 · 4/8 | Crecer, Regenera. |
@@ -190,7 +190,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `plaga` | Plaga | Hechizo | Rara | 2 maná | 2 de daño a TODOS los monstruos y huevos (también los tuyos). |
 | `pacto` | Pacto de Sangre | Hechizo | Común | 0 maná | Pierdes 3 de vida y robas 2 cartas. |
 | `tumba` | Tumba Abierta | Trampa | Común | — | Cuando un monstruo tuyo es destruido, vuelve como huevo a su columna. |
-| `maldicion` | Maldición | Trampa | Rara | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, pierde 2 de ataque para siempre. |
+| `maldicion` | Maldición | Trampa | Rara | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, pierde 1 de ataque para siempre. |
 | `craneo` | Cráneo Maldito | Reliquia | Común | 1 maná | +1 de ataque y Revivir. |
 
 ## Dunas

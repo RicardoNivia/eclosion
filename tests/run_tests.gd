@@ -21,6 +21,7 @@ func _init() -> void:
 	test_rules()
 	test_rules2()
 	test_mulligan()
+	test_balance_qa()
 	test_simulation()
 	print("\n%d pruebas OK, %d fallas" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -113,6 +114,40 @@ func test_rules() -> void:
 
 
 ## Reglas del análisis de jugabilidad: Alfa al instante, Tumba, Escarcha, Incubar, ataque lateral, Cría con ímpetu.
+## Ajustes de la revisión de jugabilidad: Pisotón, Maldición e Incubar.
+func test_balance_qa() -> void:
+	var g := Game.new(Rules.auto_deck(["volcan"]), Rules.auto_deck(["pantano"]), {"seed": 7})
+	var a: PlayerState = g.p[0]
+	var b: PlayerState = g.p[1]
+	a.cols = [null, null, null]
+	a.hand = [Data.card("zorro"), Data.card("fenix")]
+	a.mana = 5
+	b.runas = [Data.card("pisoton")]
+	g.play(a, Data.card("zorro"), {"slot": 0})
+	check(a.cols[0] == null, "Pisotón destruye un huevo Común")
+	b.runas = [Data.card("pisoton")]
+	var hp_egg: int = Ent.new(Data.card("fenix"), 0).hp
+	g.play(a, Data.card("fenix"), {"slot": 1})
+	check(a.cols[1] != null and a.cols[1].hp == hp_egg - 2, "Pisotón solo daña 2 a un huevo Legendario")
+	# Incubar: un huevo con 2 turnos ya no se puede incubar
+	var e := Ent.new(Data.card("toro"), 0)
+	e.counter = 2
+	a.cols[2] = e
+	a.mana = 5
+	a.incubar_done = false
+	check(not g.incubar_targets(a).has(e), "Incubar no se ofrece para un huevo con 2 turnos")
+	e.counter = 1
+	check(g.incubar_targets(a).has(e), "Incubar sí se ofrece para un huevo con 1 turno")
+	# Maldición: −1 de ataque
+	var m := Ent.new(Data.card("toro"), 0)
+	g.hatch(a, m, 2)
+	a.cols[0] = m
+	var atk0: int = g.atk_of(m)
+	b.runas = [Data.card("maldicion")]
+	g.trap_atk(a, m, false)
+	check(g.atk_of(m) == atk0 - 1, "Maldición quita 1 de ataque")
+
+
 ## Cambio de mano inicial: mismo tamaño de mano y de mazo, y las cartas devueltas quedan en el mazo.
 func test_mulligan() -> void:
 	var g := Game.new(Rules.auto_deck(["volcan"]), Rules.auto_deck(["abismo"]), {"seed": 3})

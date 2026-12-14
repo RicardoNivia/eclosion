@@ -37,7 +37,10 @@ void fragment() {
 	vec3 c = mix(color.rgb, hi_color.rgb, clamp(active, 0.0, 1.0));
 	c = mix(c, vec3(1.0, 0.15, 0.08), clamp(hit, 0.0, 1.0));
 	float lvl = base + hover * 0.6 + active * 0.45 * pulse + hit * 1.5;
-	float glow = border + bracket + inner + fill + seal + active * ln(d, 0.05) * 0.5 * pulse;
+	// casilla válida: borde dorado grueso que late y un velo dorado en todo el hueco (se distingue de lejos)
+	float run = 0.5 + 0.5 * sin((p.x + p.y) * 3.0 - TIME * 3.0);
+	float valid = active * (ln(d, 0.09) * (1.1 + 0.6 * run) + step(d, 0.0) * 0.22);
+	float glow = border + bracket + inner + fill + seal + active * ln(d, 0.05) * 0.5 * pulse + valid;
 	ALBEDO = c * (1.0 + hit);
 	ALPHA = clamp(glow * lvl, 0.0, 1.0);
 }

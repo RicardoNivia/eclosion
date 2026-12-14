@@ -6,7 +6,7 @@
 class_name DuelScreen
 extends Control
 
-const HAND_SCALE := 0.42
+var HAND_SCALE: float = 0.55 if DS.touch else 0.42   ## en pantallas táctiles la mano es más grande para leerla
 ## Dificultad del rival: nivel del bot (1 ataca siempre; 2 calcula los intercambios; 3 además empieza con una carta más)
 ## y cuántas facciones mezcla su baraja.
 ## Consejo que aparece la primera vez que el jugador llega a cada fase (se recuerda en Store.settings.tuto).
@@ -20,14 +20,14 @@ const COACH := {
 const HOW_TO := """[b]Objetivo:[/b] deja al rival en 0 de vida (empiezan con 20; 23 con una baraja de una sola facción).
 [b]Mano inicial:[/b] antes de empezar puedes devolver al mazo las cartas que no quieras y robar otras tantas.
 
-[b]1 · Eclosión.[/b] Cada huevo suma 1 turno. Con 1 o 2 turnos puede nacer como Cría o Adulto; con 3 nace solo como [color=#ffd27a]Alfa[/color], su forma más fuerte.
+[b]1 · Eclosión.[/b] Cada huevo suma 1 turno. Con 1 turno puede nacer como Cría; con 2, como Cría o Adulto. Si esperas, al tercer turno nace solo como [color=#ffd27a]Alfa[/color], su forma más fuerte.
 [b]2 · Robo.[/b] Robas 1 carta y tu maná sube 1 (hasta 5).
 [b]3 · Principal.[/b] Juega cartas pagando maná:
   · [b]Monstruo[/b]: va como huevo a una columna vacía. Común y Rara cuestan 1, Épica y Legendaria 2 (algunas 3). El huevo queda protegido hasta tu siguiente turno.
   · [b]Hechizo[/b]: efecto inmediato.
   · [b]Trampa[/b]: boca abajo en tus runas (1 por turno); se activa sola.
   · [b]Reliquia[/b]: se equipa a un monstruo nacido.
-  · [b]Incubar[/b] (2 de maná, 1 vez por turno): un huevo tuyo avanza 1 turno. Usa el maná que te sobra.
+  · [b]Incubar[/b] (2 de maná, 1 vez por turno): un huevo tuyo con 0 o 1 turnos avanza 1 turno. Usa el maná que te sobra (un huevo con 2 turnos ya nace Alfa en tu próximo turno).
 [b]4 · Batalla.[/b] Cada monstruo ataca lo que tiene justo enfrente. Si la columna rival está vacía o su huevo está protegido, golpea al rival.
 
 [b]Terreno:[/b] el dibujo de cada columna es una facción; sus monstruos ganan +1 de ataque ahí.
@@ -67,6 +67,7 @@ var log_btn: Button
 var quit_btn: Button
 var help_btn: Button
 var coach: Control
+var _insp_slot := Vector2i(-1, -1)   ## casilla bajo el cursor: el inspector se rehace en cada _refresh para no quedar viejo
 var hud_me: DuelHud.PlayerHud
 var hud_bot: DuelHud.PlayerHud
 var tracker: DuelHud.PhaseTracker
@@ -117,8 +118,8 @@ func _layout() -> void:
 	var h := _vh()
 	var cx := w / 2.0
 	hud_me.position = Vector2(14, h - 160)
-	hint_p.position = Vector2(cx - hint_p.custom_minimum_size.x / 2.0, h - 228)
-	tracker.position = Vector2(w - 174, 150)
+	hint_p.position = Vector2(cx - hint_p.custom_minimum_size.x / 2.0, h - (288.0 if DS.touch else 228.0))   # sobre la mano (más alta en táctil)
+	tracker.position = Vector2(w - tracker.size.x - 14, 150)
 	btn_next.position = Vector2(w - 48 - 236, h - 40 - 74)
 	btn_attack_all.position = Vector2(btn_next.position.x + 13, btn_next.position.y - 54 - 14)
 	btn_incubar.position = btn_attack_all.position
@@ -284,6 +285,7 @@ func _build_layout() -> void:
 
 func _show_setup() -> void:
 	phase = "setup"
+	btn_next.visible = false   # detrás del velo no debe verse otro botón dorado
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.6)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -571,6 +573,7 @@ func _confirm_mulligan() -> void:
 		await get_tree().create_timer(1.4).timeout
 	for ch in setup_layer.get_children():
 		ch.queue_free()
+	btn_next.visible = true
 	_next_turn()
 
 
@@ -771,6 +774,8 @@ func _check_end() -> bool:
 		return true
 	ended = true
 	phase = "fin"
+	if is_instance_valid(coach):
+		coach.queue_free()
 	_refresh()
 	var won: bool = g.winner == 0
 	Sfx.music("")
@@ -803,7 +808,7 @@ func _check_end() -> bool:
 		t.material = null   # sin el degradado dorado de la marca: la derrota va en rojo
 		t.add_theme_color_override("font_color", Color("ff7a66"))
 	box.add_child(t)
-	var sub := DS.text("Tu clan domina el nido." if won else "El nido te espera para la revancha.", 20, DS.TEXT_2, "body")
+	var sub := DS.text("Tu facción domina el nido." if won else "El nido te espera para la revancha.", 20, DS.TEXT_2, "body")
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(sub)
 	if not won:
@@ -1109,6 +1114,11 @@ func _flush() -> void:
 				await _wait(0.2)
 			"kill":
 				Sfx.play("muerte")
+			"reveal":
+				# Oráculo: muestra una runa del rival
+				await _reveal(e.card, "RUNA DEL RIVAL", Color("ffb3e6"), "trampa", 1.2, false)
+			"return":
+				Sfx.play("carta")
 			"egg":
 				Sfx.play("poner", -3.0)
 			"runa":
@@ -1282,8 +1292,11 @@ func _maybe_coach(ph: String) -> void:
 		coach.queue_free()
 	var p := DS.glass("glass", 18)
 	p.surf.apply({"glow_col": Color(DS.AMBER, 0.5), "glow": 0.5})
-	p.custom_minimum_size = Vector2(360, 0)
-	p.position = Vector2(14, 180)   # a la izquierda, donde va el inspector: no tapa casillas
+	p.custom_minimum_size = Vector2(340, 0)
+	p.size.x = 340
+	# a la derecha, bajo el seguidor de fases: no tapa el inspector (izquierda) ni las casillas
+	p.position = Vector2(_vw() - 354, tracker.position.y + tracker.size.y + 12)
+	p.set_meta("ph", ph)
 	add_child(p)
 	coach = p
 	var vb := VBoxContainer.new()
@@ -1351,8 +1364,12 @@ func _refresh(sync_board := true) -> void:
 	if g == null:
 		return
 	var my_turn := phase != "bot" and g.cur == 0
+	if is_instance_valid(coach) and (ended or coach.get_meta("ph", "") != phase):
+		coach.queue_free()   # el consejo es de una fase: al pasar a otra se cierra solo
 	if my_turn and not ended:
 		_maybe_coach(phase)
+	if _insp_slot.x >= 0 and inspector.visible and drag_card == null:
+		_inspect_slot(_insp_slot.x, _insp_slot.y)
 	if sync_board:
 		for ch in board.get_children():
 			ch.queue_free()
@@ -1366,6 +1383,10 @@ func _refresh(sync_board := true) -> void:
 	hint_l.text = _hint()
 	btn_next.text = {"eclosion": "Ir a Robo", "robo": "Robar carta", "descarte": "Descartar la peor", "principal": "Ir a Batalla", "batalla": "Terminar turno", "bot": "Turno del rival"}.get(phase, "…")
 	btn_next.disabled = _locked() or not ["eclosion", "robo", "descarte", "principal", "batalla"].has(phase)
+	# una sola acción dorada: mientras hay una elección abierta, «Continuar» pasa a segundo plano
+	var nv := "secondary" if prompt.visible else "primary"
+	if btn_next.variant != nv:
+		btn_next.set_variant(nv)
 	btn_attack_all.visible = phase == "batalla"
 	if phase == "batalla":
 		var can_any := false
@@ -1443,9 +1464,11 @@ func _slot_view(side: int, col: int) -> Control:
 	root.pressed.connect(_on_slot_clicked.bind(side, col))
 	root.mouse_entered.connect(func():
 		board3d.set_hover(Board3D.key(side, col))
+		_insp_slot = Vector2i(side, col)
 		_inspect_slot(side, col))
 	root.mouse_exited.connect(func():
 		board3d.set_hover(-1)
+		_insp_slot = Vector2i(-1, -1)
 		inspector.visible = false)
 	return root
 
@@ -1510,8 +1533,8 @@ func _inspect_slot(side: int, col: int) -> void:
 			return
 		var f: Array = e.card.forms
 		t = "[b]HUEVO[/b] · Incubación %d/3 · Vida %d" % [mini(e.counter, 3), e.hp]
-		if e.counter >= 3:
-			t += "\n[color=#ffd27a]Nace como Alfa al empezar tu próximo turno.[/color]"
+		if e.counter >= 2:
+			t += "\n[color=#ffd27a]Nace como Alfa al empezar tu próximo turno (no hace falta incubarlo).[/color]"
 		t += "\nNace como: Cría %d/%d (1) · Adulto %d/%d (2) · Alfa %d/%d (3)" % [f[0][0], f[0][1], f[1][0], f[1][1], f[2][0], f[2][1]]
 		if e.shield:
 			t += "\n[color=#9fd8ff]Protegido hasta tu próximo turno.[/color]"

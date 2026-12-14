@@ -330,7 +330,7 @@
    "type": "trampa",
    "cost": 0,
    "rar": "C",
-   "text": "Cuando el rival pone un huevo, destrúyelo.",
+   "text": "Cuando el rival pone un huevo Común o Raro, destrúyelo; si es Épico o Legendario, recibe 2 de daño.",
    "n": 2,
    "kw": [],
    "peso": 19
@@ -354,7 +354,7 @@
    "type": "reliquia",
    "cost": 1,
    "rar": "C",
-   "text": "+2 de vida al monstruo equipado.",
+   "text": "+1/+2 al monstruo equipado.",
    "n": 2,
    "kw": [],
    "rl": {
@@ -1115,7 +1115,7 @@
    "type": "reliquia",
    "cost": 1,
    "rar": "C",
-   "text": "El monstruo equipado gana Regenera.",
+   "text": "+2 de vida y Regenera.",
    "n": 2,
    "kw": [],
    "rl": {
@@ -1457,7 +1457,7 @@
    "type": "reliquia",
    "cost": 1,
    "rar": "E",
-   "text": "+2 de vida. Si es Alfa, gana Devorar.",
+   "text": "+1/+2. Si es Alfa, gana Devorar.",
    "n": 2,
    "kw": [],
    "rl": {
@@ -1512,7 +1512,7 @@
      6
     ],
     [
-     3,
+     4,
      8
     ]
    ],
@@ -1563,7 +1563,7 @@
      3
     ],
     [
-     2,
+     3,
      4
     ],
     [
@@ -1625,7 +1625,7 @@
     ],
     [
      5,
-     6
+     7
     ]
    ],
    "kw": [
@@ -1734,7 +1734,7 @@
    "type": "reliquia",
    "cost": 1,
    "rar": "C",
-   "text": "+2 de vida y Congelar.",
+   "text": "+1/+2 y Congelar.",
    "n": 2,
    "kw": [],
    "rl": {
@@ -1761,7 +1761,7 @@
     ],
     [
      4,
-     5
+     6
     ]
    ],
    "kw": [
@@ -1843,11 +1843,11 @@
      3
     ],
     [
-     1,
+     2,
      4
     ],
     [
-     2,
+     3,
      5
     ]
    ],
@@ -2297,7 +2297,7 @@
    "type": "trampa",
    "cost": 0,
    "rar": "R",
-   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, pierde 2 de ataque para siempre.",
+   "text": "Cuando un monstruo enemigo con 2 o más de ataque ataca, pierde 1 de ataque para siempre.",
    "n": 2,
    "kw": [],
    "peso": 18
@@ -2881,7 +2881,7 @@
   "regenera": "Recupera toda su vida al inicio de tu turno.",
   "esquiva": "Ignora el primer daño que recibe (una vez por vida).",
   "devorar": "Al destruir un monstruo atacando, gana +1/+1.",
-  "congelar": "El monstruo al que daña (o que lo daña) no ataca en su próximo turno.",
+  "congelar": "El monstruo al que daña (o que lo daña) no ataca en su próximo turno. Los huevos no se congelan.",
   "crecer": "+1 de ataque al inicio de tu turno (máximo +2).",
   "revivir": "La primera vez que muere vuelve como huevo con 1 turno.",
   "saqueo": "Al dañar al rival directamente, robas 1 carta."

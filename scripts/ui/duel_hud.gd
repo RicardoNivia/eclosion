@@ -232,11 +232,11 @@ class PhaseTracker:
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		size = Vector2(160, 300)
+		size = Vector2(206, 300)   # ancho para que «Atacan tus monstruos» quepa entero
 		add_theme_stylebox_override("panel", DuelHud._glass(18))
 		header = UiKit.label("", 15, UiKit.GOLD)
 		header.position = Vector2(0, 12)
-		header.size = Vector2(160, 20)
+		header.size = Vector2(206, 20)
 		header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		add_child(header)
 		for i in PHASES.size():
@@ -244,8 +244,10 @@ class PhaseTracker:
 			n.position = Vector2(50, 46 + i * 50)
 			add_child(n)
 			names.append(n)
-			var s := UiKit.label(PHASES[i][2], 11, Color(1, 1, 1, 0.5))
+			var s := UiKit.label(PHASES[i][2], 14 if DS.touch else 13, Color(1, 1, 1, 0.7))
 			s.position = Vector2(50, 67 + i * 50)
+			s.size = Vector2(150, 18)
+			s.clip_text = true
 			add_child(s)
 			subs.append(s)
 
@@ -312,8 +314,8 @@ class Inspector:
 		text.position = Vector2(14, 12 + CardView.H * SCALE + 8)
 		text.size = Vector2(228, 10)
 		text.custom_minimum_size = Vector2(228, 0)
-		text.add_theme_font_size_override("normal_font_size", 14)
-		text.add_theme_font_size_override("bold_font_size", 15)
+		text.add_theme_font_size_override("normal_font_size", 16 if DS.touch else 14)
+		text.add_theme_font_size_override("bold_font_size", 17 if DS.touch else 15)
 		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(text)
 		visible = false

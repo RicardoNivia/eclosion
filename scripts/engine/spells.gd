@@ -123,6 +123,7 @@ static func run(id: String, g: Game, q: PlayerState, o: PlayerState, t) -> void:
 				q.grave.erase(c)
 				var n = Ent.new(c, q.idx)
 				n.counter = maxi(n.counter, 1)
+				n.shield = true   # como un huevo recién puesto
 				q.cols[slot] = n
 				g.E("egg", {"e": n, "slot": slot})
 				g.L("%s vuelve del cementerio como huevo." % c.name, q.idx)

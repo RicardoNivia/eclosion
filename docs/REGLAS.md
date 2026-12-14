@@ -17,10 +17,11 @@ Cada jugador empieza con **20 de vida** (**23** si su baraja es de una sola facc
 1. **Eclosión:** cada huevo suma 1 turno de incubación y +1 de vida. Con 1 o 2 turnos puedes hacerlo nacer como **Cría** (1) o **Adulto** (2). Con 3 turnos nace solo como **Alfa**. Si un efecto (Calor del Nido, Semilla, Araña…) lleva un huevo a 3 turnos, nace como Alfa en el acto.
 2. **Robo:** robas 1 carta (no en el primer turno de la partida). El maná sube 1 por turno, hasta 5.
 3. **Principal:** juega cartas pagando maná.
-   - **Monstruo** (cuesta según su rareza: Común y Rara 1 maná, Épica y Legendaria 2; Dragón de Hueso, Reina del Glaciar e Hidra 3): se pone como huevo en una columna vacía. El huevo tiene 3 de vida (4 con Coraza) y queda **protegido** hasta tu siguiente turno: los ataques a esa columna pasan directo al jugador.
+   - **Monstruo** (cuesta según su rareza: Común y Rara 1 maná, Épica y Legendaria 2; Dragón Osario, Reina del Glaciar, Hidra y Ave Aurora 3): se pone como huevo en una columna vacía. El huevo tiene 3 de vida (4 con Coraza) y queda **protegido** hasta tu siguiente turno: los ataques a esa columna pasan directo al jugador.
    - **Hechizo:** efecto inmediato.
    - **Trampa:** se coloca boca abajo en una runa (1 por turno). Se activa sola.
    - **Reliquia:** se equipa a un monstruo nacido.
+   - **Incubar** (2 de maná, una vez por turno): un huevo tuyo con 0 o 1 turnos avanza 1 turno. Si llega a 3, nace como Alfa al empezar tu próximo turno. Un huevo con 2 turnos no se puede incubar: ya nace Alfa en tu próximo turno.
 4. **Batalla:** cada monstruo ataca lo que tenga **justo enfrente** en su columna (monstruo o huevo). Si la columna rival está vacía (o el huevo está protegido), golpea al jugador. Los dos se hacen daño a la vez.
 5. **Fin.**
 
@@ -41,7 +42,7 @@ Con **2 o más monstruos nacidos de la misma facción** se activa su Vínculo (v
 | Regenera | Recupera toda su vida al inicio de tu turno. |
 | Esquiva | Ignora el primer daño que recibe (una vez por vida). |
 | Devorar | Al destruir un monstruo atacando, gana +1/+1. |
-| Congelar | El monstruo dañado (o que lo daña) no ataca en su próximo turno. |
+| Congelar | El monstruo dañado (o que lo daña) no ataca en su próximo turno. Los huevos no se congelan. |
 | Crecer | +1 de ataque al inicio de tu turno (máximo +2). |
 | Revivir | La primera vez que muere vuelve como huevo con 1 turno. |
 | Saqueo | Al dañar al rival directamente, robas 1 carta. |
