@@ -1190,16 +1190,18 @@ func _flush() -> void:
 				hud.update(q, hud == hud_me and g.cur == 0 and phase != "bot")
 				hud.crest.hit()
 				Sfx.play("dano")
-				_float_text("-%d" % e.n, hud.crest_center() + Vector2(30, -20), Color("ff6b5a"))
-				_screen_flash(Color(1, 0.1, 0.05, 0.22) if e.p == 0 else Color(1, 0.6, 0.2, 0.0))
-				board3d.shake_camera(0.12 + 0.03 * mini(e.n, 6))
+				_float_text("-%d" % e.n, hud.crest_center() + Vector2(30, -20), Color("ff6b5a"), e.n)
+				_screen_flash(Color(1, 0.1, 0.05, 0.16 + 0.03 * mini(e.n, 6)) if e.p == 0 else Color(1, 0.7, 0.3, 0.06 + 0.02 * mini(e.n, 6)))
+				board3d.shake_camera(0.12 + 0.04 * mini(e.n, 6))
+				if e.n >= 5 or q.hp <= 0:
+					board3d.punch_zoom(2.0, 0.5)
 			"dmge":
 				var ent: Ent = e.e
 				board3d.hit(ent.id)
 				Sfx.play("golpe", -4.0)
 				var pt = board3d.ent_point(ent.id)
 				if pt != null:
-					_float_text("-%d" % e.n, pt - Vector2(16, 30), Color("ff6b5a"))
+					_float_text("-%d" % e.n, pt - Vector2(16, 30), Color("ff6b5a"), e.n)
 			"atk":
 				await board3d.attack(e.e.id, e.get("face", false))
 			"hatch":
@@ -1359,13 +1361,21 @@ func _banner(t: String, col: Color) -> void:
 	tw.tween_callback(band.queue_free)
 
 
-func _float_text(t: String, pos: Vector2, col: Color) -> void:
-	var l := UiKit.label(t, 34, col)
+## Número que salta: crece con el daño (n) y entra de golpe, grande, antes de flotar.
+func _float_text(t: String, pos: Vector2, col: Color, n := 1) -> void:
+	var l := UiKit.label(t, 34 + 5 * clampi(n - 1, 0, 5), col)
+	l.add_theme_constant_override("outline_size", 10)
+	l.add_theme_color_override("font_outline_color", Color(0.08, 0.02, 0.02))
 	l.position = pos
 	fx_layer.add_child(l)
-	var tw := l.create_tween().set_parallel()
-	tw.tween_property(l, "position:y", pos.y - 50, 0.9)
-	tw.tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.3)
+	l.pivot_offset = l.get_combined_minimum_size() / 2.0
+	l.scale = Vector2(1.9, 1.9)
+	var tw := l.create_tween()
+	tw.tween_property(l, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.15)
+	tw.set_parallel()
+	tw.tween_property(l, "position:y", pos.y - 55, 0.8)
+	tw.tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.3)
 	tw.chain().tween_callback(l.queue_free)
 
 

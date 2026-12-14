@@ -59,6 +59,7 @@ var pieces := {}         ## casilla -> {sig, node, ...}
 var piles := {}          ## lado -> {deck, deck_l, deck_n, runas, runas_n}
 var _hover := -1
 var _shake := 0.0
+var _fov0 := 0.0
 
 
 static func key(side: int, col: int) -> int:
@@ -747,7 +748,12 @@ func _remove_piece(pc: Dictionary, hatched: bool) -> void:
 			tw.tween_property(n, "scale", Vector3(1.35, 1.35, 1.35), 0.12)
 		tw.tween_property(n, "scale", Vector3(0.01, 0.01, 0.01), 0.2)
 	else:
+		# muerte: la carta se levanta, se quiebra en esquirlas y se hunde
 		_burst(n.position + Vector3(0, 0.3, 0), Color(1.0, 0.35, 0.25), 30)
+		_shards(n.position + Vector3(0, 0.4, 0), pc.get("acc", Color(1, 0.5, 0.3)), 16)
+		shake_camera(0.12)
+		tw.tween_property(n, "position:y", n.position.y + 0.35, 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(n, "rotation:z", randf_range(-0.35, 0.35), 0.1)
 		tw.tween_property(n, "position:y", n.position.y - 0.3, 0.35)
 		tw.parallel().tween_property(n, "scale", Vector3(0.01, 0.01, 0.01), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	tw.tween_callback(n.queue_free)
@@ -887,16 +893,50 @@ func attack(ent_id: int, face: bool) -> void:
 	await tw.finished
 	if not is_instance_valid(n):
 		return
-	# impacto
+	# impacto: la carta se aplasta contra el blanco y todo se congela un instante (da peso al golpe)
 	Sfx.play("golpe", 0.0 if not face else 2.0)
 	_impact(foe + Vector3(0, 0.25, 0), acc, 1.3 if face else 1.0)
-	shake_camera(0.22 if face else 0.15)
+	shake_camera(0.26 if face else 0.18)
+	if face:
+		punch_zoom(1.6, 0.35)
+	var s0 := n.scale
+	n.scale = s0 * Vector3(1.14, 1.0, 0.86)
+	_knockback(key(1 - side, col), dir)
 	trail.emitting = false
 	get_tree().create_timer(0.6).timeout.connect(trail.queue_free)
+	await get_tree().create_timer(0.085).timeout
+	if not is_instance_valid(n):
+		return
 	var back := n.create_tween().set_parallel()
-	back.tween_property(n, "position", home, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(0.06)
-	back.tween_property(n, "rotation:x", 0.0, 0.4).set_delay(0.06)
+	back.tween_property(n, "scale", s0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	back.tween_property(n, "position", home, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).set_delay(0.04)
+	back.tween_property(n, "rotation:x", 0.0, 0.4).set_delay(0.04)
 	back.chain().tween_callback(func(): n.set_meta("busy", false))
+
+
+## El defensor retrocede con el golpe y vuelve a su casilla.
+func _knockback(k: int, dir: Vector3) -> void:
+	if not pieces.has(k) or not geo.has(k):
+		return
+	var n: Node3D = pieces[k].node
+	if not is_instance_valid(n) or n.get_meta("busy", false):
+		return
+	var p0: Vector3 = n.position
+	var tw := n.create_tween()
+	tw.tween_property(n, "position", p0 + dir * 0.28 + Vector3(0, 0.08, 0), 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.06)
+	tw.tween_property(n, "position", p0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Acerca la cámara un momento (golpes fuertes y nacimientos Alfa).
+func punch_zoom(deg: float, dur: float) -> void:
+	if cam == null:
+		return
+	if _fov0 == 0.0:
+		_fov0 = cam.fov
+	var tw := create_tween()
+	tw.tween_property(cam, "fov", _fov0 - deg, dur * 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(cam, "fov", _fov0, dur * 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Compatibilidad: embestida sin esperar.
@@ -928,6 +968,13 @@ func hatch_fx(ent_id: int, form: int) -> void:
 	await tw.finished
 	if not is_instance_valid(n):
 		return
+	if alfa:
+		# el Alfa contiene el aliento: un instante quieto y brillando antes de estallar
+		pc.quake = 0.35
+		halo.light_energy = 7.0
+		await get_tree().create_timer(0.22).timeout
+		if not is_instance_valid(n):
+			return
 	# estallido
 	Sfx.play("eclosion_alfa" if alfa else "eclosion", 0.0, 1.0, 0.0)
 	pc.quake = 0.0
@@ -939,7 +986,9 @@ func hatch_fx(ent_id: int, form: int) -> void:
 	_impact(center - Vector3(0, 0.5, 0), acc, 1.6 if alfa else 1.1)
 	_flash(center, acc, 2.2 if alfa else 1.5)
 	_pillar(n.position, acc, alfa)
-	shake_camera(0.3 if alfa else 0.16)
+	shake_camera(0.38 if alfa else 0.18)
+	if alfa:
+		punch_zoom(3.0, 0.7)
 	halo.light_energy = 8.0
 	n.create_tween().tween_property(halo, "light_energy", 0.0, 0.6)
 	pc.hatched_fx = true
