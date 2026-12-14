@@ -146,11 +146,8 @@ func _build_hero() -> void:
 	gap.custom_minimum_size = Vector2(0, 8)
 	col.add_child(gap)
 
-	var play := DS.btn("JUGAR", "play", "swords", 32)
-	play.custom_minimum_size = Vector2(420, 86)
-	play.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	play.pressed.connect(func(): get_meta("main").go("duel"))
-	col.add_child(play)
+	# JUGAR es el botón redondo de la barra inferior; aquí va lo que se puede ganar hoy
+	col.add_child(_today_panel())
 	# baraja con la que se juega
 	var deck = Store.deck_by_id(Store.active_deck)
 	var row := HBoxContainer.new()
@@ -168,6 +165,29 @@ func _build_hero() -> void:
 	eggs.pressed.connect(func(): get_meta("main").go("eggs"))
 	col.add_child(eggs)
 	DS.stagger(col.get_children(), 0.1, 0.07)
+
+
+## Panel «Hoy»: victorias con premio completo y bono de primera victoria (Store.duel_prize).
+func _today_panel() -> Control:
+	var today := Time.get_date_string_from_system()
+	var wins: int = int(Store.daily.get("wins", 0)) if Store.daily.get("day", "") == today else 0
+	var p := DS.glass("glass", 20)
+	p.custom_minimum_size = Vector2(440, 0)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	p.add_child(vb)
+	vb.add_child(DS.overline("Hoy en el nido"))
+	var first := DS.text("Primera victoria del día: +%d gemas" % Store.FIRST_WIN_BONUS if wins == 0 else "Primera victoria del día: ya cobrada", 19, DS.TEXT if wins == 0 else DS.TEXT_3, "body_bold")
+	vb.add_child(first)
+	var full := mini(wins, Store.FULL_WINS_PER_DAY)
+	vb.add_child(DS.text("Victorias con premio completo: %d / %d" % [full, Store.FULL_WINS_PER_DAY], 17, DS.TEXT_2))
+	var bar := DS.Bar.new(8)
+	bar.set_value(float(full) / Store.FULL_WINS_PER_DAY)
+	vb.add_child(bar)
+	var hint := DS.text("Pulsa JUGAR abajo para empezar un duelo.", 15, DS.AMBER_300, "body")
+	vb.add_child(hint)
+	return p
 
 
 # ------------------------------------------------------------------ carta destacada

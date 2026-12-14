@@ -48,6 +48,13 @@ const T_SLOW := 0.5
 const SURFACE_SHADER := preload("res://shaders/ds_surface.gdshader")
 const TEXT_SHADER := preload("res://shaders/ds_text.gdshader")
 
+## Modo táctil (teléfonos, tabletas o pantallas táctiles): botones más altos y textos chicos agrandados,
+## para que se puedan tocar con el dedo y leer a distancia de teléfono.
+static var touch: bool = OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+const TOUCH_MIN_H := 56.0     ## alto mínimo de botón en modo táctil
+const TOUCH_MIN_CHIP_H := 46.0
+const TOUCH_MIN_FONT := 16    ## ningún texto por debajo de esto en modo táctil
+
 static var _fonts := {}
 static var _icons := {}
 static var _theme: Theme
@@ -231,6 +238,8 @@ static func text(t: String, size := 20, col := TEXT, kind := "body", outline := 
 	var l := Label.new()
 	l.text = t
 	l.add_theme_font_override("font", font(kind))
+	if touch:
+		size = maxi(size, TOUCH_MIN_FONT)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	if outline > 0:
@@ -356,6 +365,9 @@ class Btn extends Button:
 		for s in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
 			add_theme_stylebox_override(s, empty)
 		add_theme_font_override("font", DS.font("body_black" if v in ["primary", "play", "danger"] else "body_bold"))
+		if DS.touch:
+			font_size = maxi(font_size, DS.TOUCH_MIN_FONT + 1)
+			custom_minimum_size.y = DS.TOUCH_MIN_CHIP_H if v.begins_with("chip") else DS.TOUCH_MIN_H
 		add_theme_font_size_override("font_size", font_size)
 		add_theme_constant_override("h_separation", 10)
 		add_theme_constant_override("icon_max_width", int(font_size * 1.1))
@@ -400,6 +412,12 @@ class Btn extends Button:
 
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_READY or what == NOTIFICATION_ENTER_TREE:
+			if DS.touch:
+				# también si la pantalla fijó un alto menor después de crearlo
+				var mh := DS.TOUCH_MIN_CHIP_H if variant.begins_with("chip") else DS.TOUCH_MIN_H
+				custom_minimum_size.y = maxf(custom_minimum_size.y, mh)
+				if text == "":
+					custom_minimum_size.x = maxf(custom_minimum_size.x, mh)
 			_on_resized.call_deferred()
 
 	func _process(delta: float) -> void:

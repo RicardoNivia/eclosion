@@ -34,6 +34,7 @@ static func auto_deck(clans: Array, owned: Dictionary = {}, allow_pass := false)
 			if i < l.size():
 				order.append(l[i])
 	var cnt = {}
+	var tc := {}
 	var tot = 0
 	for k in range(1, GameConfig.MAX_COPIES + 1):
 		if tot >= GameConfig.DECK_SIZE:
@@ -44,10 +45,14 @@ static func auto_deck(clans: Array, owned: Dictionary = {}, allow_pass := false)
 					break
 				if (p == 0 and c.n < k) or (p == 1 and c.n >= k):
 					continue
-				var lim: int = mini(GameConfig.MAX_COPIES, owned.get(c.id, 0) if use_owned else GameConfig.MAX_COPIES)
+				var lim: int = mini(copy_cap(c), owned.get(c.id, 0) if use_owned else GameConfig.MAX_COPIES)
 				if cnt.get(c.id, 0) >= mini(k, lim):
 					continue
+				if c.type != "monstruo":
+					if tc.get(c.type, 0) >= type_cap(c.type) or GameConfig.DECK_SIZE - tot - 1 < GameConfig.MIN_MONSTERS - tc.get("monstruo", 0):
+						continue
 				cnt[c.id] = cnt.get(c.id, 0) + 1
+				tc[c.type] = tc.get(c.type, 0) + 1
 				tot += 1
 	var out: Array = []
 	for c in order:
@@ -71,10 +76,35 @@ static func starter_deck(clan: String) -> Array:
 		for c in pool:
 			var lim: int = mini(mini(c.n, 3), 1 if c.rar == "L" else 3) if p == 1 else mini(c.n, cap[c.rar])
 			var have = out.count(c.id)
-			while have < lim and out.size() < GameConfig.DECK_SIZE:
+			while have < lim and out.size() < GameConfig.DECK_SIZE and can_add(out, c.id) == "":
 				out.append(c.id)
 				have += 1
 	return out
+
+
+## Máximo de cartas de un tipo en una baraja (-1 = sin tope).
+static func type_cap(type: String) -> int:
+	match type:
+		"hechizo": return GameConfig.MAX_SPELLS
+		"trampa": return GameConfig.MAX_TRAPS
+		"reliquia": return GameConfig.MAX_RELICS
+	return -1
+
+
+## Máximo de copias de una carta en una baraja.
+static func copy_cap(c: Dictionary) -> int:
+	return GameConfig.MAX_LEGEND_COPIES if c.rar == "L" else GameConfig.MAX_COPIES
+
+
+## Cuántas cartas de cada tipo tiene la baraja.
+static func type_counts(ids: Array) -> Dictionary:
+	var t := {"monstruo": 0, "hechizo": 0, "trampa": 0, "reliquia": 0}
+	for id in ids:
+		t[Data.by_id[id].type] += 1
+	return t
+
+
+const TYPE_PLURAL := {"monstruo": "monstruos", "hechizo": "hechizos", "trampa": "trampas", "reliquia": "reliquias"}
 
 
 ## Devuelve "" si la baraja es válida, o el motivo del error.
@@ -90,8 +120,15 @@ static func deck_error(ids: Array) -> String:
 	if cl.size() > GameConfig.MAX_CLANS:
 		return "Máximo %d facciones por baraja." % GameConfig.MAX_CLANS
 	for id in cnt:
-		if cnt[id] > GameConfig.MAX_COPIES:
-			return "Máximo %d copias de %s." % [GameConfig.MAX_COPIES, Data.by_id[id].name]
+		var cap := copy_cap(Data.by_id[id])
+		if cnt[id] > cap:
+			return "Máximo %d copias de %s." % [cap, Data.by_id[id].name]
+	var t := type_counts(ids)
+	if t.monstruo < GameConfig.MIN_MONSTERS:
+		return "Necesita al menos %d monstruos (tiene %d)." % [GameConfig.MIN_MONSTERS, t.monstruo]
+	for ty in ["hechizo", "trampa", "reliquia"]:
+		if t[ty] > type_cap(ty):
+			return "Máximo %d %s por baraja (tiene %d)." % [type_cap(ty), TYPE_PLURAL[ty], t[ty]]
 	return ""
 
 
@@ -138,8 +175,8 @@ static func can_add(ids: Array, id: String, owned: Dictionary = {}) -> String:
 	if ids.size() >= GameConfig.DECK_SIZE:
 		return "La baraja ya tiene %d cartas." % GameConfig.DECK_SIZE
 	var n := ids.count(id)
-	if n >= GameConfig.MAX_COPIES:
-		return "Máximo %d copias de %s." % [GameConfig.MAX_COPIES, c.name]
+	if n >= copy_cap(c):
+		return "Máximo %d copias de %s." % [copy_cap(c), c.name]
 	if not owned.is_empty() and n >= int(owned.get(id, 0)):
 		return "Solo tienes %d de %s." % [int(owned.get(id, 0)), c.name]
 	var cl := {}
@@ -147,6 +184,12 @@ static func can_add(ids: Array, id: String, owned: Dictionary = {}) -> String:
 		cl[Data.by_id[x].clan] = true
 	if not cl.has(c.clan) and cl.size() >= GameConfig.MAX_CLANS:
 		return "Máximo %d facciones por baraja." % GameConfig.MAX_CLANS
+	var t := type_counts(ids)
+	if c.type != "monstruo":
+		if t[c.type] >= type_cap(c.type):
+			return "Máximo %d %s por baraja." % [type_cap(c.type), TYPE_PLURAL[c.type]]
+		if GameConfig.DECK_SIZE - ids.size() - 1 < GameConfig.MIN_MONSTERS - t.monstruo:
+			return "Deja espacio para monstruos: la baraja necesita al menos %d." % GameConfig.MIN_MONSTERS
 	return ""
 
 

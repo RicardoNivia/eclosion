@@ -3,7 +3,7 @@
 class_name CollectionScreen
 extends Control
 
-const SCALE := 0.5
+var SCALE := 0.62 if DS.touch else 0.5   ## cartas más grandes en pantallas táctiles
 var filter := "todas"
 var only_missing := false
 var prog_l: Label

@@ -8,6 +8,7 @@ var bg: AnimatedBg
 var shade: ColorRect
 var content: Control
 var top_bar: Control
+var brand_logo: Control   ## logo chico de la barra (se oculta en Inicio, que ya muestra el grande)
 var nav: Control
 var gems_pill: DS.Pill
 var gold_pill: DS.Pill
@@ -103,7 +104,8 @@ func _build_top_bar() -> void:
 	left.position = Vector2(20, 8)
 	left.add_theme_constant_override("separation", 18)
 	top_bar.add_child(left)
-	left.add_child(DS.logo_small())
+	brand_logo = DS.logo_small()
+	left.add_child(brand_logo)
 	# perfil
 	var prof := DS.glass("glass_flat", 0)
 	prof.margins(6, 5, 16, 5)
@@ -264,6 +266,7 @@ func go(screen: String) -> void:
 	var full := screen in ["duel", "login", "title"]
 	Sfx.music("duelo" if screen == "duel" else "menu")
 	top_bar.visible = not full
+	brand_logo.visible = screen != "home"
 	nav.visible = not full
 	for k in tab_buttons:
 		tab_buttons[k].set_active(k == screen)

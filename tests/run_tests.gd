@@ -48,6 +48,28 @@ func test_decks() -> void:
 	var third: String = Data.cards.filter(func(c): return c.clan == "abismo")[0].id
 	check(Rules.can_add(two, third) != "", "no deja una tercera facción")
 	check(Rules.can_add(two, two[0]) == "", "deja agregar de una facción que ya está")
+	# límites de composición
+	for k in Data.clans:
+		for d2 in [Rules.auto_deck([k]), Rules.starter_deck(k)]:
+			var t := Rules.type_counts(d2)
+			check(t.monstruo >= GameConfig.MIN_MONSTERS and t.trampa <= GameConfig.MAX_TRAPS and t.hechizo <= GameConfig.MAX_SPELLS and t.reliquia <= GameConfig.MAX_RELICS, "composición jugable en %s: %s" % [k, t])
+	var spells: Array = Data.cards.filter(func(c): return c.type == "hechizo" and c.clan == "volcan").map(func(c): return c.id)
+	var many: Array = []
+	for sid in spells:
+		for i in GameConfig.MAX_COPIES:
+			many.append(sid)
+	many = many.slice(0, GameConfig.MAX_SPELLS)
+	if many.size() == GameConfig.MAX_SPELLS:
+		check(Rules.can_add(many, spells[0]) != "", "no deja pasar el tope de hechizos")
+	var leg: Array = Data.cards.filter(func(c): return c.rar == "L")
+	var lg: Array = [leg[0].id, leg[0].id]
+	check(Rules.can_add(lg, leg[0].id) != "", "máximo %d copias de una Legendaria" % GameConfig.MAX_LEGEND_COPIES)
+	var nomon: Array = []
+	for c in Data.cards.filter(func(c): return c.type != "monstruo" and (c.clan == "volcan" or c.clan == "pantano")):
+		for i in GameConfig.MAX_COPIES:
+			if Rules.can_add(nomon, c.id) == "":
+				nomon.append(c.id)
+	check(nomon.size() <= GameConfig.DECK_SIZE - GameConfig.MIN_MONSTERS, "deja sitio para %d monstruos (%d no monstruos)" % [GameConfig.MIN_MONSTERS, nomon.size()])
 	var filled := Rules.fill_deck(["lobo"])
 	check(filled.size() == GameConfig.DECK_SIZE and Rules.deck_error(filled) == "", "autocompletar deja una baraja válida")
 	check(Rules.deck_clans(filled)[0] == "volcan", "la facción principal se detecta")

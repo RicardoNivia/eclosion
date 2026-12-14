@@ -6,7 +6,7 @@
 class_name DecksScreen
 extends Control
 
-const SCALE := 0.36
+var SCALE := 0.46 if DS.touch else 0.36   ## cartas más grandes en pantallas táctiles
 const TYPES := [["todos", "Todo"], ["monstruo", "Monstruos"], ["hechizo", "Hechizos"], ["trampa", "Trampas"], ["reliquia", "Reliquias"]]
 const OK_COL := Color("9dffb0")
 const BAD_COL := Color("ff9d8a")
@@ -24,6 +24,7 @@ var name_edit: LineEdit
 var count_l: Label
 var clans_l: Label
 var curve_box: HBoxContainer
+var comp_box: HBoxContainer  ## cartas por tipo con su límite
 var rows: VBoxContainer
 var status_l: Label
 var use_btn: Button
@@ -103,8 +104,13 @@ func _build_center() -> void:
 	scroll.size = Vector2(862, 500)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
+	# la lista empieza justo debajo de los filtros (que pueden ocupar más líneas) y termina en el mismo lugar
+	filters.resized.connect(func():
+		var top := filters.position.y + filters.size.y + 10.0
+		scroll.position.y = top
+		scroll.size.y = 736.0 - top)
 	grid = GridContainer.new()
-	grid.columns = 6
+	grid.columns = maxi(1, int(862.0 / (CardView.W * SCALE + 22.0)))
 	grid.add_theme_constant_override("h_separation", 22)
 	grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(grid)
@@ -120,10 +126,13 @@ func _build_filters() -> void:
 	for ch in filters.get_children():
 		filters.remove_child(ch)
 		ch.queue_free()
-	var rows: Array[HBoxContainer] = []
+	# filas que se parten en varias líneas si no caben (en modo táctil los chips son más grandes)
+	var rows: Array[HFlowContainer] = []
 	for i in 3:
-		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", 5)
+		var r := HFlowContainer.new()
+		r.custom_minimum_size = Vector2(862, 0)
+		r.add_theme_constant_override("h_separation", 5)
+		r.add_theme_constant_override("v_separation", 5)
 		filters.add_child(r)
 		rows.append(r)
 	for k in ["todas"] + Data.clans:
@@ -184,6 +193,10 @@ func _build_right() -> void:
 	curve_box.add_theme_constant_override("separation", 8)
 	curve_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	vb.add_child(curve_box)
+	# cartas por tipo, con sus límites
+	comp_box = HBoxContainer.new()
+	comp_box.add_theme_constant_override("separation", 6)
+	vb.add_child(comp_box)
 	# lista de cartas
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -439,6 +452,9 @@ func _refresh_deck() -> void:
 	for ch in curve_box.get_children():
 		curve_box.remove_child(ch)
 		ch.queue_free()
+	for ch in comp_box.get_children():
+		comp_box.remove_child(ch)
+		ch.queue_free()
 	if cur == null:
 		count_l.text = ""
 		clans_l.text = ""
@@ -473,6 +489,27 @@ func _refresh_deck() -> void:
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(lab)
 		curve_box.add_child(col)
+
+	# cartas por tipo: monstruos con mínimo, el resto con máximo
+	var tc := Rules.type_counts(ids)
+	for ty in ["monstruo", "hechizo", "trampa", "reliquia"]:
+		var mon: bool = ty == "monstruo"
+		var lim: int = GameConfig.MIN_MONSTERS if mon else Rules.type_cap(ty)
+		var bad: bool = tc[ty] < lim if mon else tc[ty] > lim
+		var full: bool = not mon and tc[ty] == lim
+		var cell := VBoxContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_constant_override("separation", 0)
+		cell.mouse_filter = Control.MOUSE_FILTER_PASS
+		cell.tooltip_text = ("Mínimo %d %s." if mon else "Máximo %d %s.") % [lim, Rules.TYPE_PLURAL[ty]]
+		var col := BAD_COL if bad else (DS.AMBER if full else (OK_COL if mon else UiKit.INK))
+		var num := UiKit.label(("%d / %d+" if mon else "%d / %d") % [tc[ty], lim], 15, col)
+		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(num)
+		var nm := UiKit.label(Rules.TYPE_PLURAL[ty].capitalize(), 12, Color(1, 1, 1, 0.65))
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(nm)
+		comp_box.add_child(cell)
 
 	# filas de la lista: coste · nombre · copias (clic para quitar una)
 	var uniq: Array = []

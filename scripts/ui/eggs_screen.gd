@@ -447,9 +447,10 @@ func _show_results(res: Array, n: int) -> void:
 	close.custom_minimum_size = Vector2(260, 60)
 	close.position = Vector2(800 - 130, 820)
 	reveal.add_child(close)
-	var done := false
+	# las lambdas copian las variables locales: un diccionario sí se comparte
+	var st := {"done": false}
 	close.pressed.connect(func():
-		if not done:
+		if not st.done:
 			skip = true
 			return
 		reveal.visible = false
@@ -511,7 +512,7 @@ func _show_results(res: Array, n: int) -> void:
 		if _rank(it.r.c.rar) >= 2:
 			it.aura.visible = true
 		_tag_chip(it.slot, it.r, 0.0)
-	done = true
+	st.done = true
 	_summary(res)
 	close.text = "Continuar"
 	close.set_variant("primary")

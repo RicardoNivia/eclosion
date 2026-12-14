@@ -51,6 +51,8 @@ Corre `tests/run_tests.gd` después de cada cambio en `scripts/engine/` o en `da
 - **Economía (`store.gd`):** las copias por encima de 3 se vuelven oro (`DUST`) y con oro se crean cartas (`CRAFT`, `craft`); `finishes` guarda los acabados; `duel_prize` paga los duelos con tope diario (`daily`); la tanda de 10 huevos asegura una Épica. El coste de los monstruos va por rareza en `cards.json` (C 1 · R 1 · E 2 · L 3).
 - **Facciones desbloqueables:** un jugador nuevo elige 2 facciones (`Store.choose_start`, pantalla de bienvenida en `home_screen.gd`) y `Store.daily_gift` desbloquea otra cada día. Las partidas anteriores tienen las 8 (`Store.unlocked`).
 - **Duelo:** `DuelScreen.DIFICULTAD` (Fácil/Normal/Difícil = nivel del bot y facciones del rival), `COACH` (consejos de primera vez, `Store.settings.tuto`) y `HOW_TO` (panel «?»). `_layout()` ubica la interfaz según el tamaño real de pantalla (usa `_vw()`/`_vh()`, no 1600×900 fijos).
+- **Límites de baraja:** `GameConfig` (`DECK_SIZE`, `MAX_COPIES`, `MAX_LEGEND_COPIES`, `MIN_MONSTERS`, `MAX_SPELLS`, `MAX_TRAPS`, `MAX_RELICS`); `Rules.deck_error`, `can_add` y `auto_deck` los respetan.
+- **Pantallas táctiles:** `DS.touch` (móvil o pantalla táctil) agranda textos (mín. 16) y botones (mín. 56 px de alto); colección y barajas usan cartas más grandes.
 - **Balance:** los números globales están en `game_config.gd`. Tras un cambio de balance, corre las pruebas y revisa la línea "Simulaciones" (victorias por facción).
 - **UI construida por código**, no en escenas `.tscn`: así Claude puede leer y cambiar todo. La única escena es `scenes/main.tscn`.
 - Textos visibles al jugador en español neutro, sin jerga técnica.

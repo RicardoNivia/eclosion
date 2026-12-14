@@ -68,11 +68,21 @@ func _ready() -> void:
 	resized.connect(func(): sparks.position = Vector2(size.x / 2.0, size.y + 20))
 	sparks.position = Vector2(get_viewport_rect().size.x / 2.0, get_viewport_rect().size.y + 20)
 
-	prompt = DS.text("TOCA PARA COMENZAR", 30, DS.AMBER_100, "display")
+	prompt = DS.text("TOCA PARA COMENZAR", 32, DS.AMBER_100, "display", 6)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# placa oscura detrás: sobre la portada (muy cargada) el texto solo casi no se leía
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color(0.03, 0.02, 0.06, 0.72)
+	plate.border_color = Color(DS.AMBER_300, 0.55)
+	plate.set_border_width_all(1)
+	plate.set_corner_radius_all(26)
+	plate.content_margin_left = 34
+	plate.content_margin_right = 34
+	prompt.add_theme_stylebox_override("normal", plate)
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	prompt.offset_left = -400
-	prompt.offset_right = 400
+	prompt.offset_left = -250
+	prompt.offset_right = 250
 	prompt.offset_top = -110
 	prompt.offset_bottom = -60
 	add_child(prompt)
