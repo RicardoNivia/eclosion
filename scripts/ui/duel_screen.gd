@@ -185,7 +185,7 @@ func _build_layout() -> void:
 	hint_p.position = Vector2(330, 672)
 	hint_p.custom_minimum_size = Vector2(940, 0)
 	add_child(hint_p)
-	hint_l = UiKit.label("", 15, Color(1, 1, 1, 0.92))
+	hint_l = UiKit.label("", 19 if DS.touch else 15, Color(1, 1, 1, 0.92))
 	hint_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint_p.add_child(hint_l)
 
@@ -441,6 +441,8 @@ func _start_deck(mine: Array) -> void:
 
 
 # ------------------------------------------------------------------ mano inicial
+var _mull_row: HBoxContainer
+var _mull_ok: Button              ## botón «Mantener / Cambiar N» de la mano inicial
 var _mull_marked: Array = []   ## índices de las cartas de la mano inicial que se van a cambiar
 
 
@@ -471,6 +473,7 @@ func _show_mulligan() -> void:
 	box.add_child(sub)
 	var row := HBoxContainer.new()
 	row.name = "MullRow"
+	_mull_row = row
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
 	box.add_child(row)
@@ -479,8 +482,21 @@ func _show_mulligan() -> void:
 	ok.custom_minimum_size = Vector2(300, 64)
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok.pressed.connect(_confirm_mulligan)
+	_mull_ok = ok
 	box.add_child(ok)
 	_mull_fill(row, me.hand, true, [])
+	# sin monstruos baratos el primer turno se pierde: se avisa y se dejan marcadas las cartas a cambiar
+	if not me.hand.any(func(c): return c.type == "monstruo" and int(c.cost) <= 2):
+		var warn := DS.text("No tienes monstruos baratos: te conviene cambiar. Ya marcamos las cartas sugeridas.", 18, DS.AMBER_300, "body_bold")
+		warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(warn)
+		box.move_child(warn, row.get_index())
+		var sug: Array = g.bot_mulligan(me)
+		for i in me.hand.size():
+			if sug.has(me.hand[i]) and not _mull_marked.has(i):
+				sug.erase(me.hand[i])   # con copias repetidas, marca solo tantas como sugirió
+				_mull_flip(i, row.get_child(i))
 	box.modulate.a = 0.0
 	box.create_tween().tween_property(box, "modulate:a", 1.0, 0.35)
 
@@ -536,6 +552,12 @@ func _mull_fill(row: HBoxContainer, cards: Array, pick: bool, fresh: Array) -> v
 func _mull_toggle(ev: InputEvent, i: int, holder: Control) -> void:
 	if not (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT):
 		return
+	_mull_flip(i, holder)
+	Sfx.play("carta")
+
+
+## Marca o desmarca la carta i de la mano inicial.
+func _mull_flip(i: int, holder: Control) -> void:
 	if _mull_marked.has(i):
 		_mull_marked.erase(i)
 	else:
@@ -543,9 +565,8 @@ func _mull_toggle(ev: InputEvent, i: int, holder: Control) -> void:
 	holder.get_node("Mark").visible = _mull_marked.has(i)
 	# la carta marcada se oscurece (el marco tiene bordes transparentes: un velo no calzaría)
 	holder.get_child(0).modulate = Color(0.4, 0.4, 0.4) if _mull_marked.has(i) else Color.WHITE
-	Sfx.play("carta")
-	var ok: Button = setup_layer.find_child("MullOk", true, false)
-	if ok:
+	var ok := _mull_ok
+	if is_instance_valid(ok):
 		ok.text = "Mantener mano" if _mull_marked.is_empty() else "Cambiar %d carta%s" % [_mull_marked.size(), "" if _mull_marked.size() == 1 else "s"]
 
 
@@ -568,10 +589,9 @@ func _confirm_mulligan() -> void:
 	_log("El rival cambia %d carta%s." % [nb, "" if nb == 1 else "s"] if nb > 0 else "El rival mantiene su mano.")
 	if n > 0:
 		# g.mulligan quita las devueltas y añade las nuevas al final de la mano
-		var ok: Button = setup_layer.find_child("MullOk", true, false)
-		if ok:
-			ok.visible = false
-		var row: HBoxContainer = setup_layer.find_child("MullRow", true, false)
+		if is_instance_valid(_mull_ok):
+			_mull_ok.visible = false
+		var row := _mull_row
 		var fresh: Array = range(me.hand.size() - n, me.hand.size())
 		Sfx.play("carta")
 		_mull_fill(row, me.hand, false, fresh)
@@ -779,6 +799,7 @@ func _check_end() -> bool:
 		return true
 	ended = true
 	phase = "fin"
+	hand_box.visible = false   # que no asome ninguna carta bajo el panel de resultado
 	if is_instance_valid(coach):
 		coach.queue_free()
 	_refresh()
@@ -907,8 +928,18 @@ func _on_slot_clicked(side: int, col: int) -> void:
 func _offer_hatch(e: Ent) -> void:
 	_clear_choices()
 	# si el huevo no sobrevive al próximo ataque, conviene que nazca ya
-	var danger: bool = g.threat(me, me.cols.find(e)) >= e.hp
-	_show_prompt(("¡Peligro! Si esperas, el rival destruye este huevo. ¿Cómo nace %s?" if danger else "¿Cómo nace %s?") % e.card.name)
+	var thr: int = g.threat(me, me.cols.find(e))
+	var danger: bool = thr >= e.hp
+	# forma recomendada con peligro: la más fuerte que aguante el golpe (0 = ninguna aguanta)
+	var safe := 0
+	if danger:
+		for form in range(1, mini(e.counter, 2) + 1):
+			if e.card.forms[form - 1][1] + e.hp_bonus > thr:
+				safe = form
+	var title := "¿Cómo nace %s?" % e.card.name
+	if danger:
+		title = ("¡Peligro! Si esperas, el rival destruye este huevo. ¿Cómo nace %s?" % e.card.name) if safe > 0 else ("¡Peligro! El rival puede destruir este huevo y ninguna forma aguanta su golpe. ¿Cómo nace %s?" % e.card.name)
+	_show_prompt(title)
 	# primero la opción recomendada, con lo que se gana escrito en el botón (en táctil no hay tooltips)
 	var a: Array = e.card.forms[2]
 	var faltan: int = maxi(3 - e.counter, 1)
@@ -926,7 +957,7 @@ func _offer_hatch(e: Ent) -> void:
 	choice_box.add_child(no)
 	for form in range(1, mini(e.counter, 2) + 1):
 		var f: Array = e.card.forms[form - 1]
-		var b := DS.btn("%s ya  ⚔ %d ♥ %d" % [Data.FORM_NAMES[form - 1], f[0], f[1]], "primary" if danger and form == mini(e.counter, 2) else "secondary", "", 17)
+		var b := DS.btn("%s ya  ⚔ %d ♥ %d" % [Data.FORM_NAMES[form - 1], f[0], f[1]], "primary" if danger and form == safe else "secondary", "", 17)
 		b.custom_minimum_size = Vector2(0, 54)
 		b.pressed.connect(func():
 			if _locked():
@@ -1047,14 +1078,27 @@ func _clear_choices() -> void:
 	for ch in choice_box.get_children():
 		ch.queue_free()
 	prompt.visible = false
+	_sync_next_variant()
 
 
 func _show_prompt(title: String) -> void:
 	prompt_title.text = title
 	prompt.visible = true
+	_sync_next_variant()
 
 
 ## Centra el panel de elección en el espacio entre las dos filas del tablero.
+## Una sola acción dorada: «Continuar» pasa a segundo plano mientras hay una elección abierta o,
+## en la fase principal, mientras te quedan cartas por jugar (así no invita a saltarse el turno).
+func _sync_next_variant() -> void:
+	if btn_next == null or g == null:
+		return
+	var wait := prompt.visible or (phase == "principal" and g.cur == 0 and me.hand.any(_playable))
+	var nv := "secondary" if wait else "primary"
+	if btn_next.variant != nv:
+		btn_next.set_variant(nv)
+
+
 func _place_prompt() -> void:
 	await get_tree().process_frame
 	if not is_instance_valid(prompt):
@@ -1326,13 +1370,14 @@ func _maybe_coach(ph: String) -> void:
 		coach.queue_free()
 	var p := DS.glass("glass", 18)
 	p.surf.apply({"glow_col": Color(DS.AMBER, 0.5), "glow": 0.5})
-	p.custom_minimum_size = Vector2(340, 0)
-	p.size.x = 340
+	p.custom_minimum_size = Vector2(320, 0)
+	p.size.x = 320
 	# a la derecha, bajo el seguidor de fases: no tapa el inspector (izquierda) ni las casillas
-	p.position = Vector2(_vw() - 354, tracker.position.y + tracker.size.y + 12)
+	p.position = Vector2(_vw() - 334, tracker.position.y + tracker.size.y + 30)
 	p.set_meta("ph", ph)
 	add_child(p)
 	coach = p
+	_fit_coach(p)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
 	p.add_child(vb)
@@ -1345,6 +1390,17 @@ func _maybe_coach(ph: String) -> void:
 	ok.pressed.connect(func(): if is_instance_valid(p): p.queue_free())
 	vb.add_child(ok)
 	DS.pop_in(p, 0.1)
+
+
+## En pantallas bajas el consejo no debe pisar los botones de abajo a la derecha: si no cabe, sube.
+func _fit_coach(p: Control) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(p):
+		return
+	p.reset_size()
+	var limit := btn_incubar.position.y - 10.0 if btn_incubar.visible else btn_next.position.y - 10.0
+	if p.position.y + p.size.y > limit:
+		p.position.y = maxf(70.0, limit - p.size.y)
 
 
 ## Panel «Cómo jugar» (botón ?): reglas en breve y opción de volver a ver los consejos.
@@ -1417,10 +1473,7 @@ func _refresh(sync_board := true) -> void:
 	hint_l.text = _hint()
 	btn_next.text = {"eclosion": "Ir a Robo", "robo": "Robar carta", "descarte": "Descartar la peor", "principal": "Ir a Batalla", "batalla": "Terminar turno", "bot": "Turno del rival"}.get(phase, "…")
 	btn_next.disabled = _locked() or not ["eclosion", "robo", "descarte", "principal", "batalla"].has(phase)
-	# una sola acción dorada: mientras hay una elección abierta, «Continuar» pasa a segundo plano
-	var nv := "secondary" if prompt.visible else "primary"
-	if btn_next.variant != nv:
-		btn_next.set_variant(nv)
+	_sync_next_variant()
 	btn_attack_all.visible = phase == "batalla"
 	if phase == "batalla":
 		var can_any := false
@@ -1608,7 +1661,7 @@ func _playable(c: Dictionary) -> bool:
 		return false
 	if c.type == "trampa":
 		return g.can_runa(me, c)
-	return g.cost(me, c) <= me.mana
+	return g.cost(me, c) <= me.mana and not g.targets(me, c).is_empty()   # sin objetivo no se puede jugar
 
 
 var _hand_sig := ""
@@ -1616,7 +1669,7 @@ var _hand_sig := ""
 
 func _draw_hand() -> void:
 	# solo se rehace si algo cambió: así no se cortan las animaciones de robo ni el hover
-	var sig := "%s|%s|%d|%s|%s" % [",".join(me.hand.map(func(c): return c.id)), phase, me.mana, selected.id if selected != null else "", str(g.can_runa(me))]
+	var sig := "%s|%s|%d|%s|%s|%s" % [",".join(me.hand.map(func(c): return c.id)), phase, me.mana, selected.id if selected != null else "", str(g.can_runa(me)), ",".join(me.hand.map(func(c): return "1" if _playable(c) else "0"))]
 	if sig == _hand_sig and hand_box.get_child_count() == me.hand.size():
 		return
 	_hand_sig = sig

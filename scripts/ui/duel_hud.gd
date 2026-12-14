@@ -165,10 +165,10 @@ class PlayerHud:
 		m.shader = sh
 		avatar.material = m
 		add_child(avatar)
-		title_l = UiKit.label("TÚ" if mine else "RIVAL", 14, UiKit.GOLD)
+		title_l = UiKit.label("TÚ" if mine else "RIVAL", 17 if DS.touch else 14, UiKit.GOLD)
 		title_l.position = Vector2(104, 10)
 		add_child(title_l)
-		clan_l = UiKit.label("", 17)
+		clan_l = UiKit.label("", 20 if DS.touch else 17)
 		clan_l.position = Vector2(104, 26)
 		clan_l.size = Vector2(98, 40)
 		clan_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -181,10 +181,10 @@ class PlayerHud:
 		mana_bar = ManaBar.new()
 		mana_bar.position = Vector2(104, 72)
 		add_child(mana_bar)
-		mana_l = UiKit.label("", 15, Color("5ee7ff"))
+		mana_l = UiKit.label("", 18 if DS.touch else 15, Color("5ee7ff"))
 		mana_l.position = Vector2(230, 72)
 		add_child(mana_l)
-		stats_l = UiKit.label("", 15, Color(1, 1, 1, 0.85))
+		stats_l = UiKit.label("", 17 if DS.touch else 15, Color(1, 1, 1, 0.85))
 		stats_l.position = Vector2(14, 108)
 		add_child(stats_l)
 
@@ -240,11 +240,11 @@ class PhaseTracker:
 		header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		add_child(header)
 		for i in PHASES.size():
-			var n := UiKit.label(PHASES[i][1], 17)
+			var n := UiKit.label(PHASES[i][1], 19 if DS.touch else 17)
 			n.position = Vector2(50, 46 + i * 50)
 			add_child(n)
 			names.append(n)
-			var s := UiKit.label(PHASES[i][2], 14 if DS.touch else 13, Color(1, 1, 1, 0.7))
+			var s := UiKit.label(PHASES[i][2], 16 if DS.touch else 13, Color(1, 1, 1, 0.7))
 			s.position = Vector2(50, 67 + i * 50)
 			s.size = Vector2(150, 18)
 			s.clip_text = true
