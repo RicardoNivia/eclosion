@@ -384,6 +384,10 @@ func _paint_terrain(terrain: Array) -> void:
 				continue
 			if not tiles.has(clan):
 				tiles[clan] = (load(path) as Texture2D).get_image()
+			var quads: Dictionary = board.get("tile_quads", {})
+			if quads.has(side):
+				_paint_quad(img, tiles[clan], quads[side][col], k)
+				continue
 			var r: Rect2 = MON_PX[side][col]
 			var inset := minf(r.size.x, r.size.y) * 0.075
 			var inner := Rect2i(Rect2(r.position * k, r.size * k).grow(-inset * k))
@@ -406,6 +410,68 @@ func _paint_terrain(terrain: Array) -> void:
 			img.blend_rect(t, Rect2i(Vector2i.ZERO, inner.size), inner.position)
 	img.generate_mipmaps()
 	ground_mat.set_shader_parameter("tex", ImageTexture.create_from_image(img))
+
+
+## Pinta el terreno dentro del cuadrilátero q (esquinas en píxeles de IMG_SIZE: sup-izq, sup-der, inf-der, inf-izq),
+## deformándolo para seguir la perspectiva de la casilla; los bordes se funden con la piedra.
+func _paint_quad(img: Image, tile: Image, q: Array, k: float) -> void:
+	var a: Vector2 = q[0] * k
+	var b: Vector2 = q[1] * k
+	var c: Vector2 = q[2] * k
+	var d: Vector2 = q[3] * k
+	var lo := Vector2(minf(minf(a.x, b.x), minf(c.x, d.x)), minf(minf(a.y, b.y), minf(c.y, d.y))).floor()
+	var hi := Vector2(maxf(maxf(a.x, b.x), maxf(c.x, d.x)), maxf(maxf(a.y, b.y), maxf(c.y, d.y))).ceil()
+	var t: Image = tile.duplicate()
+	if t.is_compressed():
+		t.decompress()
+	t.convert(Image.FORMAT_RGBA8)
+	var tw := int(hi.x - lo.x) + 1
+	var th := int(hi.y - lo.y) + 1
+	t.resize(tw, th, Image.INTERPOLATE_BILINEAR)
+	var fe := 0.05   # ancho del borde suave, en fracción de la casilla
+	for y in range(int(lo.y), int(hi.y) + 1):
+		for x in range(int(lo.x), int(hi.x) + 1):
+			if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+				continue
+			var uv := _inv_bilinear(Vector2(x + 0.5, y + 0.5), a, b, c, d)
+			if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0:
+				continue
+			var col := t.get_pixel(clampi(int(uv.x * (tw - 1)), 0, tw - 1), clampi(int(uv.y * (th - 1)), 0, th - 1))
+			col = Color(col.r * 0.78, col.g * 0.78, col.b * 0.8, col.a)
+			var edge := minf(minf(uv.x, 1.0 - uv.x), minf(uv.y, 1.0 - uv.y))
+			if edge < fe:
+				col.a *= edge / fe
+			img.set_pixel(x, y, img.get_pixel(x, y).blend(col))
+
+
+## Coordenadas (u, v) de p dentro del cuadrilátero a-b-c-d (fuera: valores < 0 o > 1).
+static func _inv_bilinear(p: Vector2, a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> Vector2:
+	var e := b - a
+	var f := d - a
+	var g := a - b + c - d
+	var h := p - a
+	var k2 := g.cross(f)
+	var k1 := e.cross(f) + h.cross(g)
+	var k0 := h.cross(e)
+	if absf(k2) < 0.0001:
+		if absf(k1) < 0.0001:
+			return Vector2(-1, -1)
+		var v0 := -k0 / k1
+		var den0 := e.x + g.x * v0
+		return Vector2((h.x - f.x * v0) / den0 if absf(den0) > 0.0001 else -1.0, v0)
+	var w := k1 * k1 - 4.0 * k0 * k2
+	if w < 0.0:
+		return Vector2(-1, -1)
+	w = sqrt(w)
+	var ik2 := 0.5 / k2
+	var v := (-k1 - w) * ik2
+	var den := e.x + g.x * v
+	var u := (h.x - f.x * v) / den if absf(den) > 0.0001 else -1.0
+	if u < 0.0 or u > 1.0 or v < 0.0 or v > 1.0:
+		v = (-k1 + w) * ik2
+		den = e.x + g.x * v
+		u = (h.x - f.x * v) / den if absf(den) > 0.0001 else -1.0
+	return Vector2(u, v)
 
 
 ## Sincroniza las piezas con el estado del juego. marks: casilla -> 1 (objetivo/puede actuar).

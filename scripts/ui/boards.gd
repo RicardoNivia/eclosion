@@ -18,6 +18,15 @@ const LIST := [
 		"deck": {0: Rect2(1075, 345, 95, 95), 1: Rect2(1030, 222, 90, 84)},
 		"label_in": true,   # las filas están juntas: el nombre del terreno va dentro de la casilla
 		"terrain_tiles": true,   # cada casilla se pinta con el terreno de su facción (assets/ui/terrenos/)
+		# interior de cada casilla en la ilustración (en perspectiva): esquinas sup-izq, sup-der, inf-der, inf-izq
+		"tile_quads": {
+			0: [[Vector2(417, 355), Vector2(546, 355), Vector2(540, 494), Vector2(393, 494)],
+				[Vector2(607, 355), Vector2(744, 355), Vector2(748, 494), Vector2(601, 494)],
+				[Vector2(799, 355), Vector2(928, 355), Vector2(950, 494), Vector2(801, 494)]],
+			1: [[Vector2(444, 206), Vector2(558, 206), Vector2(551, 313), Vector2(433, 313)],
+				[Vector2(613, 207), Vector2(729, 207), Vector2(734, 312), Vector2(611, 312)],
+				[Vector2(785, 206), Vector2(899, 206), Vector2(918, 313), Vector2(786, 313)]],
+		},
 	},
 	{
 		"id": "nido", "name": "Mesa del Nido", "en_azar": false,

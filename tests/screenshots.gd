@@ -43,7 +43,9 @@ func _run() -> void:
 		if d.g.winner != -1:
 			break
 		if d.phase == "eclosion":
-			d._to_main()
+			d._on_next()   # eclosión → robo
+		if d.phase == "robo":
+			d._on_next()   # roba y pasa a la fase principal
 		if d.phase == "principal":
 			var a = d.g.bot_play(d.me)
 			while a != null and d.g.winner == -1:
