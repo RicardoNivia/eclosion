@@ -21,6 +21,7 @@ func _init() -> void:
 	test_rules()
 	test_rules2()
 	test_mulligan()
+	test_tutorial()
 	test_balance_qa()
 	test_simulation()
 	print("\n%d pruebas OK, %d fallas" % [passes, fails])
@@ -149,6 +150,19 @@ func test_balance_qa() -> void:
 
 
 ## Cambio de mano inicial: mismo tamaño de mano y de mazo, y las cartas devueltas quedan en el mazo.
+## El tutorial juega un duelo armado: mazos en orden, empieza el jugador, terreno y vidas fijos.
+func test_tutorial() -> void:
+	var g := Game.new(DuelTutorial.PLAYER_DECK, DuelTutorial.BOT_DECK, DuelTutorial.OPTS)
+	var me: PlayerState = g.p[0]
+	check(g.first == 0, "tutorial: empieza el jugador")
+	check(g.terrain == DuelTutorial.OPTS.terrain, "tutorial: terreno fijo")
+	check(me.hand.map(func(c): return c.id) == DuelTutorial.PLAYER_DECK.slice(0, GameConfig.HAND_FIRST), "tutorial: mano inicial en orden")
+	check(me.deck.back().id == DuelTutorial.PLAYER_DECK[GameConfig.HAND_FIRST], "tutorial: la próxima carta robada es la siguiente de la lista")
+	check(me.hp == 24 and g.p[1].hp == 14, "tutorial: vidas 24 y 14")
+	for id in DuelTutorial.PLAYER_DECK + DuelTutorial.BOT_DECK:
+		check(Data.by_id.has(id), "tutorial: la carta %s existe" % id)
+
+
 func test_mulligan() -> void:
 	var g := Game.new(Rules.auto_deck(["volcan"]), Rules.auto_deck(["abismo"]), {"seed": 3})
 	var q: PlayerState = g.p[0]

@@ -26,6 +26,14 @@ func _init(deck_a: Array, deck_b: Array, options: Dictionary = {}) -> void:
 	bot_level = opts.get("bot", 1)
 	cap = opts.get("max_mana", GameConfig.MAX_MANA)
 	p = [PlayerState.new(deck_a, 0, rng), PlayerState.new(deck_b, 1, rng)]
+	if opts.get("ordered", false):
+		# partida guionada (tutorial): se roba en el orden de la lista, sin barajar
+		for q in p:
+			var ids: Array = deck_a if q.idx == 0 else deck_b
+			q.deck.clear()
+			for i in range(ids.size() - 1, -1, -1):
+				if Data.by_id.has(ids[i]):
+					q.deck.append(Data.by_id[ids[i]])
 	for i in 2:
 		var hp: int = opts.hp[i] if opts.has("hp") else GameConfig.HP + (GameConfig.MONO_HP if p[i].clans.size() == 1 else 0)
 		if i == 1:
@@ -44,7 +52,11 @@ func _init(deck_a: Array, deck_b: Array, options: Dictionary = {}) -> void:
 		var tq: PlayerState = p[rng.randi_range(0, 1)]
 		var ks: Array = tq.clans if not tq.clans.is_empty() else pool
 		terrain.append(ks[rng.randi_range(0, ks.size() - 1)])
+	if opts.has("terrain"):
+		terrain = opts.terrain.duplicate()
 	first = 0 if rng.randf() < 0.5 else 1
+	if opts.has("first"):
+		first = int(opts.first)
 	cur = first
 	for i in GameConfig.HAND_FIRST:
 		draw(p[first], true)

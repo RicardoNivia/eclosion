@@ -257,14 +257,17 @@ func go(screen: String) -> void:
 		"collection": current = CollectionScreen.new()
 		"eggs": current = EggsScreen.new()
 		"duel": current = DuelScreen.new()
+		"tutorial":
+			current = DuelScreen.new()
+			current.start_tutorial = true
 		"decks": current = DecksScreen.new()
 		"login": current = LoginScreen.new()
 		"title": current = TitleScreen.new()
 	current.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	current.set_meta("main", self)
 	content.add_child(current)
-	var full := screen in ["duel", "login", "title"]
-	Sfx.music("duelo" if screen == "duel" else "menu")
+	var full := screen in ["duel", "tutorial", "login", "title"]
+	Sfx.music("duelo" if screen in ["duel", "tutorial"] else "menu")
 	top_bar.visible = not full
 	brand_logo.visible = screen != "home"
 	nav.visible = not full
@@ -277,7 +280,7 @@ func go(screen: String) -> void:
 	else:
 		nav_glow.visible = false
 	var tw2 := create_tween()
-	tw2.tween_property(shade, "color:a", {"home": 0.0, "duel": 0.85, "login": 0.2, "title": 0.0}.get(screen, 0.72), 0.4)
+	tw2.tween_property(shade, "color:a", {"home": 0.0, "duel": 0.85, "tutorial": 0.85, "login": 0.2, "title": 0.0}.get(screen, 0.72), 0.4)
 	current.modulate.a = 0.0
 	current.scale = Vector2(1.015, 1.015)
 	current.pivot_offset = get_viewport_rect().size / 2.0

@@ -146,6 +146,7 @@ static func choose_start(clans: Array) -> void:
 	if not decks.is_empty():
 		active_deck = decks[0].id
 	gift_day = _today()
+	settings["tutorial"] = "pendiente"   # su primer duelo será el tutorial guiado
 	save()
 
 

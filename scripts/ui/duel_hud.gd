@@ -84,7 +84,7 @@ class ManaBar:
 # ------------------------------------------------------------------ escudo de vida
 class HpCrest:
 	extends Control
-	var hp := 20
+	var hp := GameConfig.HP
 	var mine := true
 	var flash := 0.0
 	var label: Label
@@ -94,7 +94,7 @@ class HpCrest:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		size = Vector2(64, 64)
 		pivot_offset = size / 2.0
-		label = UiKit.label("20", 28, Color.WHITE)
+		label = UiKit.label(str(GameConfig.HP), 28, Color.WHITE)
 		label.size = size
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

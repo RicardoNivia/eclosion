@@ -67,6 +67,9 @@ var log_btn: Button
 var quit_btn: Button
 var help_btn: Button
 var coach: Control
+var tut: DuelTutorial = null          ## tutorial guiado en curso (null en un duelo normal)
+var start_tutorial := false           ## lo pide main.go("tutorial")
+var _offer_e: Ent = null              ## huevo cuya eclosión se está ofreciendo
 var _insp_slot := Vector2i(-1, -1)   ## casilla bajo el cursor: el inspector se rehace en cada _refresh para no quedar viejo
 var hud_me: DuelHud.PlayerHud
 var hud_bot: DuelHud.PlayerHud
@@ -99,7 +102,11 @@ func _ready() -> void:
 	_build_layout()
 	resized.connect(_layout)
 	_layout.call_deferred()
-	_show_setup()
+	# un jugador nuevo (Store.choose_start) entra directo al tutorial la primera vez
+	if start_tutorial or Store.settings.get("tutorial", "") == "pendiente":
+		_start_tutorial.call_deferred()
+	else:
+		_show_setup()
 
 
 ## Dificultad elegida. Quien nunca eligió una (jugador nuevo) empieza en Fácil.
@@ -232,7 +239,11 @@ func _build_layout() -> void:
 	add_child(help_btn)
 	quit_btn = DS.btn("Salir", "ghost", "logout", 15)
 	quit_btn.custom_minimum_size = Vector2(170, 46)
-	quit_btn.pressed.connect(func(): get_meta("main").go("home"))
+	quit_btn.pressed.connect(func():
+		if tut != null and Store.settings.get("tutorial", "") == "pendiente":
+			Store.settings["tutorial"] = "saltado"   # no se vuelve a abrir solo; queda en «Aprender a jugar»
+			Store.save()
+		get_meta("main").go("home"))
 	add_child(quit_btn)
 	var logp := PanelContainer.new()
 	logp.add_theme_stylebox_override("panel", DuelHud._glass(16))
@@ -350,6 +361,12 @@ func _show_setup() -> void:
 	dif_info.text = DIFICULTAD[_dif_key()].info
 	drow.add_child(dif_info)
 	box.add_child(drow)
+	# tutorial guiado: destacado si nunca se terminó, discreto si ya se hizo
+	var done: bool = Store.settings.get("tutorial", "") == "hecho"
+	var learn := DS.btn("Repasar el tutorial" if done else "¿Primera vez? Aprende a jugar paso a paso", "ghost" if done else "secondary", "", 16 if done else 18)
+	learn.custom_minimum_size = Vector2(0, 40 if done else 52)
+	learn.pressed.connect(func(): get_meta("main").go("tutorial"))
+	box.add_child(learn)
 	DS.pop_in(card, 0.05)
 	# barajas propias válidas (la de batalla primero)
 	var valid: Array = Store.decks.filter(func(d): return Rules.deck_error(d.cards) == "")
@@ -440,6 +457,26 @@ func _start_deck(mine: Array) -> void:
 	_log("[color=#e9c46a]Duelo: %s contra %s.[/color] Terrenos: %s." % [" + ".join(my_clans.map(func(k): return Data.clan_names[k])), " + ".join(enemy_clans.map(func(k): return Data.clan_names[k])), ", ".join(g.terrain.map(func(k): return Data.clan_names[k]))])
 	_log("Empiezas tú." if g.first == 0 else "Empieza el rival.")
 	_show_mulligan()
+
+
+## Tutorial guiado: duelo armado (DuelTutorial) sin mano inicial que cambiar.
+func _start_tutorial() -> void:
+	for ch in setup_layer.get_children():
+		ch.queue_free()
+	g = Game.new(DuelTutorial.PLAYER_DECK, DuelTutorial.BOT_DECK, DuelTutorial.OPTS)
+	me = g.p[0]
+	bot = g.p[1]
+	board3d.setup(g.terrain, me.clan, bot.clan)
+	hud_me.set_clan(me.clan)
+	hud_bot.set_clan(bot.clan)
+	hud_me.update(me, false)
+	hud_bot.update(bot, false)
+	_log("[color=#e9c46a]Tutorial: Volcán contra Pantano.[/color] Empiezas tú.")
+	tut = DuelTutorial.new(self)
+	add_child(tut)   # encima de todo: el aro debe verse también sobre la elección de eclosión
+	phase = "mulligan_done"
+	btn_next.visible = true
+	_next_turn()
 
 
 # ------------------------------------------------------------------ mano inicial
@@ -808,6 +845,9 @@ func _check_end() -> bool:
 	var won: bool = g.winner == 0
 	Sfx.music("")
 	Sfx.play("victoria" if won else "derrota", 0.0, 1.0, 0.0)
+	if tut != null:
+		_tutorial_end(won)
+		return true
 	# gemas con tope diario (Store.duel_prize las suma y guarda); Difícil paga más al ganar
 	var prize := Store.duel_prize(won, _dif_key() == "dificil")
 	btn_next.visible = false
@@ -897,6 +937,72 @@ func _check_end() -> bool:
 	return true
 
 
+## Fin del tutorial: premio la primera vez, los consejos de fase ya no hacen falta y se invita a un duelo de verdad.
+func _tutorial_end(won: bool) -> void:
+	tut.queue_free()
+	tut = null
+	var first: bool = won and Store.settings.get("tutorial", "") != "hecho"
+	if won:
+		Store.settings["tutorial"] = "hecho"
+		var seen := {}
+		for k in COACH:
+			seen[k] = true
+		Store.settings["tuto"] = seen
+		if first:
+			Store.gems += DuelTutorial.REWARD
+		Store.save()
+	btn_next.visible = false
+	btn_attack_all.visible = false
+	btn_incubar.visible = false
+	_clear_choices()
+	var shade := ColorRect.new()
+	shade.color = Color(DS.INK_900, 0.0)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	setup_layer.add_child(shade)
+	shade.create_tween().tween_property(shade, "color:a", 0.72, 0.5)
+	var panel := DS.glass("glass", 36)
+	panel.surf.apply({"nacre": 1.0, "glow_col": Color(DS.AMBER if won else DS.DANGER, 0.6), "glow": 0.8})
+	panel.custom_minimum_size = Vector2(620, 0)
+	setup_layer.add_child(panel)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
+	var ov := DS.overline("Aprender a jugar", DS.TEXT_2, 15)
+	ov.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(ov)
+	var t := DS.brand_text("¡LO LOGRASTE!" if won else "CASI", 70)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(t)
+	var msg := "Ya sabes poner huevos, esperar al Alfa, usar trampas y hechizos, incubar y atacar. Ahora toca un duelo de verdad." if won else "El rival ganó esta vez. Vuelve a intentarlo: el tutorial te guía paso a paso."
+	var sub := DS.text(msg, 19, DS.TEXT_2, "body")
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub.custom_minimum_size = Vector2(540, 0)
+	box.add_child(sub)
+	if first:
+		var reward := HBoxContainer.new()
+		reward.alignment = BoxContainer.ALIGNMENT_CENTER
+		reward.add_theme_constant_override("separation", 10)
+		reward.add_child(DS.icon("gem", 30, DS.GEM))
+		reward.add_child(DS.text("+%d gemas: ¡3 huevos para abrir en el Nido!" % DuelTutorial.REWARD, 26, DS.TEXT, "display"))
+		box.add_child(reward)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	var home := DS.btn("Volver al inicio", "secondary", "home", 20)
+	home.custom_minimum_size = Vector2(240, 64)
+	home.pressed.connect(func(): get_meta("main").go("home"))
+	row.add_child(home)
+	var again := DS.btn("Jugar un duelo" if won else "Intentar otra vez", "play", "swords", 22)
+	again.custom_minimum_size = Vector2(260, 64)
+	again.pressed.connect(func(): get_meta("main").go("duel" if won else "tutorial"))
+	row.add_child(again)
+	panel.modulate.a = 0.0
+	_center_end_panel(panel)
+
+
 ## Centra el panel de resultado cuando ya tiene su tamaño (un cuadro después) y lo hace aparecer.
 func _center_end_panel(panel: Control) -> void:
 	await get_tree().process_frame
@@ -929,6 +1035,7 @@ func _on_slot_clicked(side: int, col: int) -> void:
 
 func _offer_hatch(e: Ent) -> void:
 	_clear_choices()
+	_offer_e = e
 	# si el huevo no sobrevive al próximo ataque, conviene que nazca ya
 	var thr: int = g.threat(me, me.cols.find(e))
 	var danger: bool = thr >= e.hp
@@ -984,6 +1091,8 @@ func _offer_hatch(e: Ent) -> void:
 				choice_box.move_child(ch, 0)
 				break
 	_place_prompt()
+	if tut != null:
+		tut.update.call_deferred()
 
 
 func _on_hand_clicked(c: Dictionary) -> void:
@@ -1384,7 +1493,7 @@ func _float_text(t: String, pos: Vector2, col: Color, n := 1) -> void:
 ## (el tablero se actualiza al final de las animaciones de la jugada).
 ## La primera vez en cada fase muestra un consejo breve (no bloquea: se cierra con «Entendido»).
 func _maybe_coach(ph: String) -> void:
-	if not COACH.has(ph):
+	if not COACH.has(ph) or tut != null:   # en el tutorial guía su propio panel
 		return
 	var seen: Dictionary = Store.settings.get("tuto", {})
 	if seen.get(ph, false):
@@ -1479,6 +1588,8 @@ func _show_help() -> void:
 func _refresh(sync_board := true) -> void:
 	if g == null:
 		return
+	if tut != null:
+		tut.update.call_deferred()
 	var my_turn := phase != "bot" and g.cur == 0
 	if is_instance_valid(coach) and (ended or coach.get_meta("ph", "") != phase):
 		coach.queue_free()   # el consejo es de una fase: al pasar a otra se cierra solo
