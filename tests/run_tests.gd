@@ -140,7 +140,10 @@ func test_rules2() -> void:
 	g2.attack_one(a, 1)
 	check(b.hp < hp0 and m.frozen, "Escarcha daña y congela, pero el ataque sigue")
 	# reglas en estudio: apagadas por defecto, se encienden con opts
-	check(g2.incubar_targets(a).is_empty() and g2.side_targets(a, 0).is_empty(), "Incubar y ataque lateral apagados por defecto")
+	check(g2.side_targets(a, 0).is_empty(), "ataque lateral apagado por defecto")
+	a.cols[2] = Ent.new(Data.card("toro"), 0)
+	a.mana = 5
+	check(GameConfig.RULE_INCUBAR == (not g2.incubar_targets(a).is_empty()), "Incubar sigue a GameConfig.RULE_INCUBAR")
 	var g3 := Game.new(Rules.auto_deck(["volcan"]), Rules.auto_deck(["abismo"]), {"seed": 2, "incubar": true, "lateral": true, "cria_rush": 1})
 	var p0: PlayerState = g3.p[0]
 	var p1: PlayerState = g3.p[1]

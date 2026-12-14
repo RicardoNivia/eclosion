@@ -13,19 +13,20 @@ const HAND_SCALE := 0.42
 const COACH := {
 	"eclosion": ["Eclosión", "Tus huevos crecen 1 turno por ronda. Puedes hacerlos nacer ya como Cría o Adulto, o esperar: con 3 turnos nacen como Alfa, su forma más fuerte."],
 	"robo": ["Robo", "Cada turno robas una carta y tu maná sube 1 (hasta 5). Pulsa «Robar carta»."],
-	"principal": ["Juega tus cartas", "Arrastra cartas al tablero. Los monstruos se ponen como huevo en una columna vacía y quedan protegidos un turno. Mantén pulsada una carta para leerla."],
+	"principal": ["Juega tus cartas", "Arrastra cartas al tablero. Los monstruos se ponen como huevo en una columna vacía y quedan protegidos un turno. Mantén pulsada una carta para leerla. Si te sobra maná, «Incubar» adelanta un huevo."],
 	"batalla": ["Batalla", "Cada monstruo ataca lo que tiene justo enfrente; si la columna del rival está vacía, golpea al rival. Toca los que brillan o usa «Atacar con todos»."],
 	"descarte": ["Mano llena", "Solo puedes tener 6 cartas. Toca la que quieras soltar para poder robar."],
 }
-const HOW_TO := """[b]Objetivo:[/b] deja al rival en 0 de vida (empiezan con 20).
+const HOW_TO := """[b]Objetivo:[/b] deja al rival en 0 de vida (empiezan con 20; 23 con una baraja de una sola facción).
 
 [b]1 · Eclosión.[/b] Cada huevo suma 1 turno. Con 1 o 2 turnos puede nacer como Cría o Adulto; con 3 nace solo como [color=#ffd27a]Alfa[/color], su forma más fuerte.
 [b]2 · Robo.[/b] Robas 1 carta y tu maná sube 1 (hasta 5).
 [b]3 · Principal.[/b] Juega cartas pagando maná:
-  · [b]Monstruo[/b]: va como huevo a una columna vacía. Común y Rara cuestan 1, Épica 2, Legendaria 3. El huevo queda protegido hasta tu siguiente turno.
+  · [b]Monstruo[/b]: va como huevo a una columna vacía. Común y Rara cuestan 1, Épica y Legendaria 2 (algunas 3). El huevo queda protegido hasta tu siguiente turno.
   · [b]Hechizo[/b]: efecto inmediato.
   · [b]Trampa[/b]: boca abajo en tus runas (1 por turno); se activa sola.
   · [b]Reliquia[/b]: se equipa a un monstruo nacido.
+  · [b]Incubar[/b] (2 de maná, 1 vez por turno): un huevo tuyo avanza 1 turno. Usa el maná que te sobra.
 [b]4 · Batalla.[/b] Cada monstruo ataca lo que tiene justo enfrente. Si la columna rival está vacía o su huevo está protegido, golpea al rival.
 
 [b]Terreno:[/b] el dibujo de cada columna es una facción; sus monstruos ganan +1 de ataque ahí.
@@ -76,6 +77,8 @@ var log_panel: Control
 var log_box: RichTextLabel
 var btn_next: Button
 var btn_attack_all: Button
+var btn_incubar: Button                 ## poder Incubar (fase principal)
+const INCUBAR_SEL := {"id": "_incubar", "name": "Incubar", "incubar": true}   ## «carta» seleccionada al elegir huevo
 var prompt: PanelContainer
 var prompt_title: Label
 var choice_box: HBoxContainer
@@ -117,6 +120,7 @@ func _layout() -> void:
 	tracker.position = Vector2(w - 174, 150)
 	btn_next.position = Vector2(w - 48 - 236, h - 40 - 74)
 	btn_attack_all.position = Vector2(btn_next.position.x + 13, btn_next.position.y - 54 - 14)
+	btn_incubar.position = btn_attack_all.position
 	keys_l.position = Vector2(w - 160, 462)
 	snd_btn.position = Vector2(w - 420, 13)
 	help_btn.position = Vector2(w - 476, 14)
@@ -196,6 +200,14 @@ func _build_layout() -> void:
 	btn_attack_all.pressed.connect(_attack_all)
 	btn_attack_all.visible = false
 	add_child(btn_attack_all)
+	btn_incubar = DS.btn("Incubar · %d" % GameConfig.INCUBAR_COST, "secondary", "egg", 17)
+	btn_incubar.custom_minimum_size = Vector2(210, 54)
+	btn_incubar.size = btn_incubar.custom_minimum_size
+	btn_incubar.position = btn_attack_all.position
+	btn_incubar.tooltip_text = "Paga %d de maná: un huevo tuyo avanza 1 turno (una vez por turno). Si llega a 3, nace como Alfa al empezar tu próximo turno." % GameConfig.INCUBAR_COST
+	btn_incubar.pressed.connect(_on_incubar)
+	btn_incubar.visible = false
+	add_child(btn_incubar)
 	keys_l = UiKit.label(KEY_HINTS.replace(" · ", "\n"), 12, Color(1, 1, 1, 0.6))
 	keys_l.visible = not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available())   # sin teclado no sirven
 	add_child(keys_l)
@@ -827,8 +839,36 @@ func _on_hand_clicked(c: Dictionary) -> void:
 	_refresh()
 
 
+## Botón Incubar: con un solo huevo posible lo incuba; si hay varios, hay que tocar uno.
+func _on_incubar() -> void:
+	if _locked() or phase != "principal":
+		return
+	var ts := g.incubar_targets(me)
+	if ts.is_empty():
+		_toast("Necesitas %d de maná y un huevo tuyo para incubar." % GameConfig.INCUBAR_COST, Color("ff9d8a"))
+		return
+	if ts.size() == 1:
+		_play(INCUBAR_SEL, ts[0])
+		return
+	_clear_choices()
+	selected = INCUBAR_SEL
+	valid_targets = ts
+	var cancel := UiKit.button("Cancelar", false, 16)
+	cancel.custom_minimum_size = Vector2(130, 50)
+	cancel.pressed.connect(func(): _clear_selection(); _refresh())
+	choice_box.add_child(cancel)
+	_show_prompt("Incubar: toca el huevo que quieres adelantar")
+	_place_prompt()
+	_refresh()
+
+
 func _play(c: Dictionary, t) -> void:
 	if _locked():
+		return
+	if c.get("incubar", false):
+		g.incubar(me, t)
+		_clear_selection()
+		_resolve()
 		return
 	g.play(me, c, t)
 	_clear_selection()
@@ -932,6 +972,9 @@ func _flush() -> void:
 				Sfx.play("hechizo", -3.0, 0.75)
 			"freeze":
 				Sfx.play("grieta", 0.0, 1.7)
+			"incubar":
+				Sfx.play("runa", -4.0, 1.3)
+				board3d.hit(e.e.id)
 			"spell":
 				await _reveal(e.card, "HECHIZO" if e.p == 0 else "HECHIZO DEL RIVAL", Color("9fd8ff") if e.p == 0 else Color("ff9d8a"), "hechizo", 0.35 if e.p == 0 else 0.9, false)
 			"trap":
@@ -1187,6 +1230,8 @@ func _refresh(sync_board := true) -> void:
 		btn_attack_all.disabled = _locked() or not can_any
 	else:
 		btn_attack_all.disabled = true
+	btn_incubar.visible = phase == "principal" and g.opts.get("incubar", GameConfig.RULE_INCUBAR)
+	btn_incubar.disabled = _locked() or g.incubar_targets(me).is_empty()
 	if not sync_board:
 		_draw_hand()
 		return
@@ -1212,6 +1257,8 @@ func _hint() -> String:
 			if selected != null:
 				return "Suelta o toca una casilla dorada para jugar %s." % selected.name
 			if not me.hand.any(func(c): return _playable(c)):
+				if not g.incubar_targets(me).is_empty():
+					return "Te sobra maná: pulsa «Incubar» para adelantar un huevo, o «Ir a Batalla»."
 				return "No puedes jugar más cartas este turno. Pulsa «Ir a Batalla»."
 			return "Arrastra cartas de tu mano al tablero.  Te quedan %d de maná." % me.mana
 		"batalla":
@@ -1312,10 +1359,14 @@ func _inspect_slot(side: int, col: int) -> void:
 	if e.egg:
 		if side == 1:
 			t = "[b]HUEVO DEL RIVAL[/b] · %s\nIncubación %d/3 · Vida %d%s" % [Data.clan_names[e.card.clan], mini(e.counter, 3), e.hp, "\n[color=#9fd8ff]Protegido este turno: los ataques pasan al rival.[/color]" if e.shield else ""]
+			if e.counter >= 2:
+				t += "\n[color=#ff9d8a]¡Nace como Alfa al empezar el turno del rival! Rómpelo antes si puedes.[/color]"
 			inspector.show_card(e.card, t + _terrain_line(col, e.card.clan), true)
 			return
 		var f: Array = e.card.forms
 		t = "[b]HUEVO[/b] · Incubación %d/3 · Vida %d" % [mini(e.counter, 3), e.hp]
+		if e.counter >= 3:
+			t += "\n[color=#ffd27a]Nace como Alfa al empezar tu próximo turno.[/color]"
 		t += "\nNace como: Cría %d/%d (1) · Adulto %d/%d (2) · Alfa %d/%d (3)" % [f[0][0], f[0][1], f[1][0], f[1][1], f[2][0], f[2][1]]
 		if e.shield:
 			t += "\n[color=#9fd8ff]Protegido hasta tu próximo turno.[/color]"

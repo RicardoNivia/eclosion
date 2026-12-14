@@ -161,8 +161,8 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `jabali` | Jabalí Raíz | Monstruo | Común | 2/2 · 3/3 · 4/3 | Crecer, Prisa. |
 | `arana` | Araña de Corteza | Monstruo | Común | 1/3 · 2/4 · 3/4 | Al nacer: tu huevo más avanzado avanza 1 turno. |
 | `hongo` | Hongo Luminoso | Monstruo | Común | 1/3 · 1/4 · 2/5 | Crecer. Al nacer: roba 1 carta. |
-| `oso` | Oso Ancestral | Monstruo | Rara | 2/4 · 4/5 · 5/6 | Crecer. |
-| `driade` | Dríade del Roble | Monstruo | Rara | 1/3 · 2/4 · 3/6 | Al nacer: tus otros monstruos +1/+1. |
+| `oso` | Oso Ancestral | Monstruo | Rara | 3/4 · 4/6 · 5/7 | Crecer. |
+| `driade` | Dríade del Roble | Monstruo | Rara | 2/3 · 3/4 · 3/6 | Al nacer: tus otros monstruos +1/+1. |
 | `guardianent` | Guardián Ent | Monstruo | Épica | 1/5 · 3/6 · 4/8 | Crecer, Regenera. |
 | `arbolmadre` | Árbol Madre | Monstruo | Legendaria | 2/6 · 3/7 · 5/9 | Crecer. Alfa: al nacer tus otros monstruos +2/+2. |
 | `semilla` | Semilla Ancestral | Hechizo | Común | 1 maná | Un huevo tuyo gana +2 de vida y avanza 1 turno. Si llega a 3, nace como Alfa en el acto. |
@@ -185,8 +185,8 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `espectro` | Espectro Llorón | Monstruo | Rara | 2/2 · 3/3 · 4/4 | Al nacer: el monstruo enemigo más fuerte −2 de ataque. |
 | `caballerohueso` | Caballero Hueso | Monstruo | Rara | 2/2 · 3/4 · 5/5 | Revivir. |
 | `liche` | Liche Eterno | Monstruo | Épica | 2/4 · 4/5 · 5/6 | Alfa: al nacer devuelve a tu mano 2 monstruos de tu cementerio. |
-| `dragonhueso` | Dragón Osario | Monstruo | Legendaria | 2/3 · 4/5 · 6/6 | Vuelo, Revivir. |
-| `exhumar` | Exhumar | Hechizo | Común | 0 maná | El mejor monstruo de tu cementerio vuelve como huevo con 1 turno a una columna libre. |
+| `dragonhueso` | Dragón Osario | Monstruo | Legendaria | 2/3 · 4/5 · 5/6 | Vuelo, Revivir. |
+| `exhumar` | Exhumar | Hechizo | Común | 1 maná | El mejor monstruo de tu cementerio vuelve como huevo con 1 turno a una columna libre. |
 | `plaga` | Plaga | Hechizo | Rara | 2 maná | 2 de daño a TODOS los monstruos y huevos (también los tuyos). |
 | `pacto` | Pacto de Sangre | Hechizo | Común | 0 maná | Pierdes 3 de vida y robas 2 cartas. |
 | `tumba` | Tumba Abierta | Trampa | Común | — | Cuando un monstruo tuyo es destruido, vuelve como huevo a su columna. |
