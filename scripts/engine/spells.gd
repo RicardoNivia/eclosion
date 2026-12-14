@@ -149,8 +149,9 @@ static func bot_options(id: String, g: Game, q: PlayerState, o: PlayerState, en:
 			for t in en:
 				if t.hp <= 3: out.append([t, 8 + (t.counter * 2 if t.egg else t.form)])
 		"erupcion":
+			# vale la pena si mata algo y golpea a varios (antes exigía dos muertes y casi nunca se usaba)
 			var k = en.filter(func(t): return t.hp <= 2).size()
-			if k >= 2: out.append(["none", 6 + 3 * k])
+			if k >= 1 and en.size() >= 2: out.append(["none", 4 + 3 * k + en.size()])
 		"niebla", "oraculo":
 			out.append(["none", 3 if q.hand.size() < 6 else 0])
 		"cienaga":

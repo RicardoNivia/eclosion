@@ -63,11 +63,11 @@
    "forms": [
     [
      1,
-     1
+     2
     ],
     [
      2,
-     2
+     3
     ],
     [
      4,
@@ -87,7 +87,7 @@
    "name": "Toro de Magma",
    "clan": "volcan",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      2,
@@ -135,7 +135,7 @@
    "name": "Erupción",
    "clan": "volcan",
    "type": "hechizo",
-   "cost": 4,
+   "cost": 3,
    "rar": "E",
    "text": "Inflige 2 de daño a todos los monstruos y huevos enemigos.",
    "n": 2,
@@ -253,7 +253,7 @@
    "name": "Sapo Rey",
    "clan": "pantano",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      1,
@@ -428,7 +428,7 @@
    "name": "Cetonimbo",
    "clan": "cielo",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 3,
    "forms": [
     [
      2,
@@ -552,11 +552,11 @@
    "name": "Batirreina del Vacío",
    "clan": "abismo",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 3,
    "forms": [
     [
-     1,
-     2
+     2,
+     3
     ],
     [
      3,
@@ -580,19 +580,19 @@
    "name": "Nautilarca Hundida",
    "clan": "abismo",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      2,
-     3
+     4
     ],
     [
-     2,
+     3,
      5
     ],
     [
      5,
-     5
+     6
     ]
    ],
    "kw": [
@@ -612,16 +612,16 @@
    "cost": 1,
    "forms": [
     [
-     1,
+     2,
      2
     ],
     [
-     2,
+     3,
      3
     ],
     [
      4,
-     3
+     4
     ]
    ],
    "kw": [],
@@ -639,14 +639,14 @@
    "forms": [
     [
      2,
-     3
-    ],
-    [
-     3,
      4
     ],
     [
-     4,
+     3,
+     5
+    ],
+    [
+     5,
      5
     ]
    ],
@@ -664,16 +664,16 @@
    "cost": 1,
    "forms": [
     [
-     1,
-     3
-    ],
-    [
      2,
      4
     ],
     [
-     3,
+     2,
      5
+    ],
+    [
+     3,
+     6
     ]
    ],
    "kw": [
@@ -701,7 +701,7 @@
    "name": "Marea Negra",
    "clan": "abismo",
    "type": "hechizo",
-   "cost": 4,
+   "cost": 3,
    "rar": "E",
    "text": "Destruye un monstruo.",
    "n": 2,
@@ -749,10 +749,10 @@
    "name": "Fénix Carbonizado",
    "clan": "volcan",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 3,
    "forms": [
     [
-     1,
+     2,
      2
     ],
     [
@@ -777,7 +777,7 @@
    "name": "Gólem de Obsidiana",
    "clan": "volcan",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      0,
@@ -912,7 +912,7 @@
    "name": "Hidra del Fango",
    "clan": "pantano",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 3,
    "forms": [
     [
      2,
@@ -1071,7 +1071,7 @@
    "name": "Grifo Solar",
    "clan": "cielo",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 3,
    "forms": [
     [
      2,
@@ -1099,7 +1099,7 @@
    "name": "Kirin Nimbo",
    "clan": "cielo",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      1,
@@ -1234,10 +1234,10 @@
    "name": "Leviatán Primordial",
    "clan": "abismo",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 3,
    "forms": [
     [
-     2,
+     3,
      4
     ],
     [
@@ -1263,7 +1263,7 @@
    "name": "Tiburón Fantasma",
    "clan": "abismo",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      3,
@@ -1295,7 +1295,7 @@
    "cost": 1,
    "forms": [
     [
-     1,
+     2,
      2
     ],
     [
@@ -1340,16 +1340,16 @@
    ],
    "alfa": null,
    "rar": "C",
-   "text": "Tentáculos. Al nacer: el monstruo enemigo más fuerte −1 de ataque.",
+   "text": "Tentáculos. Al nacer: el monstruo enemigo más fuerte −2 de ataque.",
    "n": 3,
-   "hfx": "debuff1"
+   "hfx": "debuff2"
   },
   {
    "id": "remolino",
    "name": "Remolino",
    "clan": "abismo",
    "type": "hechizo",
-   "cost": 2,
+   "cost": 1,
    "rar": "C",
    "text": "Un monstruo enemigo en forma Cría vuelve a ser huevo.",
    "n": 2,
@@ -1533,7 +1533,7 @@
    "name": "Sierpe de Cristal",
    "clan": "glaciar",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      2,
@@ -1561,7 +1561,7 @@
    "name": "Reina del Glaciar",
    "clan": "glaciar",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 3,
    "forms": [
     [
      2,
@@ -1582,7 +1582,7 @@
    ],
    "alfa": "shatter",
    "rar": "L",
-   "text": "Congelar, Coraza. Alfa: al nacer destruye a los monstruos enemigos congelados.",
+   "text": "Congelar, Coraza. Alfa: al nacer congela a todos los monstruos enemigos y destruye a los que ya estaban congelados o tienen 3 de vida o menos.",
    "n": 2
   },
   {
@@ -1828,7 +1828,7 @@
    "name": "Guardián Ent",
    "clan": "bosque",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      1,
@@ -1857,7 +1857,7 @@
    "name": "Árbol Madre",
    "clan": "bosque",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 3,
    "forms": [
     [
      0,
@@ -1896,7 +1896,7 @@
    "name": "Furia Salvaje",
    "clan": "bosque",
    "type": "hechizo",
-   "cost": 2,
+   "cost": 3,
    "rar": "C",
    "text": "Un monstruo tuyo gana +2/+2.",
    "n": 3,
@@ -1907,7 +1907,7 @@
    "name": "Estampida",
    "clan": "bosque",
    "type": "hechizo",
-   "cost": 3,
+   "cost": 4,
    "rar": "E",
    "text": "Tus monstruos ganan +1/+1.",
    "n": 2,
@@ -2083,7 +2083,7 @@
    "name": "Liche Eterno",
    "clan": "cripta",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      2,
@@ -2109,7 +2109,7 @@
    "name": "Dragón Osario",
    "clan": "cripta",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 3,
    "forms": [
     [
      2,
@@ -2297,15 +2297,15 @@
    "forms": [
     [
      2,
-     3
+     2
     ],
     [
-     4,
-     5
+     3,
+     4
     ],
     [
      5,
-     6
+     5
     ]
    ],
    "kw": [],
@@ -2349,7 +2349,7 @@
    "name": "Esfinge de Arena",
    "clan": "dunas",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      2,
@@ -2375,7 +2375,7 @@
    "name": "Faraón Escarabajo",
    "clan": "dunas",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 3,
    "forms": [
     [
      2,
@@ -2560,7 +2560,7 @@
    "name": "Dríade Lunar",
    "clan": "bosque",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      1,
@@ -2590,7 +2590,7 @@
    "name": "Kraken del Nido",
    "clan": "abismo",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      2,
@@ -2620,7 +2620,7 @@
    "name": "Esfinge Dorada",
    "clan": "dunas",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 2,
    "forms": [
     [
      2,
@@ -2650,7 +2650,7 @@
    "name": "Ave Aurora, Guardiana del Nido",
    "clan": "cielo",
    "type": "monstruo",
-   "cost": 1,
+   "cost": 3,
    "forms": [
     [
      2,

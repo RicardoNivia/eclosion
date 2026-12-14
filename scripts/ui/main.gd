@@ -148,7 +148,7 @@ func _build_top_bar() -> void:
 	gems_pill.tooltip_text = "Gemas: se usan para abrir huevos."
 	right.add_child(gems_pill)
 	gold_pill = DS.Pill.new("coin", DS.GOLD_COIN)
-	gold_pill.tooltip_text = "Oro."
+	gold_pill.tooltip_text = "Oro: lo dan las copias de más; sirve para crear cartas en la Colección."
 	right.add_child(gold_pill)
 	right.add_child(Sfx.settings_button())
 	refresh_currency()

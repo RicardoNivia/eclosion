@@ -16,7 +16,7 @@ Cada jugador empieza con **20 de vida**. Gana quien deje al rival en 0.
 1. **Eclosión:** cada huevo suma 1 turno de incubación y +1 de vida. Con 1 o 2 turnos puedes hacerlo nacer como **Cría** (1) o **Adulto** (2). Con 3 turnos nace solo como **Alfa**.
 2. **Robo:** robas 1 carta (no en el primer turno de la partida). El maná sube 1 por turno, hasta 5.
 3. **Principal:** juega cartas pagando maná.
-   - **Monstruo** (1 maná): se pone como huevo en una columna vacía. El huevo tiene 3 de vida (4 con Coraza) y queda **protegido** hasta tu siguiente turno: los ataques a esa columna pasan directo al jugador.
+   - **Monstruo** (cuesta según su rareza: Común y Rara 1 maná, Épica 2, Legendaria 3): se pone como huevo en una columna vacía. El huevo tiene 3 de vida (4 con Coraza) y queda **protegido** hasta tu siguiente turno: los ataques a esa columna pasan directo al jugador.
    - **Hechizo:** efecto inmediato.
    - **Trampa:** se coloca boca abajo en una runa (1 por turno). Se activa sola.
    - **Reliquia:** se equipa a un monstruo nacido.

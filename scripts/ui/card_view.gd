@@ -248,7 +248,7 @@ class CardHeader extends Control:
 		draw_colored_polygon(table, Color("2b9be8"))
 		draw_polyline(table + PackedVector2Array([table[0]]), Color(1, 1, 1, 0.35), 1.0, true)
 		draw_circle(c + Vector2(-7, -8), 3.0, Color(1, 1, 1, 0.75))
-		var cost := str(1 if card.type == "monstruo" else card.cost)
+		var cost := str(card.cost)
 		var f := DS.font("body_black")
 		var fs := 26
 		var w := f.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

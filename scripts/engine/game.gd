@@ -46,8 +46,8 @@ func _init(deck_a: Array, deck_b: Array, options: Dictionary = {}) -> void:
 	for i in GameConfig.HAND_SECOND:
 		draw(p[1 - first], true)
 	p[1 - first].egg_bonus = true   # compensa ir segundo: su primer huevo empieza con 1 turno
-	if bot_level == 2:
-		draw(p[1], true)
+	if bot_level >= 3:
+		draw(p[1], true)   # Difícil: el rival empieza con una carta más
 	if opts.has("boss_egg") and Data.by_id.has(opts.boss_egg):
 		var e = Ent.new(Data.by_id[opts.boss_egg], 1)
 		e.counter = 1
@@ -465,9 +465,12 @@ func hatch(q: PlayerState, e: Ent, form: int) -> void:
 				for t in o.mons():
 					freeze(t)
 			"shatter":
+				# el congelado se borra al empezar el turno de su dueño, así que también rompe a los débiles
 				for t in o.mons():
-					if t.frozen:
+					if t.frozen or t.hp <= 3:
 						kill(t, "(se hace añicos)")
+					else:
+						freeze(t)
 			"buffall2":
 				hatch_fx(q, e, "buffall2")
 			"raise":
@@ -517,7 +520,7 @@ func place_runa(q: PlayerState, c: Dictionary) -> void:
 
 
 func cost(q: PlayerState, c: Dictionary) -> int:
-	var k: int = 1 if c.type == "monstruo" else c.cost
+	var k: int = int(c.cost)   # los monstruos cuestan según su rareza (C 1 · R 1 · E 2 · L 3, en data/cards.json)
 	if c.type == "hechizo" and q.vinc("cielo"):
 		k = maxi(0, k - 1)
 	return k
@@ -761,9 +764,14 @@ func bot_attack(q: PlayerState, col: int) -> bool:
 		return true
 	var a = atk_of(e)
 	var ta = atk_of(f)
-	if a >= f.hp or e.has_kw("veneno"):
+	var kills: bool = a >= f.hp or e.has_kw("veneno")
+	var dies: bool = ta >= e.hp or (f.has_kw("veneno") and e.form < 3)
+	if kills and dies:
+		# intercambio: solo si lo que destruye vale al menos lo que pierde
+		return f.card.forms[2][0] + f.form >= e.card.forms[2][0] + e.form
+	if kills:
 		return true
-	return not (ta >= e.hp)
+	return not dies
 
 
 ## Juega el turno completo del bot (sin animaciones). Útil para simulaciones y tests.

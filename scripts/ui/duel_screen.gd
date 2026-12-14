@@ -7,6 +7,36 @@ class_name DuelScreen
 extends Control
 
 const HAND_SCALE := 0.42
+## Dificultad del rival: nivel del bot (1 ataca siempre; 2 calcula los intercambios; 3 además empieza con una carta más)
+## y cuántas facciones mezcla su baraja.
+## Consejo que aparece la primera vez que el jugador llega a cada fase (se recuerda en Store.settings.tuto).
+const COACH := {
+	"eclosion": ["Eclosión", "Tus huevos crecen 1 turno por ronda. Puedes hacerlos nacer ya como Cría o Adulto, o esperar: con 3 turnos nacen como Alfa, su forma más fuerte."],
+	"robo": ["Robo", "Cada turno robas una carta y tu maná sube 1 (hasta 5). Pulsa «Robar carta»."],
+	"principal": ["Juega tus cartas", "Arrastra cartas al tablero. Los monstruos se ponen como huevo en una columna vacía y quedan protegidos un turno. Mantén pulsada una carta para leerla."],
+	"batalla": ["Batalla", "Cada monstruo ataca lo que tiene justo enfrente; si la columna del rival está vacía, golpea al rival. Toca los que brillan o usa «Atacar con todos»."],
+	"descarte": ["Mano llena", "Solo puedes tener 6 cartas. Toca la que quieras soltar para poder robar."],
+}
+const HOW_TO := """[b]Objetivo:[/b] deja al rival en 0 de vida (empiezan con 20).
+
+[b]1 · Eclosión.[/b] Cada huevo suma 1 turno. Con 1 o 2 turnos puede nacer como Cría o Adulto; con 3 nace solo como [color=#ffd27a]Alfa[/color], su forma más fuerte.
+[b]2 · Robo.[/b] Robas 1 carta y tu maná sube 1 (hasta 5).
+[b]3 · Principal.[/b] Juega cartas pagando maná:
+  · [b]Monstruo[/b]: va como huevo a una columna vacía. Común y Rara cuestan 1, Épica 2, Legendaria 3. El huevo queda protegido hasta tu siguiente turno.
+  · [b]Hechizo[/b]: efecto inmediato.
+  · [b]Trampa[/b]: boca abajo en tus runas (1 por turno); se activa sola.
+  · [b]Reliquia[/b]: se equipa a un monstruo nacido.
+[b]4 · Batalla.[/b] Cada monstruo ataca lo que tiene justo enfrente. Si la columna rival está vacía o su huevo está protegido, golpea al rival.
+
+[b]Terreno:[/b] el dibujo de cada columna es una facción; sus monstruos ganan +1 de ataque ahí.
+[b]Vínculo:[/b] con 2 monstruos nacidos de la misma facción se activa su habilidad.
+[b]Consejo:[/b] mantén pulsada cualquier carta para leerla."""
+
+const DIFICULTAD := {
+	"facil": {"name": "Fácil", "bot": 1, "clans": 1, "info": "Ataca sin pensar."},
+	"normal": {"name": "Normal", "bot": 2, "clans": 1, "info": "Calcula sus ataques."},
+	"dificil": {"name": "Difícil", "bot": 3, "clans": 2, "info": "Dos facciones y una carta más · +200 gemas."},
+}
 const HAND_HOVER_SCALE := 0.8           ## al pasar el mouse la carta crece para leer su texto
 const HAND_Y := 905.0                   ## línea inferior de la mano (un poco por debajo de la pantalla)
 const KEY_HINTS := "Espacio: siguiente fase · Esc: cancelar"
@@ -26,6 +56,15 @@ var _hand_n := 0                        ## cartas en mano la última vez que se 
 var board3d: Board3D
 var board: Control
 var hand_box: Control
+var drag_peek := false     ## la carta se está mirando (mantener pulsado), no arrastrando
+var drag_play := false     ## la carta se puede arrastrar para jugarla (fase principal)
+var hint_p: PanelContainer
+var keys_l: Label
+var snd_btn: Control
+var log_btn: Button
+var quit_btn: Button
+var help_btn: Button
+var coach: Control
 var hud_me: DuelHud.PlayerHud
 var hud_bot: DuelHud.PlayerHud
 var tracker: DuelHud.PhaseTracker
@@ -53,7 +92,41 @@ var drag_moved := false
 
 func _ready() -> void:
 	_build_layout()
+	resized.connect(_layout)
+	_layout.call_deferred()
 	_show_setup()
+
+
+## Ancho y alto lógicos reales: en 4:3 o 20:9 no son 1600×900 (stretch "expand").
+func _vw() -> float:
+	return size.x if size.x > 0 else 1600.0
+
+
+func _vh() -> float:
+	return size.y if size.y > 0 else 900.0
+
+
+## Ubica la interfaz según el tamaño de la pantalla: jugadores y botones en las esquinas, mano e
+## indicación abajo al centro, fases a la derecha.
+func _layout() -> void:
+	var w := _vw()
+	var h := _vh()
+	var cx := w / 2.0
+	hud_me.position = Vector2(14, h - 160)
+	hint_p.position = Vector2(cx - hint_p.custom_minimum_size.x / 2.0, h - 228)
+	tracker.position = Vector2(w - 174, 150)
+	btn_next.position = Vector2(w - 48 - 236, h - 40 - 74)
+	btn_attack_all.position = Vector2(btn_next.position.x + 13, btn_next.position.y - 54 - 14)
+	keys_l.position = Vector2(w - 160, 462)
+	snd_btn.position = Vector2(w - 420, 13)
+	help_btn.position = Vector2(w - 476, 14)
+	log_btn.position = Vector2(w - 360, 14)
+	quit_btn.position = Vector2(w - 198, 14)
+	log_panel.position = Vector2(w - 430, 68)
+	toast_box.position = Vector2(cx - 260, 64)
+	if g != null:
+		_hand_sig = ""
+		_refresh()
 
 
 # ------------------------------------------------------------------ layout
@@ -92,7 +165,7 @@ func _build_layout() -> void:
 	turn_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	turn_pill.add_child(turn_l)
 	# indicación de qué hacer ahora: justo encima de la mano
-	var hint_p := PanelContainer.new()
+	hint_p = PanelContainer.new()
 	var hsb := DuelHud._glass(14)
 	hsb.content_margin_top = 5
 	hsb.content_margin_bottom = 5
@@ -123,26 +196,27 @@ func _build_layout() -> void:
 	btn_attack_all.pressed.connect(_attack_all)
 	btn_attack_all.visible = false
 	add_child(btn_attack_all)
-	var keys := UiKit.label(KEY_HINTS.replace(" · ", "\n"), 11, Color(1, 1, 1, 0.45))
-	keys.position = Vector2(1440, 462)
-	add_child(keys)
+	keys_l = UiKit.label(KEY_HINTS.replace(" · ", "\n"), 12, Color(1, 1, 1, 0.6))
+	keys_l.visible = not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available())   # sin teclado no sirven
+	add_child(keys_l)
 
 	# registro y salida (arriba a la derecha)
-	var snd := Sfx.settings_button(15)
-	snd.position = Vector2(1180, 13)
-	add_child(snd)
-	var log_btn := DS.btn("Registro", "ghost", "list", 15)
-	log_btn.position = Vector2(1240, 14)
+	snd_btn = Sfx.settings_button(15)
+	add_child(snd_btn)
+	log_btn = DS.btn("Registro", "ghost", "list", 15)
 	log_btn.custom_minimum_size = Vector2(150, 46)
 	add_child(log_btn)
-	var quit := DS.btn("Salir", "ghost", "logout", 15)
-	quit.position = Vector2(1402, 14)
-	quit.custom_minimum_size = Vector2(170, 46)
-	quit.pressed.connect(func(): get_meta("main").go("home"))
-	add_child(quit)
+	help_btn = DS.btn("?", "ghost", "", 20)
+	help_btn.custom_minimum_size = Vector2(46, 46)
+	help_btn.tooltip_text = "Cómo jugar"
+	help_btn.pressed.connect(_show_help)
+	add_child(help_btn)
+	quit_btn = DS.btn("Salir", "ghost", "logout", 15)
+	quit_btn.custom_minimum_size = Vector2(170, 46)
+	quit_btn.pressed.connect(func(): get_meta("main").go("home"))
+	add_child(quit_btn)
 	var logp := PanelContainer.new()
 	logp.add_theme_stylebox_override("panel", DuelHud._glass(16))
-	logp.position = Vector2(1170, 68)
 	logp.size = Vector2(416, 560)
 	logp.visible = false
 	log_panel = logp
@@ -178,7 +252,7 @@ func _build_layout() -> void:
 
 	toast_box = VBoxContainer.new()
 	# avisos en el espacio central del tablero (entre las dos filas), sin tapar casillas
-	toast_box.position = Vector2(540, 64)   # arriba, bajo el turno: así no tapan los números de los monstruos del rival
+	# arriba, bajo el turno (lo ubica _layout): así no tapan los números de los monstruos del rival
 	toast_box.custom_minimum_size = Vector2(520, 0)
 	toast_box.add_theme_constant_override("separation", 6)
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -203,7 +277,7 @@ func _show_setup() -> void:
 	setup_layer.add_child(shade)
 	var card := DS.glass("glass", 30)
 	card.surf.apply({"nacre": 0.9, "glow": 0.8})
-	card.position = Vector2(800 - 380, 70)
+	card.position = Vector2(_vw() / 2.0 - 380, 70)
 	card.custom_minimum_size = Vector2(760, 0)
 	setup_layer.add_child(card)
 	var box := VBoxContainer.new()
@@ -235,6 +309,27 @@ func _show_setup() -> void:
 		Store.save())
 	brow.add_child(bopt)
 	box.add_child(brow)
+	# dificultad del rival (se recuerda)
+	var drow := HBoxContainer.new()
+	drow.add_theme_constant_override("separation", 10)
+	drow.add_child(DS.icon("swords", 20, DS.TEXT_2))
+	drow.add_child(DS.text("Rival", 18, DS.TEXT_2, "body_bold"))
+	var dif_info := DS.text("", 15, DS.TEXT_3, "body")
+	var dif_btns: Array = []
+	for k in DIFICULTAD:
+		var b := DS.chip(DIFICULTAD[k].name, Store.settings.get("dificultad", "normal") == k, 16)
+		b.custom_minimum_size = Vector2(96, 40)
+		b.pressed.connect(func():
+			Store.settings["dificultad"] = k
+			Store.save()
+			for i in dif_btns.size():
+				dif_btns[i].set_variant("chip_on" if DIFICULTAD.keys()[i] == k else "chip")
+			dif_info.text = DIFICULTAD[k].info)
+		dif_btns.append(b)
+		drow.add_child(b)
+	dif_info.text = DIFICULTAD[Store.settings.get("dificultad", "normal")].info
+	drow.add_child(dif_info)
+	box.add_child(drow)
 	DS.pop_in(card, 0.05)
 	# barajas propias válidas (la de batalla primero)
 	var valid: Array = Store.decks.filter(func(d): return Rules.deck_error(d.cards) == "")
@@ -303,15 +398,18 @@ func _start_deck(mine: Array) -> void:
 	var my_clans := Rules.deck_clans(mine)
 	var clan: String = my_clans[0]
 	var others: Array = Data.clans.filter(func(k): return not my_clans.has(k))
-	var enemy: String = others[randi() % others.size()]
+	others.shuffle()
+	var dif: Dictionary = DIFICULTAD.get(Store.settings.get("dificultad", "normal"), DIFICULTAD.normal)
+	var enemy_clans: Array = others.slice(0, dif.clans)
+	var enemy: String = enemy_clans[0]
 	_apply_board()
-	g = Game.new(mine, Rules.auto_deck([enemy]), {"bot": 1})
+	g = Game.new(mine, Rules.auto_deck(enemy_clans), {"bot": dif.bot})
 	me = g.p[0]
 	bot = g.p[1]
 	board3d.setup(g.terrain, clan, enemy)
 	hud_me.set_clan(clan)
 	hud_bot.set_clan(enemy)
-	_log("[color=#e9c46a]Duelo: %s contra %s.[/color] Terrenos: %s." % [" + ".join(my_clans.map(func(k): return Data.clan_names[k])), Data.clan_names[enemy], ", ".join(g.terrain.map(func(k): return Data.clan_names[k]))])
+	_log("[color=#e9c46a]Duelo: %s contra %s.[/color] Terrenos: %s." % [" + ".join(my_clans.map(func(k): return Data.clan_names[k])), " + ".join(enemy_clans.map(func(k): return Data.clan_names[k])), ", ".join(g.terrain.map(func(k): return Data.clan_names[k]))])
 	_log("Empiezas tú." if g.first == 0 else "Empieza el rival.")
 	_next_turn()
 
@@ -517,8 +615,8 @@ func _check_end() -> bool:
 	var won: bool = g.winner == 0
 	Sfx.music("")
 	Sfx.play("victoria" if won else "derrota", 0.0, 1.0, 0.0)
-	Store.gems += 150 if won else 40
-	Store.save()
+	# gemas con tope diario (Store.duel_prize las suma y guarda); Difícil paga más al ganar
+	var prize := Store.duel_prize(won, Store.settings.get("dificultad", "normal") == "dificil")
 	btn_next.visible = false
 	btn_attack_all.visible = false
 	_clear_choices()
@@ -564,9 +662,18 @@ func _check_end() -> bool:
 	reward.alignment = BoxContainer.ALIGNMENT_CENTER
 	reward.add_theme_constant_override("separation", 10)
 	reward.add_child(DS.icon("gem", 30, DS.GEM))
-	reward.add_child(DS.text("+%d gemas" % (150 if won else 40), 30, DS.TEXT, "display"))
+	reward.add_child(DS.text("+%d gemas" % prize.gems, 30, DS.TEXT, "display"))
 	reward.add_child(DS.text("   ·   %d rondas" % (g.turn_no / 2 + 1), 18, DS.TEXT_3, "body"))
 	box.add_child(reward)
+	var note := ""
+	if prize.first:
+		note = "Incluye +%d por tu primera victoria del día." % Store.FIRST_WIN_BONUS
+	elif prize.reduced:
+		note = "Ya cobraste las recompensas completas de hoy: mañana vuelven."
+	if note != "":
+		var nl := DS.text(note, 15, DS.TEXT_3, "body")
+		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(nl)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 8)
 	box.add_child(gap)
@@ -593,7 +700,7 @@ func _center_end_panel(panel: Control) -> void:
 	if not is_instance_valid(panel):
 		return
 	panel.reset_size()
-	panel.position = Vector2(800, 430) - panel.size / 2.0
+	panel.position = Vector2(_vw() / 2.0, _vh() / 2.0 - 20) - panel.size / 2.0
 	panel.pivot_offset = panel.size / 2.0
 	panel.modulate.a = 1.0
 	DS.pop_in(panel, 0.1)
@@ -742,7 +849,7 @@ func _place_prompt() -> void:
 		return
 	prompt.reset_size()
 	# abajo, sobre la barra de indicaciones: así no tapa los monstruos ni los huevos que se pueden elegir
-	prompt.position = Vector2(800 - prompt.size.x / 2.0, 672.0 - prompt.size.y - 10.0)   # 672 = y de la barra de indicaciones
+	prompt.position = Vector2(_vw() / 2.0 - prompt.size.x / 2.0, hint_p.position.y - prompt.size.y - 10.0)   # sobre la barra de indicaciones
 
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -828,7 +935,7 @@ func _reveal(c: Dictionary, title: String, col: Color, sound: String, hold: floa
 	if flip:
 		cv.set_face_down(true)
 	cv.pivot_offset = Vector2(CardView.W, CardView.H) / 2.0
-	cv.position = Vector2(800, mid_y + 20) - cv.pivot_offset
+	cv.position = Vector2(board3d.zone_rect(0, 1).get_center().x, mid_y + 20) - cv.pivot_offset
 	cv.scale = Vector2(0.2, 0.2)
 	cv.modulate.a = 0.0
 	holder.add_child(cv)
@@ -836,7 +943,7 @@ func _reveal(c: Dictionary, title: String, col: Color, sound: String, hold: floa
 	l.add_theme_constant_override("outline_size", 8)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size = Vector2(500, 40)
-	l.position = Vector2(550, mid_y + 20 - CardView.H * 0.34 - 46)
+	l.position = Vector2(board3d.zone_rect(0, 1).get_center().x - 250, mid_y + 20 - CardView.H * 0.34 - 46)
 	l.modulate.a = 0.0
 	holder.add_child(l)
 	Sfx.play(sound)
@@ -924,7 +1031,8 @@ func _banner(t: String, col: Color) -> void:
 	var band := ColorRect.new()
 	band.color = Color(0, 0, 0, 0.55)
 	band.position = Vector2(0, 330)
-	band.size = Vector2(1600, 110)
+	band.size = Vector2(_vw(), 110)
+	band.position.y = _vh() / 2.0 - 120
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fx_layer.add_child(band)
 	Sfx.play("turno", -4.0, 1.0, 0.0)
@@ -958,10 +1066,91 @@ func _float_text(t: String, pos: Vector2, col: Color) -> void:
 # ------------------------------------------------------------------ dibujo
 ## Redibuja la interfaz. Con sync_board = false solo cambia la mano y los botones
 ## (el tablero se actualiza al final de las animaciones de la jugada).
+## La primera vez en cada fase muestra un consejo breve (no bloquea: se cierra con «Entendido»).
+func _maybe_coach(ph: String) -> void:
+	if not COACH.has(ph):
+		return
+	var seen: Dictionary = Store.settings.get("tuto", {})
+	if seen.get(ph, false):
+		return
+	seen[ph] = true
+	Store.settings["tuto"] = seen
+	Store.save()
+	if is_instance_valid(coach):
+		coach.queue_free()
+	var p := DS.glass("glass", 18)
+	p.surf.apply({"glow_col": Color(DS.AMBER, 0.5), "glow": 0.5})
+	p.custom_minimum_size = Vector2(360, 0)
+	p.position = Vector2(14, 180)   # a la izquierda, donde va el inspector: no tapa casillas
+	add_child(p)
+	coach = p
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	p.add_child(vb)
+	vb.add_child(DS.overline("Consejo · " + COACH[ph][0]))
+	var t := DS.text(COACH[ph][1], 17, DS.TEXT, "body")
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(t)
+	var ok := DS.btn("Entendido", "secondary", "", 16)
+	ok.custom_minimum_size = Vector2(0, 48)
+	ok.pressed.connect(func(): if is_instance_valid(p): p.queue_free())
+	vb.add_child(ok)
+	DS.pop_in(p, 0.1)
+
+
+## Panel «Cómo jugar» (botón ?): reglas en breve y opción de volver a ver los consejos.
+func _show_help() -> void:
+	var layer := Control.new()
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(layer)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.6)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: layer.queue_free())
+	layer.add_child(shade)
+	var p := DS.glass("glass", 26)
+	p.custom_minimum_size = Vector2(760, 0)
+	p.position = Vector2(_vw() / 2.0 - 380, 60)
+	layer.add_child(p)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	p.add_child(vb)
+	vb.add_child(DS.text("Cómo jugar", 34, DS.TEXT, "display"))
+	var rt := RichTextLabel.new()
+	rt.bbcode_enabled = true
+	rt.fit_content = true
+	rt.custom_minimum_size = Vector2(700, 0)
+	rt.add_theme_font_override("normal_font", DS.font("body"))
+	rt.add_theme_font_override("bold_font", DS.font("body_bold"))
+	rt.add_theme_font_size_override("normal_font_size", 18)
+	rt.add_theme_font_size_override("bold_font_size", 18)
+	rt.text = HOW_TO
+	vb.add_child(rt)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	vb.add_child(row)
+	var again := DS.btn("Ver los consejos otra vez", "ghost", "", 16)
+	again.custom_minimum_size = Vector2(0, 50)
+	again.pressed.connect(func():
+		Store.settings["tuto"] = {}
+		Store.save()
+		layer.queue_free()
+		_toast("Los consejos volverán a aparecer en cada fase."))
+	row.add_child(again)
+	var close := DS.btn("Volver al duelo", "primary", "", 18)
+	close.custom_minimum_size = Vector2(220, 54)
+	close.pressed.connect(layer.queue_free)
+	row.add_child(close)
+	DS.pop_in(p, 0.05)
+
+
 func _refresh(sync_board := true) -> void:
 	if g == null:
 		return
 	var my_turn := phase != "bot" and g.cur == 0
+	if my_turn and not ended:
+		_maybe_coach(phase)
 	if sync_board:
 		for ch in board.get_children():
 			ch.queue_free()
@@ -971,7 +1160,7 @@ func _refresh(sync_board := true) -> void:
 	turn_l.text = "  RONDA %d  ·  %s  " % [g.turn_no / 2 + 1, "TU TURNO" if my_turn else "TURNO DEL RIVAL"]
 	turn_pill.visible = true
 	turn_pill.reset_size()
-	turn_pill.position = Vector2(800 - turn_pill.size.x / 2.0, 12)
+	turn_pill.position = Vector2(_vw() / 2.0 - turn_pill.size.x / 2.0, 12)
 	hint_l.text = _hint()
 	btn_next.text = {"eclosion": "Ir a Robo", "robo": "Robar carta", "descarte": "Descartar la peor", "principal": "Ir a Batalla", "batalla": "Terminar turno", "bot": "Turno del rival"}.get(phase, "…")
 	btn_next.disabled = _locked() or not ["eclosion", "robo", "descarte", "principal", "batalla"].has(phase)
@@ -1175,7 +1364,7 @@ func _draw_hand() -> void:
 		var cv := CardView.new().setup(c)
 		cv.pivot_offset = Vector2(CardView.W / 2.0, CardView.H)
 		var off := i - mid
-		var foot := Vector2(800 + off * spacing, HAND_Y + off * off * 5.0)
+		var foot := Vector2(_vw() / 2.0 + off * spacing, _vh() + HAND_Y - 900.0 + off * off * 5.0)
 		if c == selected:
 			foot.y -= 40.0
 		cv.position = foot - cv.pivot_offset
@@ -1235,8 +1424,8 @@ func _hand_hover(cv: Control, c: Dictionary, on: bool) -> void:
 	if on:
 		cv.z_index = 10
 		cv.get_parent().move_child(cv, -1)   # la ampliada recibe el mouse antes que sus vecinas
-		var fx := clampf(foot.x, 40.0 + CardView.W * HAND_HOVER_SCALE / 2.0, 1560.0 - CardView.W * HAND_HOVER_SCALE / 2.0)
-		tw.tween_property(cv, "position", Vector2(fx, 892.0) - cv.pivot_offset, 0.12)
+		var fx := clampf(foot.x, 40.0 + CardView.W * HAND_HOVER_SCALE / 2.0, _vw() - 40.0 - CardView.W * HAND_HOVER_SCALE / 2.0)
+		tw.tween_property(cv, "position", Vector2(fx, _vh() - 8.0) - cv.pivot_offset, 0.12)
 		tw.tween_property(cv, "scale", Vector2(HAND_HOVER_SCALE, HAND_HOVER_SCALE), 0.12)
 		tw.tween_property(cv, "rotation_degrees", 0.0, 0.12)
 		_inspect_hand(c)
@@ -1254,13 +1443,20 @@ func _begin_drag(c: Dictionary, cv: Control) -> void:
 	if phase == "descarte" and not _locked():
 		_discard_and_draw(c)
 		return
-	if _locked() or phase != "principal":
+	if _locked():
 		return
 	drag_card = c
 	drag_view = cv
 	drag_from = get_local_mouse_position()
 	drag_offset = cv.position - drag_from
 	drag_moved = false
+	drag_peek = false
+	drag_play = phase == "principal"
+	# mantener pulsado (sin mover) amplía la carta para leerla: en pantallas táctiles no hay "pasar el mouse"
+	get_tree().create_timer(0.45).timeout.connect(func():
+		if drag_card == c and not drag_moved and is_instance_valid(cv):
+			drag_peek = true
+			_hand_hover(cv, c, true))
 
 
 func _input(ev: InputEvent) -> void:
@@ -1268,6 +1464,8 @@ func _input(ev: InputEvent) -> void:
 		return
 	if ev is InputEventMouseMotion:
 		var p: Vector2 = make_input_local(ev).position
+		if not drag_play or drag_peek:
+			return
 		if not drag_moved and p.distance_to(drag_from) > 14.0:
 			drag_moved = true
 			if is_instance_valid(drag_view):
@@ -1282,10 +1480,20 @@ func _input(ev: InputEvent) -> void:
 	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
 		var c = drag_card
 		var moved := drag_moved
+		var view = drag_view
 		var p: Vector2 = make_input_local(ev).position
 		drag_card = null
 		drag_view = null
 		board3d.set_hover(-1)
+		if drag_peek:
+			# solo se estaba mirando la carta: vuelve a la mano sin jugarse
+			drag_peek = false
+			if is_instance_valid(view):
+				_hand_hover(view, c, false)
+			return
+		if not drag_play:
+			_on_hand_clicked(c)
+			return
 		if moved:
 			_drop_card(c, p)
 		else:

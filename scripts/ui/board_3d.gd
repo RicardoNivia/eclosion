@@ -26,6 +26,9 @@ var MON_PX: Dictionary
 var RUNA_PX: Dictionary
 var DECK_PX: Dictionary
 var BOARD_TEX: Texture2D
+## Calidad reducida en teléfonos y web: sin antialiasing ni sombras, resolución 1:1 y caras de carta que
+## se dibujan una vez y quedan fijas (cada una es un SubViewport).
+static var low_end: bool = OS.has_feature("mobile") or OS.has_feature("web")
 var ground_mat: ShaderMaterial          ## material del suelo (recibe la ilustración con los terrenos del duelo)
 
 const CARD_ASPECT := 320.0 / 460.0
@@ -77,7 +80,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vp = SubViewport.new()
 	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_4X
+	vp.msaa_3d = Viewport.MSAA_DISABLED if low_end else Viewport.MSAA_4X
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	vp.size = Vector2i(1600, 900)
 	add_child(vp)
@@ -92,7 +95,7 @@ func _fit() -> void:
 	var s := Vector2.ONE
 	if is_inside_tree():
 		s = get_viewport().get_final_transform().get_scale()
-	s = s.clamp(Vector2(0.5, 0.5), Vector2(2.0, 2.0))
+	s = s.clamp(Vector2(0.5, 0.5), Vector2(1.0, 1.0) if low_end else Vector2(2.0, 2.0))
 	vp.size = Vector2i(maxi(64, int(size.x * s.x)), maxi(64, int(size.y * s.y)))
 
 
@@ -189,7 +192,7 @@ func _build_world() -> void:
 	sun.rotation_degrees = Vector3(-62, -28, 0)
 	sun.light_color = Color(1.0, 0.93, 0.82)
 	sun.light_energy = 0.75
-	sun.shadow_enabled = true
+	sun.shadow_enabled = not low_end
 	sun.shadow_opacity = 0.75
 	sun.directional_shadow_max_distance = 40.0
 	world.add_child(sun)
@@ -544,6 +547,11 @@ func _make_card(e: Ent, side: int, col: int, hatched: bool) -> Dictionary:
 	sv.transparent_bg = true
 	sv.disable_3d = true
 	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	if low_end:
+		# la cara no cambia: se deja de redibujar cuando ya se pintó
+		get_tree().create_timer(0.8).timeout.connect(func():
+			if is_instance_valid(sv):
+				sv.render_target_update_mode = SubViewport.UPDATE_DISABLED)
 	var cv := CardView.new().setup(e.card)
 	cv.pivot_offset = Vector2.ZERO
 	cv.scale = Vector2(2, 2)

@@ -161,7 +161,7 @@ func _offer(pos: Vector2, title: String, sub: String, n: int, variant: String) -
 	tv.add_child(DS.text(sub, 16, DS.TEXT_2))
 	row.add_child(tv)
 	vb.add_child(row)
-	var odds := DS.text("Al menos una Rara en cada huevo.", 15, DS.TEXT_3)
+	var odds := DS.text("Al menos una Rara en cada huevo. Legendaria en ~7 % de los huevos." if n == 1 else "Al menos una Rara por huevo y una Épica o mejor asegurada en la tanda.", 15, DS.TEXT_3)
 	odds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(odds)
 	var b := DS.btn("Abrir   %s" % DS.thousands(n * Store.EGG_PRICE), variant, "gem", 22)
@@ -199,6 +199,8 @@ func _build_footer() -> void:
 	odds.add_theme_constant_override("separation", 10)
 	odds.alignment = BoxContainer.ALIGNMENT_END
 	odds.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var per := DS.text("Por carta:", 15, DS.TEXT_3, "body_bold")
+	odds.add_child(per)
 	for r in [["L", "1,5 %"], ["E", "6,5 %"], ["R", "22 %"], ["C", "70 %"]]:
 		var c := DS.chip("%s  %s" % [Data.rarity_names[r[0]], r[1]], false, 15)
 		var col: Color = Data.RARITY_COLORS[r[0]]
@@ -508,7 +510,9 @@ func _show_results(res: Array, n: int) -> void:
 		it.cv.scale = Vector2(it.s, it.s)
 		if _rank(it.r.c.rar) >= 2:
 			it.aura.visible = true
+		_tag_chip(it.slot, it.r, 0.0)
 	done = true
+	_summary(res)
 	close.text = "Continuar"
 	close.set_variant("primary")
 	DS.pop(close)
@@ -540,8 +544,30 @@ func _quick_flip(it: Dictionary) -> void:
 		Sfx.play("runa", -10.0, 1.3)
 	else:
 		Sfx.play("carta", -12.0)
-	if it.r.is_new:
-		_new_chip(it.slot, 0.15)
+	_tag_chip(it.slot, it.r, 0.15)
+
+
+## Resumen al terminar: cartas nuevas, acabados nuevos y oro por copias sobrantes.
+func _summary(res: Array) -> void:
+	var nuevas := res.filter(func(r): return r.is_new).size()
+	var fins := res.filter(func(r): return r.get("new_fin", false)).size()
+	var oro := 0
+	var sobr := 0
+	for r in res:
+		if r.get("gold", 0) > 0:
+			oro += r.gold
+			sobr += 1
+	var parts: Array = ["%d nueva%s" % [nuevas, "" if nuevas == 1 else "s"]]
+	if fins > 0:
+		parts.append("%d acabado%s nuevo%s" % [fins, "" if fins == 1 else "s", "" if fins == 1 else "s"])
+	if sobr > 0:
+		parts.append("%d copia%s de más → +%d oro" % [sobr, "" if sobr == 1 else "s", oro])
+	var l := DS.text("  ·  ".join(parts), 20, DS.TEXT, "body_bold")
+	l.position = Vector2(0, 776)
+	l.size = Vector2(1600, 30)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reveal.add_child(l)
+	DS.pop_in(l, 0.0)
 
 
 ## Espera que se corta si el jugador tocó para revelar todo.
@@ -564,13 +590,11 @@ func _reveal_one(it: Dictionary, n: int, star := false) -> void:
 		cv.scale = Vector2(it.s, it.s)
 		if rank >= 2:
 			it.aura.visible = true
-		if r.is_new:
-			_new_chip(slot, 0.0)
+		_tag_chip(slot, r, 0.0)
 		return
 	if star or rank == 3:
 		await _walkout(it, pos, col, rank)
-		if r.is_new:
-			_new_chip(slot, 0.15)
+		_tag_chip(slot, r, 0.15)
 		return
 	match rank:
 		0:
@@ -603,8 +627,7 @@ func _reveal_one(it: Dictionary, n: int, star := false) -> void:
 			Sfx.play("eclosion", -2.0, 1.1)
 			_banner("¡ÉPICA!", col.lightened(0.45), r.c.name, 0.9)
 			await _wait(0.6)
-	if r.is_new:
-		_new_chip(slot, 0.15)
+	_tag_chip(slot, r, 0.15)
 
 
 ## Presentación de la mejor carta (estilo sobres de FIFA): pantalla oscura, baja un haz de luz del color
@@ -757,8 +780,20 @@ func _banner(t: String, col: Color, sub: String, hold: float) -> void:
 	tw.tween_callback(box.queue_free)
 
 
-func _new_chip(slot: Control, delay: float) -> void:
-	var nl := DS.chip("NUEVA", true, 12)
+## Etiqueta sobre la carta revelada: NUEVA, o el oro que dio si era una copia sobrante.
+## (Las Comunes sobrantes no llevan etiqueta: su oro se suma en el resumen final.)
+func _tag_chip(slot: Control, r: Dictionary, delay: float) -> void:
+	if slot.has_meta("tag"):
+		return
+	slot.set_meta("tag", true)
+	if r.is_new:
+		_new_chip(slot, delay)
+	elif r.get("gold", 0) >= 20:
+		_new_chip(slot, delay, "+%d oro" % r.gold)
+
+
+func _new_chip(slot: Control, delay: float, text := "NUEVA") -> void:
+	var nl := DS.chip(text, text == "NUEVA", 12)
 	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nl.position = Vector2(6, -10)
 	nl.modulate.a = 0.0

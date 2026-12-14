@@ -5,11 +5,22 @@ extends RefCounted
 
 const PATH := "user://save.json"
 const EGG_PRICE := 100
+## Oro que da cada copia por encima del máximo por baraja (se convierte sola al abrir huevos)
+## y oro que cuesta crear una copia de una carta.
+const DUST := {"C": 5, "R": 20, "E": 100, "L": 400}
+const CRAFT := {"C": 40, "R": 100, "E": 400, "L": 1600}
+## Recompensas de duelo: las primeras victorias de cada día pagan completo y la primera trae un extra.
+const FULL_WINS_PER_DAY := 3
+const FULL_LOSSES_PER_DAY := 3
+const FIRST_WIN_BONUS := 100
 
 static var gems := 1000
 static var gold := 2500
 static var pity := 0
 static var owned: Dictionary = {}
+static var finishes: Dictionary = {}  ## id -> acabados conseguidos ("brillante", "full", "alfa")
+static var daily: Dictionary = {}     ## {"day": "AAAA-MM-DD", "wins": n, "losses": n}
+static var converted_gold := 0        ## oro que dieron las copias sobrantes al cargar (para avisar una vez)
 static var decks: Array = []
 static var active_deck := ""          ## id de la baraja elegida para jugar ("" = elegir facción)
 static var settings: Dictionary = {"musica": 0.8, "efectos": 1.0}
@@ -40,7 +51,8 @@ static func ensure_loaded() -> void:
 
 ## Progreso del jugador (lo que se guarda en disco y en la nube). Los ajustes del equipo no viajan a la nube.
 static func to_dict(with_settings := true) -> Dictionary:
-	var d := {"gems": gems, "gold": gold, "pity": pity, "owned": owned, "decks": decks, "active_deck": active_deck}
+	var d := {"gems": gems, "gold": gold, "pity": pity, "owned": owned, "decks": decks, "active_deck": active_deck,
+		"finishes": finishes, "daily": daily}
 	if with_settings:
 		d.settings = settings
 		d.profile = profile
@@ -54,6 +66,14 @@ static func from_dict(d: Dictionary) -> void:
 	owned.clear()
 	for k in d.get("owned", {}):
 		owned[k] = int(d.owned[k])
+	finishes.clear()
+	var fz = d.get("finishes", {})
+	if fz is Dictionary:
+		for k in fz:
+			finishes[k] = Array(fz[k])
+	var dy = d.get("daily", {})
+	daily = dy if dy is Dictionary else {}
+	_convert_extras()
 	decks = d.get("decks", [])
 	active_deck = str(d.get("active_deck", ""))
 	var st = d.get("settings", {})
@@ -89,7 +109,75 @@ static func owned_count() -> int:
 	return owned.keys().filter(func(k): return owned[k] > 0).size()
 
 
+## Copias por encima del máximo por baraja → oro (partidas guardadas antes de que existiera el oro).
+static func _convert_extras() -> void:
+	for id in owned:
+		var extra: int = owned[id] - GameConfig.MAX_COPIES
+		if extra > 0 and Data.by_id.has(id):
+			var g: int = extra * DUST[Data.by_id[id].rar]
+			gold += g
+			converted_gold += g
+			owned[id] = GameConfig.MAX_COPIES
+
+
+## Cartas que se pueden conseguir en huevos (las del Pase no).
+static func collectible() -> Array:
+	return Data.cards.filter(func(c): return not c.get("pass", false))
+
+
+static func owned_collectible() -> int:
+	return collectible().filter(func(c): return owned.get(c.id, 0) > 0).size()
+
+
+## ¿Se puede crear una copia de id con oro? "" si sí, o el motivo.
+static func craft_error(id: String) -> String:
+	var c: Dictionary = Data.by_id.get(id, {})
+	if c.is_empty() or c.get("pass", false):
+		return "Esta carta solo se consigue en el Pase."
+	if owned.get(id, 0) >= GameConfig.MAX_COPIES:
+		return "Ya tienes el máximo de copias."
+	if gold < CRAFT[c.rar]:
+		return "Te falta oro (cuesta %d)." % CRAFT[c.rar]
+	return ""
+
+
+static func craft(id: String) -> bool:
+	if craft_error(id) != "":
+		return false
+	gold -= CRAFT[Data.by_id[id].rar]
+	owned[id] = owned.get(id, 0) + 1
+	save()
+	return true
+
+
+static func _today() -> String:
+	return Time.get_date_string_from_system()
+
+
+## Gemas por un duelo (las suma y guarda). Devuelve {gems, first (primera victoria del día), reduced (ya pasó el tope)}.
+static func duel_prize(won: bool, hard := false) -> Dictionary:
+	if daily.get("day", "") != _today():
+		daily = {"day": _today(), "wins": 0, "losses": 0}
+	var out := {"gems": 0, "first": false, "reduced": false}
+	if won:
+		daily.wins = int(daily.wins) + 1
+		out.reduced = daily.wins > FULL_WINS_PER_DAY
+		out.gems = 50 if out.reduced else (200 if hard else 150)
+		if daily.wins == 1:
+			out.first = true
+			out.gems += FIRST_WIN_BONUS
+	else:
+		daily.losses = int(daily.losses) + 1
+		out.reduced = daily.losses > FULL_LOSSES_PER_DAY
+		out.gems = 10 if out.reduced else 40
+	gems += out.gems
+	save()
+	return out
+
+
 ## Abre n huevos (5 cartas cada uno). Devuelve [] si no alcanza.
+## Cada carta trae: c, fin, is_new, gold (oro si era una copia sobrante), new_fin (acabado nuevo).
+## La tanda de 10 asegura al menos una Épica o Legendaria.
 static func open_eggs(n: int, rng: RandomNumberGenerator) -> Array:
 	ensure_loaded()
 	if gems < n * EGG_PRICE:
@@ -99,10 +187,28 @@ static func open_eggs(n: int, rng: RandomNumberGenerator) -> Array:
 	for i in n:
 		var r := Rules.roll_egg(pity, rng)
 		pity = r.pity
-		for x in r.cards:
-			x.is_new = owned.get(x.c.id, 0) == 0
-			owned[x.c.id] = owned.get(x.c.id, 0) + 1
-			res.append(x)
+		res.append_array(r.cards)
+	if n >= 10 and not res.any(func(x): return x.c.rar == "E" or x.c.rar == "L"):
+		var pool: Array = collectible().filter(func(c): return c.rar == "E")
+		var k := res.size() - 1
+		res[k].c = pool[rng.randi_range(0, pool.size() - 1)]
+	for x in res:
+		var id: String = x.c.id
+		var have: int = owned.get(id, 0)
+		x.is_new = have == 0
+		x.gold = 0
+		if have >= GameConfig.MAX_COPIES:
+			x.gold = DUST[x.c.rar]
+			gold += x.gold
+		else:
+			owned[id] = have + 1
+		x.new_fin = false
+		if x.fin != null:
+			var f: Array = finishes.get(id, [])
+			if not f.has(x.fin):
+				f.append(x.fin)
+				finishes[id] = f
+				x.new_fin = true
 	res.sort_custom(func(a, b): return Data.RARITY_ORDER[a.c.rar] < Data.RARITY_ORDER[b.c.rar])
 	save()
 	return res

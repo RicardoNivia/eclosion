@@ -29,14 +29,14 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 |---|---|---|---|---|---|
 | `salamandra` | Salamandra Ígnea | Monstruo | Rara | 2/1 · 3/3 · 5/4 | Alfa: al nacer inflige 2 de daño a lo que tenga enfrente (o al rival). |
 | `lobo` | Lobo Ceniza | Monstruo | Común | 2/2 · 3/3 · 4/4 | Prisa. |
-| `escarabrasa` | Escarabrasa | Monstruo | Común | 1/1 · 2/2 · 4/3 | Prisa. Al nacer inflige 1 de daño al rival. |
+| `escarabrasa` | Escarabrasa | Monstruo | Común | 1/2 · 2/3 · 4/3 | Prisa. Al nacer inflige 1 de daño al rival. |
 | `toro` | Toro de Magma | Monstruo | Épica | 2/3 · 4/4 · 6/5 | — |
 | `calor` | Calor del Nido | Hechizo | Común | 1 maná | Un huevo tuyo avanza 1 turno de incubación. |
 | `llamarada` | Llamarada | Hechizo | Común | 2 maná | Inflige 3 de daño a un monstruo o huevo. |
-| `erupcion` | Erupción | Hechizo | Épica | 4 maná | Inflige 2 de daño a todos los monstruos y huevos enemigos. |
+| `erupcion` | Erupción | Hechizo | Épica | 3 maná | Inflige 2 de daño a todos los monstruos y huevos enemigos. |
 | `brasa` | Brasa Oculta | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 3 de daño. |
 | `colmillo` | Colmillo Ancestral | Reliquia | Rara | 2 maná | +2 de ataque al monstruo equipado. |
-| `fenix` | Fénix Carbonizado | Monstruo | Legendaria | 1/2 · 3/3 · 5/5 | Vuelo. Alfa: la primera vez que muere vuelve como huevo con 2 turnos. |
+| `fenix` | Fénix Carbonizado | Monstruo | Legendaria | 2/2 · 3/3 · 5/5 | Vuelo. Alfa: la primera vez que muere vuelve como huevo con 2 turnos. |
 | `golem` | Gólem de Obsidiana | Monstruo | Épica | 0/4 · 2/5 · 4/7 | Coraza, Furia. |
 | `ciempies` | Ciempiés de Lava | Monstruo | Rara | 2/1 · 3/2 · 5/3 | Furia. |
 | `zorro` | Zorro Chispa | Monstruo | Común | 1/1 · 2/2 · 3/2 | Prisa. Al nacer: 1 de daño al huevo enemigo más avanzado. |
@@ -109,21 +109,21 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|
-| `batirreina` | Batirreina del Vacío | Monstruo | Legendaria | 1/2 · 3/4 · 6/6 | Coraza. Alfa: no puede ser afectada por trampas. |
-| `nautilarca` | Nautilarca Hundida | Monstruo | Épica | 2/3 · 2/5 · 5/5 | Coraza, Tentáculos. |
-| `sombra` | Sombra Abisal | Monstruo | Rara | 1/2 · 2/3 · 4/3 | Alfa: al nacer destruye un huevo enemigo. |
-| `anguila` | Anguila Abismal | Monstruo | Común | 2/3 · 3/4 · 4/5 | — |
-| `medusa` | Medusa Pálida | Monstruo | Común | 1/3 · 2/4 · 3/5 | Coraza, Tentáculos. |
+| `batirreina` | Batirreina del Vacío | Monstruo | Legendaria | 2/3 · 3/4 · 6/6 | Coraza. Alfa: no puede ser afectada por trampas. |
+| `nautilarca` | Nautilarca Hundida | Monstruo | Épica | 2/4 · 3/5 · 5/6 | Coraza, Tentáculos. |
+| `sombra` | Sombra Abisal | Monstruo | Rara | 2/2 · 3/3 · 4/4 | Alfa: al nacer destruye un huevo enemigo. |
+| `anguila` | Anguila Abismal | Monstruo | Común | 2/4 · 3/5 · 5/5 | — |
+| `medusa` | Medusa Pálida | Monstruo | Común | 2/4 · 2/5 · 3/6 | Coraza, Tentáculos. |
 | `abrazo` | Abrazo del Abismo | Hechizo | Común | 1 maná | Un huevo tuyo gana +3 de vida. |
-| `marea` | Marea Negra | Hechizo | Épica | 4 maná | Destruye un monstruo. |
+| `marea` | Marea Negra | Hechizo | Épica | 3 maná | Destruye un monstruo. |
 | `grieta` | Grieta | Trampa | Común | — | Cuando el rival eclosiona un monstruo, recibe 3 de daño. |
 | `vacio` | Ojo del Vacío | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 3 de daño. |
 | `caparazon` | Caparazón Antiguo | Reliquia | Común | 2 maná | +1 de ataque y +3 de vida. |
-| `leviatan` | Leviatán Primordial | Monstruo | Legendaria | 2/4 · 4/6 · 7/7 | Coraza, Devorar. |
+| `leviatan` | Leviatán Primordial | Monstruo | Legendaria | 3/4 · 4/6 · 7/7 | Coraza, Devorar. |
 | `tiburon` | Tiburón Fantasma | Monstruo | Épica | 3/2 · 4/3 · 6/4 | Prisa, Devorar. |
-| `rape` | Rape Linterna | Monstruo | Rara | 1/2 · 3/3 · 4/4 | Devorar. Alfa: al nacer roba 1 carta. |
-| `pulpo` | Pulpo Tinta | Monstruo | Común | 1/3 · 2/4 · 3/5 | Tentáculos. Al nacer: el monstruo enemigo más fuerte −1 de ataque. |
-| `remolino` | Remolino | Hechizo | Común | 2 maná | Un monstruo enemigo en forma Cría vuelve a ser huevo. |
+| `rape` | Rape Linterna | Monstruo | Rara | 2/2 · 3/3 · 4/4 | Devorar. Alfa: al nacer roba 1 carta. |
+| `pulpo` | Pulpo Tinta | Monstruo | Común | 1/3 · 2/4 · 3/5 | Tentáculos. Al nacer: el monstruo enemigo más fuerte −2 de ataque. |
+| `remolino` | Remolino | Hechizo | Común | 1 maná | Un monstruo enemigo en forma Cría vuelve a ser huevo. |
 | `sirena` | Canto de Sirena | Hechizo | Rara | 2 maná | Roba 2 cartas y pierdes 2 de vida. |
 | `corrienteab` | Corriente Abisal | Trampa | Rara | — | Cuando el rival equipa una reliquia, la destruye. |
 | `perla` | Perla Negra | Reliquia | Épica | 2 maná | +2 de vida. Si es Alfa, gana Devorar. |
@@ -142,7 +142,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `foca` | Foca Polar | Monstruo | Común | 1/3 · 2/4 · 3/5 | Al nacer: roba 1 carta. |
 | `mamut` | Mamut de Escarcha | Monstruo | Rara | 2/4 · 4/5 · 5/7 | Coraza. |
 | `sierpe` | Sierpe de Cristal | Monstruo | Épica | 2/3 · 3/4 · 5/6 | Congelar. Alfa: al nacer congela a todos los monstruos enemigos. |
-| `reinahielo` | Reina del Glaciar | Monstruo | Legendaria | 2/3 · 4/5 · 6/7 | Congelar, Coraza. Alfa: al nacer destruye a los monstruos enemigos congelados. |
+| `reinahielo` | Reina del Glaciar | Monstruo | Legendaria | 2/3 · 4/5 · 6/7 | Congelar, Coraza. Alfa: al nacer congela a todos los monstruos enemigos y destruye a los que ya estaban congelados o tienen 3 de vida o menos. |
 | `ventisca` | Ventisca | Hechizo | Común | 1 maná | Congela un monstruo enemigo y roba 1 carta. |
 | `lanzahielo` | Lanza de Hielo | Hechizo | Común | 2 maná | 2 de daño a un monstruo o huevo enemigo y lo congela. |
 | `eraglacial` | Era Glacial | Hechizo | Épica | 4 maná | Congela a todos los monstruos enemigos y hace 1 de daño a todos los enemigos. |
@@ -166,8 +166,8 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `guardianent` | Guardián Ent | Monstruo | Épica | 1/5 · 3/6 · 4/8 | Crecer, Regenera. |
 | `arbolmadre` | Árbol Madre | Monstruo | Legendaria | 0/6 · 3/7 · 5/9 | Crecer. Alfa: al nacer tus otros monstruos +2/+2. |
 | `semilla` | Semilla Ancestral | Hechizo | Común | 1 maná | Un huevo tuyo avanza 1 turno y gana +2 de vida. |
-| `furiasalvaje` | Furia Salvaje | Hechizo | Común | 2 maná | Un monstruo tuyo gana +2/+2. |
-| `estampida` | Estampida | Hechizo | Épica | 3 maná | Tus monstruos ganan +1/+1. |
+| `furiasalvaje` | Furia Salvaje | Hechizo | Común | 3 maná | Un monstruo tuyo gana +2/+2. |
+| `estampida` | Estampida | Hechizo | Épica | 4 maná | Tus monstruos ganan +1/+1. |
 | `zarzas` | Zarzas | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 3 de daño. |
 | `coronahojas` | Corona de Hojas | Reliquia | Común | 1 maná | +1/+1 y Crecer. |
 | `driadelunar` | Dríade Lunar (pase) | Monstruo | Épica | 1/3 · 3/4 · 4/6 | Crecer. Al nacer: tus otros monstruos +1/+1. Exclusiva del Pase. |
@@ -203,7 +203,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `escarabajosol` | Escarabajo Solar | Monstruo | Común | 1/3 · 2/4 · 3/5 | Saqueo. |
 | `escorpion` | Escorpión de Arena | Monstruo | Común | 1/2 · 2/3 · 3/3 | Veneno. |
 | `chacal` | Chacal del Desierto | Monstruo | Común | 2/2 · 3/2 · 4/3 | Prisa, Saqueo. |
-| `gusano` | Gusano de Dunas | Monstruo | Rara | 2/3 · 4/5 · 5/6 | Al nacer: el rival descarta una carta al azar. |
+| `gusano` | Gusano de Dunas | Monstruo | Rara | 2/2 · 3/4 · 5/5 | Al nacer: el rival descarta una carta al azar. |
 | `djinn` | Djinn del Espejismo | Monstruo | Rara | 2/2 · 3/3 · 4/4 | Vuelo, Saqueo. |
 | `esfinge` | Esfinge de Arena | Monstruo | Épica | 2/4 · 3/5 · 5/6 | Alfa: al nacer robas 2 y el rival descarta 1 al azar. |
 | `faraon` | Faraón Escarabajo | Monstruo | Legendaria | 2/3 · 4/5 · 6/6 | Saqueo. Alfa: al nacer el rival descarta 2 cartas al azar. |
