@@ -196,11 +196,12 @@
     ]
    ],
    "kw": [
-    "veneno"
+    "veneno",
+    "prisa"
    ],
    "alfa": null,
    "rar": "C",
-   "text": "Veneno.",
+   "text": "Veneno, Prisa.",
    "n": 4,
    "peso": 4
   },
@@ -2193,8 +2194,8 @@
    "cost": 2,
    "forms": [
     [
-     2,
-     4
+     3,
+     5
     ],
     [
      4,

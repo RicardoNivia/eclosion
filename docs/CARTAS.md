@@ -53,7 +53,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|
-| `rana` | Rana Ácida | Monstruo | Común | 1/3 · 2/4 · 3/5 | Veneno. |
+| `rana` | Rana Ácida | Monstruo | Común | 1/3 · 2/4 · 3/5 | Veneno, Prisa. |
 | `cocodrilo` | Cocodrilo de Lodo | Monstruo | Común | 2/4 · 4/5 · 5/6 | — |
 | `serpiente` | Serpiente de Ciénaga | Monstruo | Rara | 2/3 · 3/4 · 4/5 | Veneno. |
 | `saporey` | Sapo Rey | Monstruo | Épica | 2/4 · 3/5 · 5/7 | Alfa: al nacer roba 2 cartas. |
@@ -184,7 +184,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `gul` | Gul Necrófago | Monstruo | Común | 1/3 · 2/4 · 3/5 | Gana +1 de ataque cada vez que muere un monstruo. |
 | `espectro` | Espectro Llorón | Monstruo | Rara | 2/2 · 3/3 · 4/4 | Al nacer: el monstruo enemigo más fuerte −2 de ataque. |
 | `caballerohueso` | Caballero Hueso | Monstruo | Rara | 2/2 · 3/4 · 5/5 | Revivir. |
-| `liche` | Liche Eterno | Monstruo | Épica | 2/4 · 4/6 · 5/7 | Alfa: al nacer, el monstruo más fuerte de tu cementerio vuelve como huevo con 2 turnos (a tu mano si no hay columna libre). |
+| `liche` | Liche Eterno | Monstruo | Épica | 3/5 · 4/6 · 5/7 | Alfa: al nacer, el monstruo más fuerte de tu cementerio vuelve como huevo con 2 turnos (a tu mano si no hay columna libre). |
 | `dragonhueso` | Dragón Osario | Monstruo | Legendaria | 2/3 · 4/5 · 5/6 | Vuelo, Revivir. |
 | `exhumar` | Exhumar | Hechizo | Común | 1 maná | El mejor monstruo de tu cementerio vuelve como huevo con 1 turno a una columna libre. |
 | `plaga` | Plaga | Hechizo | Rara | 2 maná | 2 de daño a todos los monstruos y huevos enemigos y 1 a los tuyos. |
