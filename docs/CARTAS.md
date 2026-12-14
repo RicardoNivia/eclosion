@@ -28,7 +28,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|
 | `salamandra` | Salamandra Ígnea | Monstruo | Rara | 2/1 · 3/3 · 5/4 | Alfa: al nacer inflige 2 de daño a lo que tenga enfrente (o al rival). |
-| `lobo` | Lobo Ceniza | Monstruo | Común | 2/2 · 3/3 · 4/4 | Prisa. |
+| `lobo` | Lobo Ceniza | Monstruo | Común | 2/2 · 3/3 · 4/3 | Prisa. |
 | `escarabrasa` | Escarabrasa | Monstruo | Común | 1/2 · 2/3 · 4/3 | Prisa. Al nacer inflige 1 de daño al rival. |
 | `toro` | Toro de Magma | Monstruo | Épica | 3/3 · 4/5 · 6/6 | — |
 | `calor` | Calor del Nido | Hechizo | Común | 1 maná | Un huevo tuyo avanza 1 turno de incubación. Si llega a 3, nace como Alfa en el acto. |
@@ -56,9 +56,9 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `rana` | Rana Ácida | Monstruo | Común | 1/3 · 2/4 · 3/5 | Veneno. |
 | `cocodrilo` | Cocodrilo de Lodo | Monstruo | Común | 2/4 · 4/5 · 5/6 | — |
 | `serpiente` | Serpiente de Ciénaga | Monstruo | Rara | 2/3 · 3/4 · 4/5 | Veneno. |
-| `saporey` | Sapo Rey | Monstruo | Épica | 2/3 · 3/5 · 5/7 | Alfa: al nacer roba 1 carta. |
+| `saporey` | Sapo Rey | Monstruo | Épica | 2/4 · 3/5 · 5/7 | Alfa: al nacer roba 2 cartas. |
 | `niebla` | Niebla | Hechizo | Común | 0 maná | Roba 1 carta. |
-| `cienaga` | Ciénaga | Hechizo | Común | 2 maná | Un monstruo enemigo pierde 2 de ataque. |
+| `cienaga` | Ciénaga | Hechizo | Común | 1 maná | Un monstruo enemigo pierde 2 de ataque para siempre y queda congelado. |
 | `fauces` | Fauces del Pantano | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, recibe 2 de daño. |
 | `pisoton` | Pisotón | Trampa | Común | — | Cuando el rival pone un huevo Común o Raro, destrúyelo; si es Épico o Legendario, recibe 2 de daño. |
 | `raices` | Raíces | Trampa | Común | — | Cuando un monstruo enemigo sin Vuelo ataca directo, cancela el ataque. |
@@ -96,7 +96,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `polilla` | Polilla Lunar | Monstruo | Rara | 1/2 · 2/3 · 3/4 | Vuelo, Esquiva. |
 | `colibri` | Colibrí Relámpago | Monstruo | Común | 1/1 · 2/1 · 3/2 | Vuelo, Prisa. |
 | `corriente` | Corriente Ascendente | Hechizo | Común | 1 maná | Un monstruo tuyo gana Vuelo este turno. Roba 1. |
-| `tormenta` | Tormenta Eléctrica | Hechizo | Épica | 4 maná | 2 de daño a dos objetivos enemigos al azar (monstruos o huevos). |
+| `tormenta` | Tormenta Eléctrica | Hechizo | Épica | 3 maná | 2 de daño a dos objetivos enemigos al azar (monstruos o huevos). |
 | `nube` | Nube Cegadora | Trampa | Común | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, pierde 2 de ataque este turno y robas 1 carta. |
 | `alas` | Alas de Zafiro | Reliquia | Rara | 2 maná | +1 de ataque y Vuelo. |
 | `grifillo` | Grifillo Dorado (pase) | Monstruo | Común | 1/2 · 2/3 · 3/4 | Vuelo. Exclusiva del Pase. |
@@ -141,7 +141,7 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `pinguino` | Pingüino Témpano | Monstruo | Común | 2/3 · 3/4 · 3/5 | Al nacer: congela al monstruo enemigo más fuerte. |
 | `foca` | Foca Polar | Monstruo | Común | 2/3 · 3/4 · 3/5 | Al nacer: roba 1 carta. |
 | `mamut` | Mamut de Escarcha | Monstruo | Rara | 2/4 · 3/5 · 5/6 | Coraza. |
-| `sierpe` | Sierpe de Cristal | Monstruo | Épica | 2/4 · 3/5 · 5/7 | Congelar. Alfa: al nacer congela a todos los monstruos enemigos. |
+| `sierpe` | Sierpe de Cristal | Monstruo | Épica | 2/4 · 3/5 · 5/6 | Congelar. Alfa: al nacer congela a todos los monstruos enemigos. |
 | `reinahielo` | Reina del Glaciar | Monstruo | Legendaria | 2/3 · 4/5 · 6/7 | Congelar, Coraza. Alfa: al nacer congela a todos los monstruos enemigos y destruye a los que ya estaban congelados o tienen 3 de vida o menos. |
 | `ventisca` | Ventisca | Hechizo | Común | 1 maná | Congela un monstruo enemigo y roba 1 carta. |
 | `lanzahielo` | Lanza de Hielo | Hechizo | Común | 1 maná | 2 de daño a un monstruo o huevo enemigo y lo congela. |
@@ -184,10 +184,10 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 | `gul` | Gul Necrófago | Monstruo | Común | 1/3 · 2/4 · 3/5 | Gana +1 de ataque cada vez que muere un monstruo. |
 | `espectro` | Espectro Llorón | Monstruo | Rara | 2/2 · 3/3 · 4/4 | Al nacer: el monstruo enemigo más fuerte −2 de ataque. |
 | `caballerohueso` | Caballero Hueso | Monstruo | Rara | 2/2 · 3/4 · 5/5 | Revivir. |
-| `liche` | Liche Eterno | Monstruo | Épica | 2/4 · 4/5 · 5/6 | Alfa: al nacer devuelve a tu mano 2 monstruos de tu cementerio. |
+| `liche` | Liche Eterno | Monstruo | Épica | 2/4 · 4/6 · 5/7 | Alfa: al nacer, el monstruo más fuerte de tu cementerio vuelve como huevo con 2 turnos (a tu mano si no hay columna libre). |
 | `dragonhueso` | Dragón Osario | Monstruo | Legendaria | 2/3 · 4/5 · 5/6 | Vuelo, Revivir. |
 | `exhumar` | Exhumar | Hechizo | Común | 1 maná | El mejor monstruo de tu cementerio vuelve como huevo con 1 turno a una columna libre. |
-| `plaga` | Plaga | Hechizo | Rara | 2 maná | 2 de daño a TODOS los monstruos y huevos (también los tuyos). |
+| `plaga` | Plaga | Hechizo | Rara | 2 maná | 2 de daño a todos los monstruos y huevos enemigos y 1 a los tuyos. |
 | `pacto` | Pacto de Sangre | Hechizo | Común | 0 maná | Pierdes 3 de vida y robas 2 cartas. |
 | `tumba` | Tumba Abierta | Trampa | Común | — | Cuando un monstruo tuyo es destruido, vuelve como huevo a su columna. |
 | `maldicion` | Maldición | Trampa | Rara | — | Cuando un monstruo enemigo con 2 o más de ataque ataca, pierde 1 de ataque para siempre. |
@@ -200,13 +200,13 @@ Generado desde `data/cards.json` (no editar a mano: edita el JSON y vuelve a gen
 
 | id | Carta | Tipo | Rareza | Coste o formas | Texto |
 |---|---|---|---|---|---|
-| `escarabajosol` | Escarabajo Solar | Monstruo | Común | 2/3 · 2/4 · 3/5 | Saqueo. |
-| `escorpion` | Escorpión de Arena | Monstruo | Común | 1/3 · 2/3 · 3/4 | Veneno. |
+| `escarabajosol` | Escarabajo Solar | Monstruo | Común | 2/3 · 3/4 · 4/5 | Saqueo. |
+| `escorpion` | Escorpión de Arena | Monstruo | Común | 1/3 · 2/4 · 3/5 | Veneno. |
 | `chacal` | Chacal del Desierto | Monstruo | Común | 2/2 · 3/2 · 4/3 | Prisa, Saqueo. |
 | `gusano` | Gusano de Dunas | Monstruo | Rara | 2/2 · 3/4 · 5/5 | Al nacer: el rival descarta una carta al azar. |
 | `djinn` | Djinn del Espejismo | Monstruo | Rara | 2/2 · 3/3 · 4/4 | Vuelo, Saqueo. |
-| `esfinge` | Esfinge de Arena | Monstruo | Épica | 2/4 · 3/5 · 5/6 | Alfa: al nacer robas 2 y el rival descarta 1 al azar. |
-| `faraon` | Faraón Escarabajo | Monstruo | Legendaria | 2/3 · 4/5 · 6/6 | Saqueo. Alfa: al nacer el rival descarta 2 cartas al azar. |
+| `esfinge` | Esfinge de Arena | Monstruo | Épica | 2/4 · 3/5 · 5/6 | Alfa: al nacer robas 1, el rival descarta 1 al azar y recibe 2 de daño. |
+| `faraon` | Faraón Escarabajo | Monstruo | Legendaria | 3/4 · 4/5 · 6/7 | Saqueo. Alfa: al nacer el rival descarta 1 carta al azar y recibe 3 de daño. |
 | `tormentaarena` | Tormenta de Arena | Hechizo | Común | 1 maná | El rival descarta una carta al azar y tú robas 1. |
 | `oasis` | Oasis | Hechizo | Común | 1 maná | Recuperas 4 de vida. |
 | `simun` | Simún | Hechizo | Rara | 3 maná | 3 de daño a un monstruo enemigo y el rival descarta una carta al azar. |

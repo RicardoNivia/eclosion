@@ -557,23 +557,30 @@ func hatch(q: PlayerState, e: Ent, form: int) -> void:
 			"buffall2":
 				hatch_fx(q, e, "buffall2")
 			"raise":
-				var k = 0
-				var i = q.grave.size() - 1
-				while i >= 0 and k < 2:
-					var c2 = q.grave[i]
-					if c2.type == "monstruo" and q.hand.size() < GameConfig.MAX_HAND:
-						q.grave.remove_at(i)
-						q.hand.append(c2)
-						k += 1
-					i -= 1
-				if k:
-					L("Vuelven %d monstruos del cementerio a la mano." % k, q.idx)
+				# el monstruo más fuerte del cementerio vuelve como huevo con 2 turnos (o a la mano si no hay columna libre)
+				var best = Spells.best_grave_mon(q)
+				var slot = q.cols.find(null)
+				if best:
+					q.grave.erase(best)
+					if slot >= 0:
+						var n = Ent.new(best, q.idx)
+						n.counter = 2
+						n.shield = true
+						q.cols[slot] = n
+						E("egg", {"e": n, "slot": slot})
+						L("%s vuelve del cementerio como huevo con 2 turnos." % best.name, q.idx)
+					elif q.hand.size() < GameConfig.MAX_HAND:
+						q.hand.append(best)
+						L("%s vuelve del cementerio a la mano." % best.name, q.idx)
+					else:
+						q.grave.append(best)
 			"sphinx":
 				draw(q)
-				draw(q)
 				discard_rand(o, 1, "Esfinge")
+				dmg_p(o, 2, "Esfinge")
 			"pharaoh":
-				discard_rand(o, 2, "Faraón")
+				discard_rand(o, 1, "Faraón")
+				dmg_p(o, 3, "Faraón")
 	trap_hatch(q, e)
 
 

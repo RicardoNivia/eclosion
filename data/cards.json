@@ -44,7 +44,7 @@
     ],
     [
      4,
-     4
+     3
     ]
    ],
    "kw": [
@@ -269,7 +269,7 @@
    "forms": [
     [
      2,
-     3
+     4
     ],
     [
      3,
@@ -281,9 +281,9 @@
     ]
    ],
    "kw": [],
-   "alfa": "runa",
+   "alfa": "draw2",
    "rar": "E",
-   "text": "Alfa: al nacer roba 1 carta.",
+   "text": "Alfa: al nacer roba 2 cartas.",
    "n": 2,
    "peso": 3
   },
@@ -304,9 +304,9 @@
    "name": "Ciénaga",
    "clan": "pantano",
    "type": "hechizo",
-   "cost": 2,
+   "cost": 1,
    "rar": "C",
-   "text": "Un monstruo enemigo pierde 2 de ataque.",
+   "text": "Un monstruo enemigo pierde 2 de ataque para siempre y queda congelado.",
    "n": 3,
    "kw": [],
    "peso": 0
@@ -1260,7 +1260,7 @@
    "name": "Tormenta Eléctrica",
    "clan": "cielo",
    "type": "hechizo",
-   "cost": 4,
+   "cost": 3,
    "rar": "E",
    "text": "2 de daño a dos objetivos enemigos al azar (monstruos o huevos).",
    "n": 2,
@@ -1625,7 +1625,7 @@
     ],
     [
      5,
-     7
+     6
     ]
    ],
    "kw": [
@@ -2198,17 +2198,17 @@
     ],
     [
      4,
-     5
+     6
     ],
     [
      5,
-     6
+     7
     ]
    ],
    "kw": [],
    "alfa": "raise",
    "rar": "E",
-   "text": "Alfa: al nacer devuelve a tu mano 2 monstruos de tu cementerio.",
+   "text": "Alfa: al nacer, el monstruo más fuerte de tu cementerio vuelve como huevo con 2 turnos (a tu mano si no hay columna libre).",
    "n": 2,
    "peso": 4
   },
@@ -2261,7 +2261,7 @@
    "type": "hechizo",
    "cost": 2,
    "rar": "R",
-   "text": "2 de daño a TODOS los monstruos y huevos (también los tuyos).",
+   "text": "2 de daño a todos los monstruos y huevos enemigos y 1 a los tuyos.",
    "n": 2,
    "kw": [],
    "peso": 3
@@ -2330,11 +2330,11 @@
      3
     ],
     [
-     2,
+     3,
      4
     ],
     [
-     3,
+     4,
      5
     ]
    ],
@@ -2360,11 +2360,11 @@
     ],
     [
      2,
-     3
+     4
     ],
     [
      3,
-     4
+     5
     ]
    ],
    "kw": [
@@ -2487,7 +2487,7 @@
    "kw": [],
    "alfa": "sphinx",
    "rar": "E",
-   "text": "Alfa: al nacer robas 2 y el rival descarta 1 al azar.",
+   "text": "Alfa: al nacer robas 1, el rival descarta 1 al azar y recibe 2 de daño.",
    "n": 2,
    "peso": 8
   },
@@ -2499,8 +2499,8 @@
    "cost": 2,
    "forms": [
     [
-     2,
-     3
+     3,
+     4
     ],
     [
      4,
@@ -2508,7 +2508,7 @@
     ],
     [
      6,
-     6
+     7
     ]
    ],
    "kw": [
@@ -2516,7 +2516,7 @@
    ],
    "alfa": "pharaoh",
    "rar": "L",
-   "text": "Saqueo. Alfa: al nacer el rival descarta 2 cartas al azar.",
+   "text": "Saqueo. Alfa: al nacer el rival descarta 1 carta al azar y recibe 3 de daño.",
    "n": 2,
    "peso": 6
   },

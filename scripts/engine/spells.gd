@@ -46,6 +46,7 @@ static func run(id: String, g: Game, q: PlayerState, o: PlayerState, t) -> void:
 				g.E("reveal", {"card": o.runas[g.rng.randi_range(0, o.runas.size() - 1)]})
 		"cienaga":
 			t.debuff += 2
+			g.freeze(t)
 		"rafaga":
 			g.bounce(t)
 		"rayo":
@@ -128,9 +129,10 @@ static func run(id: String, g: Game, q: PlayerState, o: PlayerState, t) -> void:
 				g.E("egg", {"e": n, "slot": slot})
 				g.L("%s vuelve del cementerio como huevo." % c.name, q.idx)
 		"plaga":
-			for pl in [o, q]:
-				for x in pl.cols.duplicate():
-					if x: g.hurt(x, 2, "Plaga")
+			for x in o.cols.duplicate():
+				if x: g.hurt(x, 2, "Plaga")
+			for x in q.cols.duplicate():
+				if x: g.hurt(x, 1, "Plaga")   # a los tuyos les hace menos
 		"pacto":
 			g.dmg_p(q, 3, "Pacto de Sangre")
 			g.draw(q)
@@ -220,8 +222,8 @@ static func bot_options(id: String, g: Game, q: PlayerState, o: PlayerState, en:
 		"exhumar":
 			if best_grave_mon(q) and q.cols.has(null): out.append(["none", 7])
 		"plaga":
-			var k = func(pl): return pl.cols.filter(func(t): return t != null and t.hp <= 2).size()
-			var s: int = 4 * (k.call(o) - k.call(q))
+			var k = func(pl, d): return pl.cols.filter(func(t): return t != null and t.hp <= d).size()
+			var s: int = 4 * (k.call(o, 2) - k.call(q, 1))   # a los tuyos solo les hace 1
 			if s >= 4: out.append(["none", s])
 		"pacto":
 			if q.hp > 10 and q.hand.size() <= 4: out.append(["none", 4])
