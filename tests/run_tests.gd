@@ -19,6 +19,7 @@ func _init() -> void:
 	test_data()
 	test_decks()
 	test_rules()
+	test_rules2()
 	test_simulation()
 	print("\n%d pruebas OK, %d fallas" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -108,6 +109,59 @@ func test_rules() -> void:
 	g2.p[1].runas.clear()
 	g2.attack_one(g2.p[0], 0)
 	check(g2.p[1].cols[0] == toro and toro.hp == thp - 3, "Veneno hace 3 de daño a un Alfa")
+
+
+## Reglas del análisis de jugabilidad: Alfa al instante, Tumba, Escarcha, Incubar, ataque lateral, Cría con ímpetu.
+func test_rules2() -> void:
+	var g := Game.new(Rules.auto_deck(["volcan"]), Rules.auto_deck(["abismo"]), {"seed": 11})
+	var me: PlayerState = g.p[0]
+	g.p[1].runas.clear()
+	check(me.hp == GameConfig.HP + GameConfig.MONO_HP, "baraja de una facción empieza con %d de vida" % (GameConfig.HP + GameConfig.MONO_HP))
+	var egg := Ent.new(Data.card("toro"), 0)
+	egg.counter = 2
+	me.cols[0] = egg
+	Spells.run("calor", g, me, g.p[1], egg)
+	check(not egg.egg and egg.form == 3, "Calor del Nido sobre un huevo con 2 turnos: nace Alfa al instante")
+	# Tumba: el monstruo vuelve como huevo a su columna
+	me.runas = [Data.card("tumba")]
+	g.kill(egg)
+	check(me.cols[0] != null and me.cols[0].egg, "Tumba: vuelve como huevo a su columna")
+	# Escarcha ya no cancela el ataque
+	var g2 := Game.new(Rules.auto_deck(["volcan"]), Rules.auto_deck(["glaciar"]), {"seed": 5})
+	var a: PlayerState = g2.p[0]
+	var b: PlayerState = g2.p[1]
+	b.runas = [Data.card("escarcha")]
+	var m := Ent.new(Data.card("toro"), 0)
+	g2.hatch(a, m, 3)
+	m.hp = 20
+	a.cols[1] = m
+	b.cols = [null, null, null]
+	var hp0: int = b.hp
+	g2.attack_one(a, 1)
+	check(b.hp < hp0 and m.frozen, "Escarcha daña y congela, pero el ataque sigue")
+	# reglas en estudio: apagadas por defecto, se encienden con opts
+	check(g2.incubar_targets(a).is_empty() and g2.side_targets(a, 0).is_empty(), "Incubar y ataque lateral apagados por defecto")
+	var g3 := Game.new(Rules.auto_deck(["volcan"]), Rules.auto_deck(["abismo"]), {"seed": 2, "incubar": true, "lateral": true, "cria_rush": 1})
+	var p0: PlayerState = g3.p[0]
+	var p1: PlayerState = g3.p[1]
+	p1.runas.clear()
+	var e2 := Ent.new(Data.card("toro"), 0)
+	e2.counter = 1
+	p0.cols[2] = e2
+	p0.mana = 5
+	g3.incubar(p0, e2)
+	check(e2.counter == 2 and p0.mana == 5 - GameConfig.INCUBAR_COST and g3.incubar_targets(p0).is_empty(), "Incubar avanza el huevo, cuesta maná y es 1 vez por turno")
+	var c3 := Ent.new(Data.card("toro"), 0)
+	p0.cols[0] = c3
+	g3.hatch(p0, c3, 1)
+	check(g3.atk_of(c3) >= c3.card.forms[0][0] + 1, "Cría con +1 de ataque el turno en que nace")
+	var t := Ent.new(Data.card("lobo"), 1)
+	g3.hatch(p1, t, 2)
+	p1.cols = [null, t, null]
+	check(g3.side_targets(p0, 0) == [1], "ataque lateral: con la columna de enfrente vacía puede golpear la vecina")
+	var thp: int = t.hp
+	g3.attack_one(p0, 0, 1)
+	check(not p1.cols.has(t) or t.hp < thp, "el ataque lateral golpea a la columna vecina")
 
 
 func test_simulation() -> void:

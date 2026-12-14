@@ -1,7 +1,7 @@
 # ECLOSIÓN — Reglas del juego
 
 ## Objetivo
-Cada jugador empieza con **20 de vida**. Gana quien deje al rival en 0.
+Cada jugador empieza con **20 de vida** (**22** si su baraja es de una sola facción). Gana quien deje al rival en 0.
 
 ## Barajas
 - **30 cartas**, de **hasta 2 facciones**, con **máximo 3 copias** de cada carta (**2** si es Legendaria).
@@ -10,14 +10,14 @@ Cada jugador empieza con **20 de vida**. Gana quien deje al rival en 0.
 - Mano inicial: 4 cartas quien empieza, 5 quien va segundo; además, el primer huevo de quien va segundo empieza con 1 turno de incubación. Mano máxima: 6 (con la mano llena eliges qué carta descartar antes de robar).
 
 ## Tablero
-- 3 columnas por jugador. Cada columna tiene un **terreno** de una facción: los monstruos de esa facción ganan +1 de ataque ahí.
+- 3 columnas por jugador. Cada columna tiene un **terreno** de una facción: los monstruos de esa facción ganan +1 de ataque ahí. Para cada columna se sortea un jugador y luego una de sus facciones.
 - Hasta 5 **runas** (trampas boca abajo) por jugador.
 
 ## Turno
-1. **Eclosión:** cada huevo suma 1 turno de incubación y +1 de vida. Con 1 o 2 turnos puedes hacerlo nacer como **Cría** (1) o **Adulto** (2). Con 3 turnos nace solo como **Alfa**.
+1. **Eclosión:** cada huevo suma 1 turno de incubación y +1 de vida. Con 1 o 2 turnos puedes hacerlo nacer como **Cría** (1) o **Adulto** (2). Con 3 turnos nace solo como **Alfa**. Si un efecto (Calor del Nido, Semilla, Araña…) lleva un huevo a 3 turnos, nace como Alfa en el acto.
 2. **Robo:** robas 1 carta (no en el primer turno de la partida). El maná sube 1 por turno, hasta 5.
 3. **Principal:** juega cartas pagando maná.
-   - **Monstruo** (cuesta según su rareza: Común y Rara 1 maná, Épica 2, Legendaria 3): se pone como huevo en una columna vacía. El huevo tiene 3 de vida (4 con Coraza) y queda **protegido** hasta tu siguiente turno: los ataques a esa columna pasan directo al jugador.
+   - **Monstruo** (cuesta según su rareza: Común y Rara 1 maná, Épica y Legendaria 2; Dragón de Hueso y Reina del Glaciar 3): se pone como huevo en una columna vacía. El huevo tiene 3 de vida (4 con Coraza) y queda **protegido** hasta tu siguiente turno: los ataques a esa columna pasan directo al jugador.
    - **Hechizo:** efecto inmediato.
    - **Trampa:** se coloca boca abajo en una runa (1 por turno). Se activa sola.
    - **Reliquia:** se equipa a un monstruo nacido.

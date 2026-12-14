@@ -33,8 +33,8 @@ const HOW_TO := """[b]Objetivo:[/b] deja al rival en 0 de vida (empiezan con 20)
 [b]Consejo:[/b] mantén pulsada cualquier carta para leerla."""
 
 const DIFICULTAD := {
-	"facil": {"name": "Fácil", "bot": 1, "clans": 1, "info": "Ataca sin pensar."},
-	"normal": {"name": "Normal", "bot": 2, "clans": 1, "info": "Calcula sus ataques."},
+	"facil": {"name": "Fácil", "bot": 1, "clans": 1, "info": "Se apura en eclosionar y a veces se equivoca.", "easy": ["hatch", "play", "trap"], "starter": true},
+	"normal": {"name": "Normal", "bot": 2, "clans": 1, "info": "Juega bien y elige sus ataques."},
 	"dificil": {"name": "Difícil", "bot": 3, "clans": 2, "info": "Dos facciones y una carta más · +200 gemas."},
 }
 const HAND_HOVER_SCALE := 0.8           ## al pasar el mouse la carta crece para leer su texto
@@ -407,7 +407,9 @@ func _start_deck(mine: Array) -> void:
 	var enemy_clans: Array = others.slice(0, dif.clans)
 	var enemy: String = enemy_clans[0]
 	_apply_board()
-	g = Game.new(mine, Rules.auto_deck(enemy_clans), {"bot": dif.bot})
+	# Fácil: el rival juega con una baraja inicial y comete errores (Game.easy)
+	var enemy_deck: Array = Rules.starter_deck(enemy) if dif.get("starter", false) else Rules.auto_deck(enemy_clans)
+	g = Game.new(mine, enemy_deck, {"bot": dif.bot, "easy": dif.get("easy", [])})
 	me = g.p[0]
 	bot = g.p[1]
 	board3d.setup(g.terrain, clan, enemy)
@@ -730,11 +732,13 @@ func _on_slot_clicked(side: int, col: int) -> void:
 
 func _offer_hatch(e: Ent) -> void:
 	_clear_choices()
-	_show_prompt("¿Cómo nace %s?" % e.card.name)
+	# si el huevo no sobrevive al próximo ataque, conviene que nazca ya
+	var danger: bool = g.threat(me, me.cols.find(e)) >= e.hp
+	_show_prompt(("¡Peligro! Si esperas, el rival destruye este huevo. ¿Cómo nace %s?" if danger else "¿Cómo nace %s?") % e.card.name)
 	# primero la opción recomendada, con lo que se gana escrito en el botón (en táctil no hay tooltips)
 	var a: Array = e.card.forms[2]
 	var faltan: int = maxi(3 - e.counter, 1)
-	var no := DS.btn("Esperar → Alfa ⚔ %d ♥ %d en %d turno%s" % [a[0], a[1], faltan, "" if faltan == 1 else "s"], "primary", "", 17)
+	var no := DS.btn("Esperar → Alfa ⚔ %d ♥ %d en %d turno%s" % [a[0], a[1], faltan, "" if faltan == 1 else "s"], "secondary" if danger else "primary", "", 17)
 	no.custom_minimum_size = Vector2(0, 54)
 	no.pressed.connect(func():
 		# sigue incubando este huevo: pasa al siguiente listo o, si no queda ninguno, a la fase de robo
@@ -748,7 +752,7 @@ func _offer_hatch(e: Ent) -> void:
 	choice_box.add_child(no)
 	for form in range(1, mini(e.counter, 2) + 1):
 		var f: Array = e.card.forms[form - 1]
-		var b := DS.btn("%s ya  ⚔ %d ♥ %d" % [Data.FORM_NAMES[form - 1], f[0], f[1]], "secondary", "", 17)
+		var b := DS.btn("%s ya  ⚔ %d ♥ %d" % [Data.FORM_NAMES[form - 1], f[0], f[1]], "primary" if danger and form == mini(e.counter, 2) else "secondary", "", 17)
 		b.custom_minimum_size = Vector2(0, 54)
 		b.pressed.connect(func():
 			if _locked():
@@ -763,6 +767,8 @@ func _offer_hatch(e: Ent) -> void:
 				else:
 					_offer_hatch(rest[0]))
 		choice_box.add_child(b)
+	if danger:
+		choice_box.move_child(no, -1)   # con peligro, esperar va al final
 	_place_prompt()
 
 
@@ -886,6 +892,10 @@ func _flush() -> void:
 					col = "#ff9d8a"
 				elif e.who == 0:
 					col = "#9dffb0"
+				# lo malo para ti va en rojo, aunque hable de tu lado del tablero
+				var txt: String = e.text
+				if typeof(e.who) != TYPE_STRING and ((e.who == 0 and (txt.begins_with("Recibes") or txt.begins_with("Descartas") or txt.contains(" destruido"))) or (e.who == 1 and (txt.begins_with("El rival recibe") or txt.begins_with("El rival descarta")))):
+					col = "#ff6b5a" if e.who == 0 else "#9dffb0"
 				_log("[color=%s]%s[/color]" % [col, e.text])
 				# lo que hace el rival y las trampas se anuncia en el centro
 				if (typeof(e.who) == TYPE_STRING and e.who == "tr") or (typeof(e.who) != TYPE_STRING and e.who == 1):
@@ -1008,7 +1018,7 @@ func _log(t: String) -> void:
 
 
 func _toast(t: String, col := UiKit.INK) -> void:
-	while toast_box.get_child_count() >= 2:
+	while toast_box.get_child_count() >= 3:
 		var old := toast_box.get_child(0)
 		toast_box.remove_child(old)
 		old.queue_free()

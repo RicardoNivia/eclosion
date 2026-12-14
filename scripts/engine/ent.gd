@@ -25,6 +25,7 @@ var grow := 0
 var revived := false
 var dot := 0              ## daño por turno (Esporas)
 var hp_bonus := 0
+var bosque := 0            ## +1/+1 acumulado por el Vínculo Bosque (máx. 2)
 var shield := false       ## huevo recién puesto: protegido hasta el siguiente turno de su dueño
 
 

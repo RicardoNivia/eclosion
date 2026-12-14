@@ -32,7 +32,7 @@ static func best_grave_mon(q: PlayerState):
 static func run(id: String, g: Game, q: PlayerState, o: PlayerState, t) -> void:
 	match id:
 		"calor":
-			t.counter += 1
+			g.advance_egg(q, t, 1)
 		"llamarada":
 			g.hurt(t, 3, "Llamarada")
 		"erupcion":
@@ -55,6 +55,7 @@ static func run(id: String, g: Game, q: PlayerState, o: PlayerState, t) -> void:
 				g.hurt(t, 4, "Rayo")
 		"abrazo":
 			t.hp += 3
+			t.hp_bonus += 2   # al nacer conserva +2 de vida
 		"marea":
 			g.kill(t, "(Marea Negra)")
 		"ceniza":
@@ -64,8 +65,9 @@ static func run(id: String, g: Game, q: PlayerState, o: PlayerState, t) -> void:
 			g.draw(q)
 		"forja":
 			t.tmp += 2
+			g.draw(q)
 		"esporas":
-			t.dot += 1
+			t.dot += 2
 			g.L("%s queda infectado de esporas." % t.display_name(), o.idx)
 		"cieno":
 			g.bounce(t)
@@ -103,8 +105,8 @@ static func run(id: String, g: Game, q: PlayerState, o: PlayerState, t) -> void:
 			for x in o.mons():
 				g.freeze(x)
 		"semilla":
-			t.counter += 1
 			t.hp += 2
+			g.advance_egg(q, t, 1)
 		"furiasalvaje":
 			t.bonus += 2
 			t.hp += 2
@@ -116,10 +118,14 @@ static func run(id: String, g: Game, q: PlayerState, o: PlayerState, t) -> void:
 				x.hp_bonus += 1
 		"exhumar":
 			var c = best_grave_mon(q)
-			if c and q.hand.size() < GameConfig.MAX_HAND:
+			var slot = q.cols.find(null)
+			if c and slot >= 0:
 				q.grave.erase(c)
-				q.hand.append(c)
-				g.L("%s vuelve del cementerio a la mano." % c.name, q.idx)
+				var n = Ent.new(c, q.idx)
+				n.counter = maxi(n.counter, 1)
+				q.cols[slot] = n
+				g.E("egg", {"e": n, "slot": slot})
+				g.L("%s vuelve del cementerio como huevo." % c.name, q.idx)
 		"plaga":
 			for pl in [o, q]:
 				for x in pl.cols.duplicate():
@@ -144,7 +150,7 @@ static func bot_options(id: String, g: Game, q: PlayerState, o: PlayerState, en:
 	match id:
 		"calor", "semilla":
 			for t in q.cols:
-				if t and t.egg and t.counter < 3: out.append([t, 6])
+				if t and t.egg and t.counter < 3: out.append([t, 6 + 2 * t.counter])
 		"llamarada":
 			for t in en:
 				if t.hp <= 3: out.append([t, 8 + (t.counter * 2 if t.egg else t.form)])
@@ -169,6 +175,7 @@ static func bot_options(id: String, g: Game, q: PlayerState, o: PlayerState, en:
 			for col in 3:
 				var t = q.cols[col]
 				if t and t.egg and g.threat(q, col) >= t.hp: out.append([t, 7])
+				elif t and t.egg and t.hp_bonus == 0: out.append([t, 5 + t.counter])
 		"marea":
 			for t in em:
 				if t.form >= 2: out.append([t, 8 + t.form * 2])
@@ -191,6 +198,7 @@ static func bot_options(id: String, g: Game, q: PlayerState, o: PlayerState, en:
 		"remolino":
 			for t in em:
 				if t.form == 1: out.append([t, 6])
+				elif t.form == 2: out.append([t, 8])
 		"sirena":
 			if q.hp > 8 and q.hand.size() <= 4: out.append(["none", 4])
 		"ventisca":
@@ -209,7 +217,7 @@ static func bot_options(id: String, g: Game, q: PlayerState, o: PlayerState, en:
 		"estampida":
 			if q.mons().size() >= 2: out.append(["none", 3 + 3 * q.mons().size()])
 		"exhumar":
-			if best_grave_mon(q) and q.hand.size() < 5: out.append(["none", 6])
+			if best_grave_mon(q) and q.cols.has(null): out.append(["none", 7])
 		"plaga":
 			var k = func(pl): return pl.cols.filter(func(t): return t != null and t.hp <= 2).size()
 			var s: int = 4 * (k.call(o) - k.call(q))

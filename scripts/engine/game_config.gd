@@ -16,6 +16,12 @@ const VINC := 2           ## monstruos de una facción para activar su Vínculo
 const DECK_SIZE := 30
 const MAX_COPIES := 3
 const MAX_CLANS := 2
+const MONO_HP := 2            ## vida extra para una baraja de una sola facción (el Vínculo de dos facciones es más fácil)
+## Reglas en estudio (fase 4): apagadas hasta validarlas. Se pueden encender por partida con opts.
+const RULE_INCUBAR := false   ## poder Incubar: por INCUBAR_COST de maná un huevo tuyo avanza 1 turno (1 vez por turno)
+const INCUBAR_COST := 2
+const RULE_LATERAL := false   ## ataque lateral: si enfrente no hay nadie, puede golpear una columna vecina
+const CRIA_RUSH := 0          ## ataque extra de la Cría el turno en que nace (propuesta: 1)
 ## Límites de composición para que toda baraja se pueda jugar.
 const MIN_MONSTERS := 12      ## sin monstruos no hay huevos que defender ni con qué atacar
 const MAX_SPELLS := 12
@@ -23,5 +29,6 @@ const MAX_TRAPS := 8          ## solo hay 5 runas para colocarlas
 const MAX_RELICS := 4         ## necesitan monstruos en mesa
 const MAX_LEGEND_COPIES := 2  ## copias de una misma Legendaria
 
-## Trampas que hacen 3 de daño al atacante.
+## Trampas que dañan al atacante (TRAP_DMG de daño).
+const TRAP_DMG := 2
 const DMG3 := ["fauces", "brasa", "vendaval", "vacio", "zarzas", "trampaarena"]

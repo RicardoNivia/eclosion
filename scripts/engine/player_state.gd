@@ -18,6 +18,7 @@ var turns = 0
 var fat = 0
 var runa_done = false
 var egg_bonus = false
+var incubar_done = false    ## ya usó el poder Incubar este turno
 
 
 func _init(deck_ids: Array, i: int, rng: RandomNumberGenerator) -> void:
