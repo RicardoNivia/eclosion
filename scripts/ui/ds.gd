@@ -73,6 +73,12 @@ static func font(kind := "body") -> Font:
 			f = load("res://assets/fonts/AlegreyaSans-ExtraBold.ttf")
 		_:
 			f = load("res://assets/fonts/AlegreyaSans-Medium.ttf")
+	if kind.begins_with("body"):
+		# Alegreya Sans trae espacios muy angostos: a tamaño chico «Ir a Batalla» se leía «Ira Batalla»
+		var sv := FontVariation.new()
+		sv.base_font = f
+		sv.spacing_space = 2
+		f = sv
 	_fonts[kind] = f
 	return f
 

@@ -45,6 +45,7 @@ func _init(deck_a: Array, deck_b: Array, options: Dictionary = {}) -> void:
 		draw(p[first], true)
 	for i in GameConfig.HAND_SECOND:
 		draw(p[1 - first], true)
+	p[1 - first].egg_bonus = true   # compensa ir segundo: su primer huevo empieza con 1 turno
 	if bot_level == 2:
 		draw(p[1], true)
 	if opts.has("boss_egg") and Data.by_id.has(opts.boss_egg):
@@ -211,6 +212,15 @@ func hurt(e: Ent, n: int, src: String, combat := false) -> void:
 		return
 	if not e.egg and e.has_kw("furia"):
 		e.bonus += 1
+
+
+## El veneno destruye, salvo que el monstruo aún tenga su Esquiva.
+func poison(e: Ent) -> void:
+	if e.dodge and e.has_kw("esquiva"):
+		e.dodge = false
+		L("%s esquiva el veneno." % e.card.name, e.owner)
+		return
+	kill(e, "(veneno)")
 
 
 # ---------------------------------------------------------------- trampas
@@ -590,7 +600,8 @@ func play(q: PlayerState, c: Dictionary, t) -> void:
 func cleave(q: PlayerState, col: int, a: int) -> void:
 	var o = opp(q)
 	for k in [col - 1, col + 1]:
-		if k >= 0 and k < 3 and o.cols[k]:
+		# los huevos protegidos (recién puestos) no reciben el golpe
+		if k >= 0 and k < 3 and o.cols[k] and not (o.cols[k].egg and o.cols[k].shield):
 			hurt(o.cols[k], a, "Hidra", true)
 
 
@@ -625,7 +636,7 @@ func attack_one(q: PlayerState, col: int) -> void:
 	E("atk", {"e": e, "t": f})
 	var ta = atk_of(f)
 	if e.has_kw("veneno") and not f.egg and f.form < 3:
-		kill(f, "(veneno)")
+		poison(f)
 	else:
 		hurt(f, maxi(a, 3) if (e.has_kw("veneno") and not f.egg) else a, e.card.name, true)
 	var fdead: bool = o.cols[col] != f
@@ -635,7 +646,7 @@ func attack_one(q: PlayerState, col: int) -> void:
 		cleave(q, col, a)
 	if ta > 0 and q.cols.has(e):
 		if f.has_kw("veneno") and e.form < 3:
-			kill(e, "(veneno)")
+			poison(e)
 		else:
 			hurt(e, maxi(ta, 3) if f.has_kw("veneno") else ta, "contraataque", true)
 		if q.cols.has(e) and not e.egg and f.has_kw("congelar"):

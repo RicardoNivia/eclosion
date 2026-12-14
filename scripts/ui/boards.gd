@@ -17,6 +17,7 @@ const LIST := [
 				1: [Rect2(468, 131, 64, 50), Rect2(554, 131, 62, 50), Rect2(641, 131, 62, 50), Rect2(726, 131, 62, 50), Rect2(812, 131, 62, 50)]},
 		"deck": {0: Rect2(1075, 345, 95, 95), 1: Rect2(1030, 222, 90, 84)},
 		"label_in": true,   # las filas están juntas: el nombre del terreno va dentro de la casilla
+		"terrain_tiles": true,   # cada casilla se pinta con el terreno de su facción (assets/ui/terrenos/)
 	},
 	{
 		"id": "nido", "name": "Mesa del Nido", "en_azar": false,

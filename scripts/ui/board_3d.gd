@@ -26,6 +26,7 @@ var MON_PX: Dictionary
 var RUNA_PX: Dictionary
 var DECK_PX: Dictionary
 var BOARD_TEX: Texture2D
+var ground_mat: ShaderMaterial          ## material del suelo (recibe la ilustración con los terrenos del duelo)
 
 const CARD_ASPECT := 320.0 / 460.0
 const REF_W := 1.75                     ## ancho de zona con el que se diseñaron huevos y fichas (menor = piezas más grandes)
@@ -210,6 +211,7 @@ func _build_world() -> void:
 	gm.set_shader_parameter("img_aspect", float(BOARD_TEX.get_width()) / float(BOARD_TEX.get_height()))
 	gm.set_shader_parameter("img_center", IMG_CENTER)
 	ground.material_override = gm
+	ground_mat = gm
 	world.add_child(ground)
 
 	for side in 2:
@@ -347,6 +349,8 @@ func _label3d(text: String, font_size := 48, col := Color.WHITE, billboard := tr
 # ------------------------------------------------------------------ estado
 ## Terrenos de las columnas (tiñen el borde de cada zona y su nombre).
 func setup(terrain: Array, _my_clan: String, _bot_clan: String) -> void:
+	if board.get("terrain_tiles", false):
+		_paint_terrain(terrain)
 	for side in 2:
 		for col in 3:
 			var clan: String = terrain[col]
@@ -354,6 +358,51 @@ func setup(terrain: Array, _my_clan: String, _bot_clan: String) -> void:
 			var lbl: Label3D = zone_labels[key(side, col)]
 			lbl.text = Data.clan_names[clan].to_upper()
 			lbl.modulate = Color(Data.clan_color(clan, "acc").lightened(0.35), 0.85)
+
+
+## Pinta sobre cada casilla de la ilustración el terreno de su columna (assets/ui/terrenos/<facción>.png),
+## dejando a la vista el marco dorado de la casilla. Así el dibujo coincide con el nombre del terreno.
+func _paint_terrain(terrain: Array) -> void:
+	var img := BOARD_TEX.get_image()
+	if img == null:
+		return
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.clear_mipmaps()
+	img.convert(Image.FORMAT_RGBA8)
+	var k := float(img.get_width()) / IMG_SIZE.x
+	var tiles := {}
+	for side in 2:
+		for col in 3:
+			var clan: String = terrain[col]
+			var path := "res://assets/ui/terrenos/%s.png" % clan
+			if not ResourceLoader.exists(path):
+				continue
+			if not tiles.has(clan):
+				tiles[clan] = (load(path) as Texture2D).get_image()
+			var r: Rect2 = MON_PX[side][col]
+			var inset := minf(r.size.x, r.size.y) * 0.075
+			var inner := Rect2i(Rect2(r.position * k, r.size * k).grow(-inset * k))
+			var t: Image = (tiles[clan] as Image).duplicate()
+			if t.is_compressed():
+				t.decompress()
+			t.convert(Image.FORMAT_RGBA8)
+			t.resize(inner.size.x, inner.size.y, Image.INTERPOLATE_BILINEAR)
+			# bordes suaves para que se funda con la piedra de la casilla
+			# y algo más oscuras, al tono de la mesa de piedra
+			var fe := maxf(3.0, inner.size.x * 0.045)
+			for y in inner.size.y:
+				for x in inner.size.x:
+					var c := t.get_pixel(x, y)
+					c = Color(c.r * 0.78, c.g * 0.78, c.b * 0.8, c.a)
+					var d := minf(minf(x, inner.size.x - 1 - x), minf(y, inner.size.y - 1 - y))
+					if d < fe:
+						c.a = d / fe
+					t.set_pixel(x, y, c)
+			img.blend_rect(t, Rect2i(Vector2i.ZERO, inner.size), inner.position)
+	img.generate_mipmaps()
+	ground_mat.set_shader_parameter("tex", ImageTexture.create_from_image(img))
 
 
 ## Sincroniza las piezas con el estado del juego. marks: casilla -> 1 (objetivo/puede actuar).

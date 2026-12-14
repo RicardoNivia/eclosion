@@ -6,7 +6,7 @@ Cada jugador empieza con **20 de vida**. Gana quien deje al rival en 0.
 ## Barajas
 - **30 cartas**, de **hasta 2 facciones**, con **máximo 3 copias** de cada carta.
 - Solo se usan cartas de la colección del jugador.
-- Mano inicial: 4 cartas quien empieza, 5 quien va segundo. Mano máxima: 6.
+- Mano inicial: 4 cartas quien empieza, 5 quien va segundo; además, el primer huevo de quien va segundo empieza con 1 turno de incubación. Mano máxima: 6 (con la mano llena eliges qué carta descartar antes de robar).
 
 ## Tablero
 - 3 columnas por jugador. Cada columna tiene un **terreno** de una facción: los monstruos de esa facción ganan +1 de ataque ahí.
@@ -34,7 +34,7 @@ Con **2 o más monstruos nacidos de la misma facción** se activa su Vínculo (v
 | Prisa | El huevo empieza con 1 turno de incubación. |
 | Vuelo | Ataca directo al rival, salvo que enfrente haya un monstruo con Tentáculos. |
 | Coraza | El huevo tiene 4 de vida. |
-| Veneno | Destruye al monstruo con el que combate; contra un Alfa hace al menos 3 de daño. |
+| Veneno | Destruye al monstruo con el que combate (salvo que aún tenga su Esquiva); contra un Alfa hace al menos 3 de daño. |
 | Tentáculos | Bloquea a los voladores. |
 | Furia | +1 de ataque cada vez que recibe daño y sobrevive. |
 | Regenera | Recupera toda su vida al inicio de tu turno. |

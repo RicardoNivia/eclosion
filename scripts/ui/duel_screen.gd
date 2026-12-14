@@ -376,11 +376,31 @@ func _to_draw() -> void:
 
 func _do_draw() -> void:
 	if g.turn_no > 0 and me.hand.size() >= GameConfig.MAX_HAND:
-		var worst = me.hand[0]
-		for c in me.hand:
-			if g.val(c) < g.val(worst):
-				worst = c
-		g.discard(me, worst)
+		# mano llena: el jugador decide qué carta suelta (antes se descartaba sola)
+		phase = "descarte"
+		_show_prompt("Mano llena: toca la carta que quieres descartar")
+		_place_prompt()
+		_refresh()
+		return
+	_finish_draw()
+
+
+## La carta peor valorada de la mano (la que descarta «Descartar la peor»).
+func _worst_card() -> Dictionary:
+	var worst: Dictionary = me.hand[0]
+	for c in me.hand:
+		if g.val(c) < g.val(worst):
+			worst = c
+	return worst
+
+
+func _discard_and_draw(c: Dictionary) -> void:
+	_clear_choices()
+	g.discard(me, c)
+	_finish_draw()
+
+
+func _finish_draw() -> void:
 	g.draw_phase(me)
 	phase = "principal"
 	_clear_choices()
@@ -399,6 +419,8 @@ func _on_next() -> void:
 			_to_draw()
 		"robo":
 			_do_draw()
+		"descarte":
+			_discard_and_draw(_worst_card())
 		"principal":
 			phase = "batalla"
 			_clear_selection()
@@ -520,11 +542,24 @@ func _check_end() -> bool:
 	var t := DS.brand_text("¡VICTORIA!" if won else "DERROTA", 76)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if not won:
-		t.add_theme_color_override("font_color", Color("ff9d8a"))
+		t.material = null   # sin el degradado dorado de la marca: la derrota va en rojo
+		t.add_theme_color_override("font_color", Color("ff7a66"))
 	box.add_child(t)
 	var sub := DS.text("Tu clan domina el nido." if won else "El nido te espera para la revancha.", 20, DS.TEXT_2, "body")
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(sub)
+	if not won:
+		var tips := [
+			"Consejo: si esperas, tus huevos nacen como Alfa, su forma más fuerte.",
+			"Consejo: los huevos recién puestos están protegidos; los ataques pasan al rival.",
+			"Consejo: un monstruo en el terreno de su facción gana +1 de ataque.",
+			"Consejo: las trampas en tus runas se activan solas en el turno del rival.",
+		]
+		var tip := DS.text(tips[randi() % tips.size()], 17, DS.AMBER_300, "body")
+		tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tip.custom_minimum_size = Vector2(520, 0)
+		box.add_child(tip)
 	var reward := HBoxContainer.new()
 	reward.alignment = BoxContainer.ALIGNMENT_CENTER
 	reward.add_theme_constant_override("separation", 10)
@@ -585,10 +620,25 @@ func _on_slot_clicked(side: int, col: int) -> void:
 func _offer_hatch(e: Ent) -> void:
 	_clear_choices()
 	_show_prompt("¿Cómo nace %s?" % e.card.name)
+	# primero la opción recomendada, con lo que se gana escrito en el botón (en táctil no hay tooltips)
+	var a: Array = e.card.forms[2]
+	var faltan: int = maxi(3 - e.counter, 1)
+	var no := DS.btn("Esperar → Alfa ⚔ %d ♥ %d en %d turno%s" % [a[0], a[1], faltan, "" if faltan == 1 else "s"], "primary", "", 17)
+	no.custom_minimum_size = Vector2(0, 54)
+	no.pressed.connect(func():
+		# sigue incubando este huevo: pasa al siguiente listo o, si no queda ninguno, a la fase de robo
+		_clear_choices()
+		_skip_hatch[e.id] = g.turn_no
+		var rest := g.ready(me).filter(func(x): return _skip_hatch.get(x.id, -1) != g.turn_no)
+		if rest.is_empty():
+			_to_draw()
+		else:
+			_offer_hatch(rest[0]))
+	choice_box.add_child(no)
 	for form in range(1, mini(e.counter, 2) + 1):
 		var f: Array = e.card.forms[form - 1]
-		var b := UiKit.button("%s  ⚔ %d  ♥ %d" % [Data.FORM_NAMES[form - 1], f[0], f[1]], true, 17)
-		b.custom_minimum_size = Vector2(170, 50)
+		var b := DS.btn("%s ya  ⚔ %d ♥ %d" % [Data.FORM_NAMES[form - 1], f[0], f[1]], "secondary", "", 17)
+		b.custom_minimum_size = Vector2(0, 54)
 		b.pressed.connect(func():
 			if _locked():
 				return
@@ -602,20 +652,6 @@ func _offer_hatch(e: Ent) -> void:
 				else:
 					_offer_hatch(rest[0]))
 		choice_box.add_child(b)
-	var a: Array = e.card.forms[2]
-	var no := UiKit.button("Seguir incubando", false, 16)
-	no.tooltip_text = "Con 3 turnos nace como Alfa (%d/%d)." % [a[0], a[1]]
-	no.custom_minimum_size = Vector2(170, 50)
-	no.pressed.connect(func():
-		# sigue incubando este huevo: pasa al siguiente listo o, si no queda ninguno, a la fase de robo
-		_clear_choices()
-		_skip_hatch[e.id] = g.turn_no
-		var rest := g.ready(me).filter(func(x): return _skip_hatch.get(x.id, -1) != g.turn_no)
-		if rest.is_empty():
-			_to_draw()
-		else:
-			_offer_hatch(rest[0]))
-	choice_box.add_child(no)
 	_place_prompt()
 
 
@@ -904,8 +940,8 @@ func _banner(t: String, col: Color) -> void:
 	var tw := band.create_tween()
 	tw.tween_property(band, "modulate:a", 1.0, 0.18)
 	tw.parallel().tween_property(l, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(0.7)
-	tw.tween_property(band, "modulate:a", 0.0, 0.35)
+	tw.tween_interval(0.5)
+	tw.tween_property(band, "modulate:a", 0.0, 0.2)   # breve: no debe tapar el tablero mientras juegas
 	tw.tween_callback(band.queue_free)
 
 
@@ -931,14 +967,14 @@ func _refresh(sync_board := true) -> void:
 			ch.queue_free()
 		hud_me.update(me, my_turn and phase != "fin")
 		hud_bot.update(bot, phase == "bot")
-	tracker.set_phase(phase, my_turn, g.turn_no / 2 + 1)   # una ronda = tu turno + el del rival
+	tracker.set_phase("robo" if phase == "descarte" else phase, my_turn, g.turn_no / 2 + 1)   # una ronda = tu turno + el del rival
 	turn_l.text = "  RONDA %d  ·  %s  " % [g.turn_no / 2 + 1, "TU TURNO" if my_turn else "TURNO DEL RIVAL"]
 	turn_pill.visible = true
 	turn_pill.reset_size()
 	turn_pill.position = Vector2(800 - turn_pill.size.x / 2.0, 12)
 	hint_l.text = _hint()
-	btn_next.text = {"eclosion": "Ir a Robo", "robo": "Robar carta", "principal": "Ir a Batalla", "batalla": "Terminar turno", "bot": "Turno del rival"}.get(phase, "…")
-	btn_next.disabled = _locked() or not ["eclosion", "robo", "principal", "batalla"].has(phase)
+	btn_next.text = {"eclosion": "Ir a Robo", "robo": "Robar carta", "descarte": "Descartar la peor", "principal": "Ir a Batalla", "batalla": "Terminar turno", "bot": "Turno del rival"}.get(phase, "…")
+	btn_next.disabled = _locked() or not ["eclosion", "robo", "descarte", "principal", "batalla"].has(phase)
 	btn_attack_all.visible = phase == "batalla"
 	if phase == "batalla":
 		var can_any := false
@@ -967,9 +1003,13 @@ func _hint() -> String:
 			return "Elige cómo nace tu huevo (o sigue incubando). Toca otro huevo que brille para cambiar."
 		"robo":
 			return "Fase de robo: pulsa «Robar carta» para sacar una carta de tu mazo."
+		"descarte":
+			return "Tu mano está llena: toca la carta que quieres descartar para poder robar."
 		"principal":
 			if selected != null:
 				return "Suelta o toca una casilla dorada para jugar %s." % selected.name
+			if not me.hand.any(func(c): return _playable(c)):
+				return "No puedes jugar más cartas este turno. Pulsa «Ir a Batalla»."
 			return "Arrastra cartas de tu mano al tablero.  Te quedan %d de maná." % me.mana
 		"batalla":
 			for col in 3:
@@ -1106,6 +1146,8 @@ func _inspect_hand(c: Dictionary) -> void:
 
 # ------------------------------------------------------------------ mano en abanico
 func _playable(c: Dictionary) -> bool:
+	if phase == "descarte":
+		return true
 	if phase != "principal":
 		return false
 	if c.type == "trampa":
@@ -1209,6 +1251,9 @@ func _hand_hover(cv: Control, c: Dictionary, on: bool) -> void:
 # ------------------------------------------------------------------ arrastrar y soltar
 ## Tocar una carta la selecciona; arrastrarla y soltarla sobre una zona la juega ahí.
 func _begin_drag(c: Dictionary, cv: Control) -> void:
+	if phase == "descarte" and not _locked():
+		_discard_and_draw(c)
+		return
 	if _locked() or phase != "principal":
 		return
 	drag_card = c
