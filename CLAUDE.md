@@ -64,6 +64,10 @@ Corre `tests/run_tests.gd` después de cada cambio en `scripts/engine/` o en `da
 - `set_anchors_preset(FULL_RECT)` no cambia el tamaño: usa `set_anchors_and_offsets_preset`.
 - La línea visual (oro rúnico, vidrio oscuro) está en `docs/DISENO.md`.
 
+## Agentes de prueba
+
+Cuatro agentes en `.claude/agents/` analizan y califican el juego de 1 a 10 como distintos tipos de jugador: `qa-jugabilidad` (equilibrio por simulación), `qa-novato` (jugador nuevo, juega por la interfaz), `qa-veterano` (reglas, combos, robustez y bot) y `qa-visual` (presentación en varias pantallas). Siempre terminan con lo que le falta al juego para subir la nota. Se lanzan juntos con `/calificar-juego`; el historial de notas está en `docs/CALIFICACIONES.md` y sus scripts en `tests/qa/`.
+
 ## Pendiente (ver docs/ROADMAP.md)
 
 Pase de batalla, modos (campaña, arena, desafío semanal), servidor Nakama, compras dentro de la app y exportación a móvil.
