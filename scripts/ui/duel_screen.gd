@@ -736,8 +736,13 @@ func _locked() -> bool:
 	return busy or anim or ended or phase.begins_with("mulligan")
 
 
+## En el tutorial guionizado solo vale la acción que pide el paso actual.
+func _tut_ok(kind: String, arg = null) -> bool:
+	return tut == null or tut.allows(kind, arg)
+
+
 func _on_next() -> void:
-	if _locked():
+	if _locked() or not _tut_ok("next"):
 		return
 	match phase:
 		"eclosion":
@@ -757,7 +762,7 @@ func _on_next() -> void:
 
 ## Ataca con cada monstruo que pueda, uno tras otro, de izquierda a derecha.
 func _attack_all() -> void:
-	if phase != "batalla" or _locked():
+	if phase != "batalla" or _locked() or not _tut_ok("attack_all"):
 		return
 	anim = true
 	_refresh(false)
@@ -1017,7 +1022,7 @@ func _center_end_panel(panel: Control) -> void:
 
 # ------------------------------------------------------------------ acciones del jugador
 func _on_slot_clicked(side: int, col: int) -> void:
-	if _locked() or g == null:
+	if _locked() or g == null or not _tut_ok("slot", Vector2i(side, col)):
 		return
 	var e = g.p[side].cols[col]
 	if phase == "eclosion" and side == 0 and e and e.egg and e.counter >= 1 and e.counter < 3:
@@ -1057,6 +1062,8 @@ func _offer_hatch(e: Ent) -> void:
 	var no := DS.btn("Esperar → Alfa ⚔ %d ♥ %d en %d turno%s" % [a[0], a[1], faltan, "" if faltan == 1 else "s"], "secondary" if danger else "primary", "", 20 if DS.touch else 17)
 	no.custom_minimum_size = Vector2(0, 54)
 	no.pressed.connect(func():
+		if not _tut_ok("wait", e.card.id):
+			return
 		# sigue incubando este huevo: pasa al siguiente listo o, si no queda ninguno, a la fase de robo
 		_clear_choices()
 		_skip_hatch[e.id] = g.turn_no
@@ -1071,7 +1078,7 @@ func _offer_hatch(e: Ent) -> void:
 		var b := DS.btn("%s ya  ⚔ %d ♥ %d" % [Data.FORM_NAMES[form - 1], f[0], f[1]], "primary" if danger and form == safe else "secondary", "", 20 if DS.touch else 17)
 		b.custom_minimum_size = Vector2(0, 54)
 		b.pressed.connect(func():
-			if _locked():
+			if _locked() or not _tut_ok("hatch", e.card.id):
 				return
 			g.hatch(me, e, form)
 			_clear_choices()
@@ -1098,12 +1105,15 @@ func _offer_hatch(e: Ent) -> void:
 func _on_hand_clicked(c: Dictionary) -> void:
 	if _locked():
 		return
+	if phase == "principal" and not _tut_ok("hand", c.id):
+		return
 	# antes de jugar hay que pasar por la eclosión y robar
 	if phase == "eclosion":
 		_toast("Primero decide tus huevos y roba tu carta.")
 		return
 	if phase == "robo":
-		_do_draw()
+		if _tut_ok("next"):
+			_do_draw()
 		return
 	if phase != "principal":
 		return
@@ -1152,7 +1162,7 @@ func _on_hand_clicked(c: Dictionary) -> void:
 
 ## Botón Incubar: con un solo huevo posible lo incuba; si hay varios, hay que tocar uno.
 func _on_incubar() -> void:
-	if _locked() or phase != "principal":
+	if _locked() or phase != "principal" or not _tut_ok("incubar"):
 		return
 	var ts := g.incubar_targets(me)
 	if ts.is_empty():
@@ -1180,6 +1190,8 @@ func _play(c: Dictionary, t) -> void:
 		g.incubar(me, t)
 		_clear_selection()
 		_resolve()
+		return
+	if t is String and not _tut_ok("hand", c.id):   # «Lanzar» / «Al rival» sin casilla
 		return
 	g.play(me, c, t)
 	_clear_selection()

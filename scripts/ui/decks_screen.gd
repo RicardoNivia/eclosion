@@ -31,6 +31,9 @@ var use_btn: Button
 var del_btn: Button
 var filters: VBoxContainer
 var badges := {}                       ## id -> {cv, badge}
+var right_p: PanelContainer
+var col_scroll: ScrollContainer
+var center_w := 862.0                  ## ancho de la colección (crece en pantallas anchas)
 
 
 func _ready() -> void:
@@ -43,6 +46,33 @@ func _ready() -> void:
 		start = Store.decks[0]
 	_open(start)
 	_fill_grid()
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+
+
+## Ubica los paneles según el tamaño real de la pantalla: la baraja a la derecha,
+## la colección ocupa el espacio que sobra (más columnas en pantallas anchas, más filas en 4:3).
+func _layout() -> void:
+	var vs := get_viewport_rect().size
+	var vw := maxf(vs.x, 1600.0)
+	var vh := maxf(vs.y, 900.0)
+	right_p.position = Vector2(vw - 404, 90)
+	right_p.size = Vector2(380, vh - 172)
+	center_w = vw - 320 - 418
+	filters.custom_minimum_size.x = center_w
+	for r in filters.get_children():
+		r.custom_minimum_size.x = center_w
+	col_scroll.size.x = center_w
+	var cols := maxi(1, int(center_w / (CardView.W * SCALE + 22.0)))
+	if cols != grid.columns:
+		grid.columns = cols
+	_fit_scroll()
+
+
+func _fit_scroll() -> void:
+	var top := filters.position.y + filters.size.y + 10.0
+	col_scroll.position.y = top
+	col_scroll.size.y = maxf(900.0, get_viewport_rect().size.y) - 164.0 - top
 
 
 # ------------------------------------------------------------------ construcción
@@ -104,13 +134,12 @@ func _build_center() -> void:
 	scroll.size = Vector2(862, 500)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
+	col_scroll = scroll
 	# la lista empieza justo debajo de los filtros (que pueden ocupar más líneas) y termina en el mismo lugar
-	filters.resized.connect(func():
-		var top := filters.position.y + filters.size.y + 10.0
-		scroll.position.y = top
-		scroll.size.y = 736.0 - top)
+	filters.resized.connect(_fit_scroll)
 	grid = GridContainer.new()
 	grid.columns = maxi(1, int(862.0 / (CardView.W * SCALE + 22.0)))
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER   # centrada en el espacio que sobra
 	grid.add_theme_constant_override("h_separation", 22)
 	grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(grid)
@@ -130,7 +159,7 @@ func _build_filters() -> void:
 	var rows: Array[HFlowContainer] = []
 	for i in 3:
 		var r := HFlowContainer.new()
-		r.custom_minimum_size = Vector2(862, 0)
+		r.custom_minimum_size = Vector2(center_w, 0)
 		r.add_theme_constant_override("h_separation", 5)
 		r.add_theme_constant_override("v_separation", 5)
 		filters.add_child(r)
@@ -163,6 +192,7 @@ func _build_filters() -> void:
 
 func _build_right() -> void:
 	var p := _panel(Vector2(1196, 90), Vector2(380, 728))
+	right_p = p
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
 	p.add_child(vb)
