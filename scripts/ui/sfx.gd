@@ -102,6 +102,17 @@ static func music(name: String) -> void:
 	tw.tween_property(mp, "volume_db", MUSIC_DB, 1.5)
 
 
+static var _open: Array = []   ## panel de sonido abierto y su capa (para cerrarlo al navegar)
+
+
+## Cierra el panel de sonido si está abierto (main.go lo llama al cambiar de pantalla).
+static func close_panel() -> void:
+	for n in _open:
+		if is_instance_valid(n):
+			n.visible = false
+	_open = []
+
+
 ## Botón de ajustes (ícono) que abre un panel con el volumen de la música y de los efectos (se guarda en Store).
 static func settings_button(_font := 15) -> Button:
 	var b := DS.icon_btn("sliders", "Ajustes de sonido", 48)
@@ -134,10 +145,22 @@ static func settings_button(_font := 15) -> Button:
 			if spec[0] == "efectos":
 				play("golpe"))
 		vb.add_child(sl)
+	# capa invisible detrás del panel: tocar fuera lo cierra
+	var catcher := Control.new()
+	catcher.top_level = true
+	catcher.z_index = 49
+	catcher.visible = false
+	catcher.mouse_filter = Control.MOUSE_FILTER_STOP
+	catcher.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: close_panel())
+	b.add_child(catcher)
 	b.add_child(panel)
 	b.pressed.connect(func():
 		panel.visible = not panel.visible
+		catcher.visible = panel.visible
+		_open = [panel, catcher] if panel.visible else []
 		if panel.visible:
+			catcher.position = Vector2.ZERO
+			catcher.size = b.get_viewport_rect().size
 			panel.reset_size()
 			var r := b.get_global_rect()
 			var vp := b.get_viewport_rect().size

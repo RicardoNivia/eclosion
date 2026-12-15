@@ -38,14 +38,25 @@ var fx: Control                        ## capa de efectos sobre la revelación
 var _cur_banner: Control
 
 
+## Todo se dibuja en un lienzo de 1600×900 que se escala y se centra (así se ve igual en 4:3, 16:9 y 20:9).
+const VIEW := Vector2(1600, 900)
+var view: Control
+
+
 func _ready() -> void:
 	rng.randomize()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view = Control.new()
+	view.size = VIEW
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(view)
+	resized.connect(_fit_view)
+	_fit_view.call_deferred()
 	var head := VBoxContainer.new()
 	head.position = Vector2(0, 96)
 	head.custom_minimum_size = Vector2(1600, 0)
 	head.add_theme_constant_override("separation", 0)
-	add_child(head)
+	view.add_child(head)
 	var ov := DS.overline("El nido", DS.AMBER_300, 15)
 	ov.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_child(ov)
@@ -62,7 +73,7 @@ func _ready() -> void:
 	reveal = Control.new()
 	reveal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	reveal.visible = false
-	add_child(reveal)
+	view.add_child(reveal)
 	var cycle := Timer.new()
 	cycle.wait_time = 4.5
 	cycle.autostart = true
@@ -70,11 +81,26 @@ func _ready() -> void:
 	add_child(cycle)
 
 
+func _fit_view() -> void:
+	var vs := size if size.x > 0 else get_viewport_rect().size
+	var k := minf(vs.x / VIEW.x, vs.y / VIEW.y)
+	view.scale = Vector2(k, k)
+	view.position = (vs - VIEW * k) / 2.0
+
+
+## Velo que cubre también las franjas fuera del lienzo.
+static func _wide(c: Control) -> void:
+	c.offset_left = -2000
+	c.offset_right = 2000
+	c.offset_top = -2000
+	c.offset_bottom = 2000
+
+
 func _build_portal() -> void:
 	portal = Control.new()
 	portal.position = Vector2(800, 430)
 	portal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(portal)
+	view.add_child(portal)
 	var ring := PortalRing.new()
 	portal.add_child(ring)
 	egg_img = TextureRect.new()
@@ -148,7 +174,7 @@ func _offer(pos: Vector2, title: String, sub: String, n: int, variant: String) -
 	p.custom_minimum_size = Vector2(340, 0)
 	if variant == "primary":
 		p.surf.apply({"nacre": 1.0, "glow_col": Color(DS.AMBER, 0.6), "glow": 0.6})
-	add_child(p)
+	view.add_child(p)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	p.add_child(vb)
@@ -175,7 +201,7 @@ func _build_footer() -> void:
 	var p := DS.glass("glass_flat", 18)
 	p.position = Vector2(150, 650)
 	p.custom_minimum_size = Vector2(1300, 0)
-	add_child(p)
+	view.add_child(p)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 30)
 	p.add_child(hb)
@@ -395,6 +421,7 @@ func _show_results(res: Array, n: int) -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(DS.INK_900, 0.94)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_wide(shade)
 	shade.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed:
 			skip = true)
@@ -539,10 +566,11 @@ func _zoom_card(parent: Control, c: Dictionary, fin) -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(DS.INK_900, 0.85)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_wide(shade)
 	shade.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed: layer.queue_free())
 	layer.add_child(shade)
 	var big := CardView.new().setup(c, fin)
-	var vs := get_viewport_rect().size
+	var vs := VIEW   # la carta ampliada vive dentro del lienzo
 	var k := minf(1.35, (vs.y - 120.0) / CardView.H)
 	big.position = vs / 2.0 - Vector2(CardView.W, CardView.H) / 2.0
 	big.scale = Vector2(k * 0.85, k * 0.85)
@@ -674,6 +702,7 @@ func _walkout(it: Dictionary, pos: Vector2, col: Color, rank: int) -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.0)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_wide(dim)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fx.add_child(dim)
 	var stage := Control.new()
@@ -827,9 +856,19 @@ func _tag_chip(slot: Control, r: Dictionary, delay: float) -> void:
 
 
 func _new_chip(slot: Control, delay: float, text := "NUEVA") -> void:
-	var nl := DS.chip(text, text == "NUEVA", 12)
+	var nl: Control
+	if slot.size.x < 150.0:
+		# cartas chicas (tanda de 10): una estrella o el oro, pequeños, en la esquina
+		if text == "NUEVA":
+			nl = DS.icon("star", 26, DS.AMBER)
+			nl.tooltip_text = "Nueva"
+		else:
+			nl = DS.text(text.replace(" oro", ""), 13, DS.AMBER_300, "body_black", 4)
+		nl.position = Vector2(slot.size.x - 24, -8)
+	else:
+		nl = DS.chip(text, text == "NUEVA", 12)
+		nl.position = Vector2(6, -10)
 	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	nl.position = Vector2(6, -10)
 	nl.modulate.a = 0.0
 	slot.add_child(nl)
 	nl.create_tween().tween_property(nl, "modulate:a", 1.0, 0.3).set_delay(delay)

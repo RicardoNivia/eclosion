@@ -244,6 +244,7 @@ class NavTab extends Button:
 
 # ------------------------------------------------------------------ pantallas
 func go(screen: String) -> void:
+	Sfx.close_panel()
 	var old := current
 	if old:
 		old.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -133,8 +133,8 @@ func _layout() -> void:
 	hint_p.position = Vector2(cx - hint_p.custom_minimum_size.x / 2.0, h - (288.0 if DS.touch else 228.0))   # sobre la mano (más alta en táctil)
 	tracker.position = Vector2(w - tracker.size.x - 14, 150)
 	btn_next.position = Vector2(w - 48 - 236, h - 40 - 74)
-	btn_attack_all.position = Vector2(btn_next.position.x + 13, btn_next.position.y - 54 - 14)
-	btn_incubar.position = btn_attack_all.position
+	btn_attack_all.position = Vector2(btn_next.position.x, btn_next.position.y - 64 - 14)
+	btn_incubar.position = Vector2(btn_next.position.x + 13, btn_next.position.y - 54 - 14)
 	keys_l.position = Vector2(w - 160, 462)
 	snd_btn.position = Vector2(w - 420, 13)
 	help_btn.position = Vector2(w - 476, 14)
@@ -207,17 +207,17 @@ func _build_layout() -> void:
 	btn_next.position = Vector2(1600 - 48 - 236, 900 - 40 - 74)
 	btn_next.pressed.connect(_on_next)
 	add_child(btn_next)
-	btn_attack_all = DS.btn("Atacar con todos", "danger", "swords", 17)
-	btn_attack_all.custom_minimum_size = Vector2(210, 54)
+	btn_attack_all = DS.btn("Atacar con todos", "secondary", "swords", 19)
+	btn_attack_all.custom_minimum_size = Vector2(236, 64)   # mismo ancho que el botón de fase: es la acción principal de la batalla
 	btn_attack_all.size = btn_attack_all.custom_minimum_size
-	btn_attack_all.position = Vector2(btn_next.position.x + 13, btn_next.position.y - 54 - 14)
+	btn_attack_all.position = Vector2(btn_next.position.x, btn_next.position.y - 64 - 14)
 	btn_attack_all.pressed.connect(_attack_all)
 	btn_attack_all.visible = false
 	add_child(btn_attack_all)
 	btn_incubar = DS.btn("Incubar · %d" % GameConfig.INCUBAR_COST, "secondary", "egg", 17)
 	btn_incubar.custom_minimum_size = Vector2(210, 54)
 	btn_incubar.size = btn_incubar.custom_minimum_size
-	btn_incubar.position = btn_attack_all.position
+	btn_incubar.position = Vector2(btn_next.position.x + 13, btn_next.position.y - 54 - 14)
 	btn_incubar.tooltip_text = "Paga %d de maná: un huevo tuyo avanza 1 turno (una vez por turno). Si llega a 3, nace como Alfa al empezar tu próximo turno." % GameConfig.INCUBAR_COST
 	btn_incubar.pressed.connect(_on_incubar)
 	btn_incubar.visible = false
@@ -246,7 +246,9 @@ func _build_layout() -> void:
 		get_meta("main").go("home"))
 	add_child(quit_btn)
 	var logp := PanelContainer.new()
-	logp.add_theme_stylebox_override("panel", DuelHud._glass(16))
+	var log_sb := DuelHud._glass(16)
+	log_sb.bg_color.a = 0.97   # opaco: que no se vea el panel de fases detrás
+	logp.add_theme_stylebox_override("panel", log_sb)
 	logp.size = Vector2(416, 560)
 	logp.visible = false
 	log_panel = logp
@@ -256,7 +258,7 @@ func _build_layout() -> void:
 	log_box.bbcode_enabled = true
 	log_box.scroll_following = true
 	log_box.custom_minimum_size = Vector2(384, 530)
-	log_box.add_theme_font_size_override("normal_font_size", 14)
+	log_box.add_theme_font_size_override("normal_font_size", 18 if DS.touch else 16)
 	logp.add_child(log_box)
 
 	hand_box = Control.new()
@@ -272,7 +274,7 @@ func _build_layout() -> void:
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 10)
 	prompt.add_child(pv)
-	prompt_title = UiKit.label("", 18, UiKit.GOLD)
+	prompt_title = UiKit.label("", 20 if DS.touch else 18, UiKit.GOLD)
 	prompt_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pv.add_child(prompt_title)
 	choice_box = HBoxContainer.new()
@@ -1052,7 +1054,7 @@ func _offer_hatch(e: Ent) -> void:
 	# primero la opción recomendada, con lo que se gana escrito en el botón (en táctil no hay tooltips)
 	var a: Array = [e.card.forms[2][0] + GameConfig.ALFA_ATK, e.card.forms[2][1] + GameConfig.ALFA_HP]   # con el premio del Alfa
 	var faltan: int = maxi(3 - e.counter, 1)
-	var no := DS.btn("Esperar → Alfa ⚔ %d ♥ %d en %d turno%s" % [a[0], a[1], faltan, "" if faltan == 1 else "s"], "secondary" if danger else "primary", "", 17)
+	var no := DS.btn("Esperar → Alfa ⚔ %d ♥ %d en %d turno%s" % [a[0], a[1], faltan, "" if faltan == 1 else "s"], "secondary" if danger else "primary", "", 20 if DS.touch else 17)
 	no.custom_minimum_size = Vector2(0, 54)
 	no.pressed.connect(func():
 		# sigue incubando este huevo: pasa al siguiente listo o, si no queda ninguno, a la fase de robo
@@ -1066,7 +1068,7 @@ func _offer_hatch(e: Ent) -> void:
 	choice_box.add_child(no)
 	for form in range(1, mini(e.counter, 2) + 1):
 		var f: Array = e.card.forms[form - 1]
-		var b := DS.btn("%s ya  ⚔ %d ♥ %d" % [Data.FORM_NAMES[form - 1], f[0], f[1]], "primary" if danger and form == safe else "secondary", "", 17)
+		var b := DS.btn("%s ya  ⚔ %d ♥ %d" % [Data.FORM_NAMES[form - 1], f[0], f[1]], "primary" if danger and form == safe else "secondary", "", 20 if DS.touch else 17)
 		b.custom_minimum_size = Vector2(0, 54)
 		b.pressed.connect(func():
 			if _locked():
@@ -1194,6 +1196,7 @@ func _clear_choices() -> void:
 	for ch in choice_box.get_children():
 		ch.queue_free()
 	prompt.visible = false
+	hint_p.modulate.a = 1.0
 	_sync_next_variant()
 
 
@@ -1220,6 +1223,9 @@ func _sync_next_variant() -> void:
 	var iv := "primary" if inc else "secondary"
 	if btn_incubar.variant != iv:
 		btn_incubar.set_variant(iv)
+	var av := "primary" if atk else "secondary"   # «Atacar con todos» es el dorado mientras alguien pueda atacar
+	if btn_attack_all.variant != av:
+		btn_attack_all.set_variant(av)
 
 
 func _place_prompt() -> void:
@@ -1227,8 +1233,10 @@ func _place_prompt() -> void:
 	if not is_instance_valid(prompt):
 		return
 	prompt.reset_size()
-	# abajo, sobre la barra de indicaciones: así no tapa los monstruos ni los huevos que se pueden elegir
-	prompt.position = Vector2(_vw() / 2.0 - prompt.size.x / 2.0, hint_p.position.y - prompt.size.y - 10.0)   # sobre la barra de indicaciones
+	# en el lugar de la barra de indicaciones (que se oculta mientras tanto): no tapa las casillas
+	# y no repite el mismo texto dos veces
+	prompt.position = Vector2(_vw() / 2.0 - prompt.size.x / 2.0, hint_p.position.y + hint_p.size.y - prompt.size.y)
+	hint_p.modulate.a = 0.0 if prompt.visible else 1.0
 
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -1429,7 +1437,7 @@ func _toast(t: String, col := UiKit.INK) -> void:
 	sb.content_margin_bottom = 6
 	p.add_theme_stylebox_override("panel", sb)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := UiKit.label(t, 15, col)
+	var l := UiKit.label(t, 19 if DS.touch else 16, col)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
 	toast_box.add_child(p)
@@ -1780,7 +1788,7 @@ func _inspect_hand(c: Dictionary) -> void:
 	var t := "[b]%s[/b] · Coste [color=#5ee7ff]%d[/color] de maná\n[color=#cccccc]%s[/color]" % [Data.type_names[c.type].to_upper(), cost, what.get(c.type, "")]
 	if c.type == "monstruo":
 		var f: Array = c.forms
-		t += "\nCría %d/%d · Adulto %d/%d · Alfa %d/%d (con su +%d/+%d de Alfa)" % [f[0][0], f[0][1], f[1][0], f[1][1], f[2][0] + GameConfig.ALFA_ATK, f[2][1] + GameConfig.ALFA_HP, GameConfig.ALFA_ATK, GameConfig.ALFA_HP]
+		t += "\nCría %d/%d · Adulto %d/%d · Alfa %d/%d (con su premio de Alfa)" % [f[0][0], f[0][1], f[1][0], f[1][1], f[2][0] + GameConfig.ALFA_ATK, f[2][1] + GameConfig.ALFA_HP]
 	t += _kw_lines(c.kw)
 	if g != null and phase == "principal":
 		if c.type == "trampa" and not g.can_runa(me, c):

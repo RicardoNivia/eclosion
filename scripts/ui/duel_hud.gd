@@ -181,10 +181,10 @@ class PlayerHud:
 		mana_bar = ManaBar.new()
 		mana_bar.position = Vector2(104, 72)
 		add_child(mana_bar)
-		mana_l = UiKit.label("", 18 if DS.touch else 15, Color("5ee7ff"))
+		mana_l = UiKit.label("", 20 if DS.touch else 15, Color("5ee7ff"))
 		mana_l.position = Vector2(230, 72)
 		add_child(mana_l)
-		stats_l = UiKit.label("", 17 if DS.touch else 15, Color(1, 1, 1, 0.85))
+		stats_l = UiKit.label("", 19 if DS.touch else 15, Color(1, 1, 1, 0.85))
 		stats_l.position = Vector2(14, 108)
 		add_child(stats_l)
 
@@ -210,7 +210,7 @@ class PlayerHud:
 		crest.set_hp(maxi(q.hp, 0))   # la vida no se muestra bajo 0
 		mana_bar.set_values(q.mana, q.max_mana)
 		mana_l.text = "%d/%d" % [q.mana, q.max_mana]
-		stats_l.text = "Mano %d   ·   Mazo %d   ·   Runas %d/%d" % [q.hand.size(), q.deck.size(), q.runas.size(), GameConfig.MAX_RUNAS]
+		stats_l.text = ("Mano %d · Mazo %d · Runas %d/%d" if DS.touch else "Mano %d   ·   Mazo %d   ·   Runas %d/%d") % [q.hand.size(), q.deck.size(), q.runas.size(), GameConfig.MAX_RUNAS]
 		if active != _active:
 			_active = active
 			add_theme_stylebox_override("panel", DuelHud._glass(18, UiKit.GOLD if active else UiKit.GOLD_DARK))
@@ -234,7 +234,7 @@ class PhaseTracker:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		size = Vector2(206, 300)   # ancho para que «Atacan tus monstruos» quepa entero
 		add_theme_stylebox_override("panel", DuelHud._glass(18))
-		header = UiKit.label("", 15, UiKit.GOLD)
+		header = UiKit.label("", 18 if DS.touch else 15, UiKit.GOLD)
 		header.position = Vector2(0, 12)
 		header.size = Vector2(206, 20)
 		header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -244,7 +244,7 @@ class PhaseTracker:
 			n.position = Vector2(50, 46 + i * 50)
 			add_child(n)
 			names.append(n)
-			var s := UiKit.label(PHASES[i][2], 16 if DS.touch else 13, Color(1, 1, 1, 0.7))
+			var s := UiKit.label(PHASES[i][2], 17 if DS.touch else 13, Color(1, 1, 1, 0.7))
 			s.position = Vector2(50, 67 + i * 50)
 			s.size = Vector2(150, 18)
 			s.clip_text = true
@@ -314,8 +314,8 @@ class Inspector:
 		text.position = Vector2(14, 12 + CardView.H * SCALE + 8)
 		text.size = Vector2(228, 10)
 		text.custom_minimum_size = Vector2(228, 0)
-		text.add_theme_font_size_override("normal_font_size", 16 if DS.touch else 14)
-		text.add_theme_font_size_override("bold_font_size", 17 if DS.touch else 15)
+		text.add_theme_font_size_override("normal_font_size", 18 if DS.touch else 15)
+		text.add_theme_font_size_override("bold_font_size", 19 if DS.touch else 16)
 		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(text)
 		visible = false
@@ -324,13 +324,14 @@ class Inspector:
 	func show_card(c: Dictionary, info: String, face_down := false) -> void:
 		for ch in holder.get_children():
 			ch.queue_free()
-		var cv := CardView.new().setup(c)
+		var cv := CardView.new().setup(c, null, true)   # compacta: números grandes; el texto completo va abajo
 		cv.pivot_offset = Vector2.ZERO
 		cv.scale = Vector2(SCALE, SCALE)
 		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cv.set_face_down(face_down)
 		holder.add_child(cv)
-		text.text = info
+		var body: String = c.get("text", "") if not face_down else ""
+		text.text = ("[color=#f4ecd8]%s[/color]\n" % body if body != "" else "") + info
 		visible = true
 		# ajusta el alto del panel al texto
 		await get_tree().process_frame
