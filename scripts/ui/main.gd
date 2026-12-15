@@ -190,8 +190,8 @@ func _build_nav() -> void:
 			play.size = play.custom_minimum_size
 			play.position = Vector2(400 - 66, -46)
 			play.surf.apply({"radius": 66.0})
-			play.tooltip_text = "Empezar un duelo"
-			play.pressed.connect(go.bind("duel"))
+			play.tooltip_text = "Modos de juego"
+			play.pressed.connect(go.bind("modes"))
 			nav.add_child(play)
 			x += 180.0
 			continue
@@ -256,6 +256,7 @@ func go(screen: String) -> void:
 		"home": current = HomeScreen.new()
 		"collection": current = CollectionScreen.new()
 		"eggs": current = EggsScreen.new()
+		"modes": current = ModesScreen.new()
 		"duel": current = DuelScreen.new()
 		"tutorial":
 			current = DuelScreen.new()

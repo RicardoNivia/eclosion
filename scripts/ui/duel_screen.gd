@@ -102,8 +102,8 @@ func _ready() -> void:
 	_build_layout()
 	resized.connect(_layout)
 	_layout.call_deferred()
-	# un jugador nuevo (Store.choose_start) entra directo al tutorial la primera vez
-	if start_tutorial or Store.settings.get("tutorial", "") == "pendiente":
+	# el tutorial se abre desde la pantalla de modos (main.go("tutorial"))
+	if start_tutorial:
 		_start_tutorial.call_deferred()
 	else:
 		_show_setup()
@@ -361,12 +361,6 @@ func _show_setup() -> void:
 	dif_info.text = DIFICULTAD[_dif_key()].info
 	drow.add_child(dif_info)
 	box.add_child(drow)
-	# tutorial guiado: destacado si nunca se terminó, discreto si ya se hizo
-	var done: bool = Store.settings.get("tutorial", "") == "hecho"
-	var learn := DS.btn("Repasar el tutorial" if done else "¿Primera vez? Aprende a jugar paso a paso", "ghost" if done else "secondary", "", 16 if done else 18)
-	learn.custom_minimum_size = Vector2(0, 40 if done else 52)
-	learn.pressed.connect(func(): get_meta("main").go("tutorial"))
-	box.add_child(learn)
 	DS.pop_in(card, 0.05)
 	# barajas propias válidas (la de batalla primero)
 	var valid: Array = Store.decks.filter(func(d): return Rules.deck_error(d.cards) == "")
